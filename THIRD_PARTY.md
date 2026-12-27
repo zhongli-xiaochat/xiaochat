@@ -120,4 +120,6 @@ vendored：上游源码+LICENSE 真打包；adapter：适配层源码（上游�
 - otel-trace · OpenTelemetry 思路 · Apache-2.0 · adapter · 请求耗时追踪(本地真实现) · https://github.com/open-telemetry/opentelemetry-js
 - zstd-pack · Zstd 压缩思路 · BSD(思路) · adapter · 备份压缩(fflate等价真实现) · https://github.com/facebook/zstd
 
+- MapleStock（FengYeTrade/MapleStock，MIT 声明）· 玩法借鉴：10 只 A 股对战房、90 万模拟资金、倒计时砸盘、买入拉升、富豪排行榜等玩法参数；小聊自研实现，未复制其代码、素材与默认口令。
+
 <!-- 来源水印：本项目含多层来源标记，验真见 README。⁠​‌​‌‌​​​​‌​​​​‌‌​​‌​‌‌​‌​‌​​‌‌‌‌​‌​‌​​‌​​‌​​‌​​‌​‌​​​‌‌‌​‌​​‌​​‌​‌​​‌‌‌​​​‌​‌‌​‌​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​‌​‌‌​‌​​‌​​‌‌​​​​‌​‌‌​‌​​‌‌​‌‌‌​‌​​​‌‌​​​‌‌​​‌‌​‌​​​​​‌⁠ -->

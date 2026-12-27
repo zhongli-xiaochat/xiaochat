@@ -49,6 +49,7 @@ const OSS = [
   { key: 'openmoss', name: 'OpenMOSS', license: '代码 Apache-2.0；moss-moon-003 权重 AGPL-3.0，商用/公开部署须按官方报备；新版 VL/TTS/Image 多为 Apache-2.0，上线前核模型卡', use: '可选模型路由（默认关）', status: 'optional' },
   { key: 'just-player-ref', name: 'Just Player（功能参考）', license: 'Unlicense（本体）；Media3 Apache-2.0；FFmpeg/dav1d 等原生解码库协议另计，未打包', use: '视频播放器手势/倍速/画中画/断点续播等功能参考，小聊自研实现，未复制其代码素材商标，未塞其APK二进制', status: 'reference' },
   { key: 'music-ref', name: 'Music 本地播放器（功能参考）', license: '专有/未核实开源协议', use: '睡眠定时/变速/M3U导入导出等功能参考，小聊自研实现，未复制其代码素材商标', status: 'reference' },
+  { key: 'maple-stock-ref', name: 'MapleStock 枫叶对战（玩法借鉴）', license: 'MIT（FengYeTrade/MapleStock，声明不完整）', use: '10 只 A 股对战房/90 万模拟资金/倒计时砸盘/买入拉升/富豪榜等玩法参数借鉴；小聊自研实现，未复制其代码、素材与默认口令', status: 'reference' },
   { key: 'vllm', name: 'vLLM', license: 'Apache-2.0', use: '本地部署 MOSS 的推理服务（站长自备 GPU 机器）', status: 'optional' },
 ];
 function ossState() { return OSS.map(o => ({ ...o, enabled: getS('oss121_' + o.key, '1') !== '0' })); }

@@ -224,7 +224,7 @@ return Math.round(v);
 function ensureCss() {
 if (document.querySelector('link[href*="wealth1186.css"]')) return;
 const l = document.createElement('link');
-l.rel = 'stylesheet'; l.href = '/css/wealth1186.css?v=1348';
+l.rel = 'stylesheet'; l.href = '/css/wealth1186.css?v=1349';
 document.head.appendChild(l);
 }
 function openWealth1186() {

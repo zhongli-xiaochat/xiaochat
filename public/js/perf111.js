@@ -879,7 +879,7 @@
     if (sbLoading) return sbLoading;
     sbLoading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/js/storage-backup.js?v=1348';
+      s.src = '/js/storage-backup.js?v=1349';
       s.onload = function () { perf.mark('storageBackupLoaded'); resolve(); };
       s.onerror = function () { sbLoading = null; reject(new Error('storage-backup load failed')); };
       document.head.appendChild(s);

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#F7F8FA">
 <title>小聊管理后台</title>
 <!-- App 本地包 bootstrap：仅在 APK 本地源(appassets)下生效，普通浏览器自动跳过；必须最早加载 -->
-<script src="/js/app-bootstrap.js?v=1348"></script>
-<script src="/js/token1249.js?v=1348"></script><!-- v1.23.19 后台令牌内存保险库 -->
+<script src="/js/app-bootstrap.js?v=1349"></script>
+<script src="/js/token1249.js?v=1349"></script><!-- v1.23.19 后台令牌内存保险库 -->
 <!-- (v1.10) 秒开：无转圈等待屏。首帧按本地令牌直接呈现后台/登录页，
      校验后台静默进行；应用名统一「小聊」，吉祥物默认奶喵。 -->
 <link rel="icon" href="/img/mascot/icon-naimiao.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
   html[data-xc-boot="auth"] #adminView { display:none !important; }
   html[data-xc-boot="auth"] #loginView { display:flex !important; }
 </style>
-<script src="/admin/admin-boot1251.js?v=1348"></script>
+<script src="/admin/admin-boot1251.js?v=1349"></script>
 <script>if(!document.documentElement.dataset.xcBoot){try{document.documentElement.dataset.xcBoot=localStorage.getItem('xc_admin_token')?'app':'auth';}catch(e){document.documentElement.dataset.xcBoot='auth';}}</script><!-- fix1288 boot脚本失败兜底不空白 -->
 <style>
   /* ===== 小聊管理后台 · Apple Liquid Glass 规格 =====
@@ -380,19 +380,19 @@ button.pick37-btn{width:100%; text-align:left; background:var(--panel,#fff); bor
 .rbac37-chip{display:inline-block; background:rgba(0,113,227,.09); color:#0071e3; border-radius:6px; padding:2px 8px; margin:2px 3px 2px 0; font-size:12.5px;}
 @media (max-width:760px){.rbac37-wrap{flex-direction:column;} .rbac37-left{width:100%;}}
 </style>
-<link rel="stylesheet" href="/admin/mobile.css?v=1348">
-<link rel="stylesheet" href="/admin/admin-fix1269.css?v=1348">
-<link rel="stylesheet" href="/admin/admin-fix1272.css?v=1348">
-<link rel="stylesheet" href="/css/v1174.css?v=1348">
-<link rel="stylesheet" href="/admin/admin-design1252.css?v=1348">
-<link rel="stylesheet" href="/admin/admin-ui1283.css?v=1348">
-<link rel="stylesheet" href="/admin/compute1284.css?v=1348">
-<link rel="stylesheet" href="/css/injected1293.css?v=1348">
-<link rel="stylesheet" href="/admin/nightly1307-admin.css?v=1348">
-<link rel="stylesheet" href="/admin/nightly1308-admin.css?v=1348"><!-- v1.23.60 JS注入样式外链版，CSP下恢复象棋/股票等 -->
-<link rel="stylesheet" href="/admin/nightly1314-admin.css?v=1348">
-<link rel="stylesheet" href="/admin/nightly1315-admin.css?v=1348">
-<link rel="stylesheet" href="/admin/nightly1346-admin.css?v=1348">
+<link rel="stylesheet" href="/admin/mobile.css?v=1349">
+<link rel="stylesheet" href="/admin/admin-fix1269.css?v=1349">
+<link rel="stylesheet" href="/admin/admin-fix1272.css?v=1349">
+<link rel="stylesheet" href="/css/v1174.css?v=1349">
+<link rel="stylesheet" href="/admin/admin-design1252.css?v=1349">
+<link rel="stylesheet" href="/admin/admin-ui1283.css?v=1349">
+<link rel="stylesheet" href="/admin/compute1284.css?v=1349">
+<link rel="stylesheet" href="/css/injected1293.css?v=1349">
+<link rel="stylesheet" href="/admin/nightly1307-admin.css?v=1349">
+<link rel="stylesheet" href="/admin/nightly1308-admin.css?v=1349"><!-- v1.23.60 JS注入样式外链版，CSP下恢复象棋/股票等 -->
+<link rel="stylesheet" href="/admin/nightly1314-admin.css?v=1349">
+<link rel="stylesheet" href="/admin/nightly1315-admin.css?v=1349">
+<link rel="stylesheet" href="/admin/nightly1346-admin.css?v=1349">
 <meta name="author" content="钟李 (XiaoChat)"><meta name="xiaochat-origin" content="xiaochat-origin-2026-zhongli-7f3a9c">
 </head>
 <body>
@@ -549,32 +549,32 @@ button.pick37-btn{width:100%; text-align:left; background:var(--panel,#fff); bor
   <div class="drawer-b" id="drawerBody"></div>
 </aside>
 
-<script src="/admin/admin-perf.js?v=1348"></script>
-<script defer src="/admin/admin.js?v=1348"></script>
-<script defer src="/js/perm-util.js?v=1348"></script>
+<script src="/admin/admin-perf.js?v=1349"></script>
+<script defer src="/admin/admin.js?v=1349"></script>
+<script defer src="/js/perm-util.js?v=1349"></script>
 <!-- (优化1) 动态页第二梯队（perms/virus115/perm116/perm116-admin/latency1172/trade118/lottery1183/wealth1186/arena1186/fx1187/equity/vpay/chess-admin，约403KB）移出 defer 启动链，admin-perf 空闲懒加载、切页排队重放 -->
-<script defer src="/js/back-stack.js?v=1348"></script>
+<script defer src="/js/back-stack.js?v=1349"></script>
 <!-- (v1.12) 次级模块移出启动链，admin-perf 空闲懒加载+点击排队 -->
 <!-- (R-perm) 权限工具 + 后台权限管控页；权限门仅在后台 App 内首次启动出现 -->
-<script defer src="/admin/admin-nav1251.js?v=1348"></script>
-<script defer src="/admin/admin-fix1252.js?v=1348"></script>
-<script defer src="/admin/admin-fix1272.js?v=1348"></script>
-<script defer src="/admin/hidden1276-admin.js?v=1348"></script>
-<script defer src="/admin/admin-row1255.js?v=1348"></script>
-<script defer src="/js/fix1277.js?v=1348"></script>
-<script defer src="/js/fix1278.js?v=1348"></script>
-<script defer src="/admin/admin-fix1280.js?v=1348"></script>
-<script defer src="/js/sec1281.js?v=1348"></script>
-<script defer src="/admin/admin-ui1283.js?v=1348"></script>
-<script defer src="/admin/compute1284.js?v=1348"></script>
-<script defer src="/js/fix1287.js?v=1348"></script>
-<script defer src="/admin/nightly1307-admin.js?v=1348"></script>
-<script defer src="/admin/nightly1308-admin.js?v=1348"></script>
-<script defer src="/admin/site-stats-admin.js?v=1348"></script>
-<script defer src="/admin/nightly1314-admin.js?v=1348"></script>
-<script defer src="/admin/nightly1315-admin.js?v=1348"></script>
-<script defer src="/js/voice158.js?v=1348"></script>
-<script defer src="/js/fix172.js?v=1348"></script>
-<script defer src="/admin/nightly1346-admin.js?v=1348"></script><script src="/js/origin.js"></script>
+<script defer src="/admin/admin-nav1251.js?v=1349"></script>
+<script defer src="/admin/admin-fix1252.js?v=1349"></script>
+<script defer src="/admin/admin-fix1272.js?v=1349"></script>
+<script defer src="/admin/hidden1276-admin.js?v=1349"></script>
+<script defer src="/admin/admin-row1255.js?v=1349"></script>
+<script defer src="/js/fix1277.js?v=1349"></script>
+<script defer src="/js/fix1278.js?v=1349"></script>
+<script defer src="/admin/admin-fix1280.js?v=1349"></script>
+<script defer src="/js/sec1281.js?v=1349"></script>
+<script defer src="/admin/admin-ui1283.js?v=1349"></script>
+<script defer src="/admin/compute1284.js?v=1349"></script>
+<script defer src="/js/fix1287.js?v=1349"></script>
+<script defer src="/admin/nightly1307-admin.js?v=1349"></script>
+<script defer src="/admin/nightly1308-admin.js?v=1349"></script>
+<script defer src="/admin/site-stats-admin.js?v=1349"></script>
+<script defer src="/admin/nightly1314-admin.js?v=1349"></script>
+<script defer src="/admin/nightly1315-admin.js?v=1349"></script>
+<script defer src="/js/voice158.js?v=1349"></script>
+<script defer src="/js/fix172.js?v=1349"></script>
+<script defer src="/admin/nightly1346-admin.js?v=1349"></script><script src="/js/origin.js"></script>
 </body>
 </html>

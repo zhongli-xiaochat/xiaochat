@@ -13,9 +13,9 @@
 <link rel="icon" id="xcFavicon" href="/img/mascot/icon-naimiao.svg" type="image/svg+xml">
 <!-- 带宽排查：app.js 已打进 bundle173.js，旧 preload 会把 457KB(br 122KB) 重复下载一遍且永不执行；
      改为提前发现真正阻塞首屏的 CSS/early（原在 head 尾部才出现），bundle 低优先级并行下载 -->
-<link rel="preload" href="/css/bundle173.css?v=1348" as="style">
-<link rel="preload" href="/js/bundle173-early.js?v=1348" as="script">
-<link rel="preload" href="/js/bundle173.js?v=1348" as="script" fetchpriority="low">
+<link rel="preload" href="/css/bundle173.css?v=1349" as="style">
+<link rel="preload" href="/js/bundle173-early.js?v=1349" as="script">
+<link rel="preload" href="/js/bundle173.js?v=1349" as="script" fetchpriority="low">
 <!-- (优化1) frog/music/v114/trade/lottery/wealth/arena/fx/equity 的 CSS 随第二梯队脚本异步注入（perf120），不阻塞首屏 -->
 <noscript></noscript>
 <!-- (v1.17.7) 极简克制设计层 + 卡顿治理：必须最后引入，覆盖此前所有样式层 -->
@@ -168,7 +168,7 @@
 <!-- v1.23.60 JS注入样式外链版，CSP下恢复象棋/股票等 -->
 <!-- fix1300 对比度/底导遮挡/窄屏/横屏覆盖层 -->
 <!-- fix1309 登录页未登录隐藏底导+全屏可滚动，须最后加载 -->
-<link rel="stylesheet" href="/css/bundle173.css?v=1348"><link rel="stylesheet" href="/css/nightly1346.css?v=1348"><script src="/js/bundle173-early.js?v=1348"></script><meta name="author" content="钟李 (XiaoChat)"><meta name="xiaochat-origin" content="xiaochat-origin-2026-zhongli-7f3a9c">
+<link rel="stylesheet" href="/css/bundle173.css?v=1349"><link rel="stylesheet" href="/css/nightly1346.css?v=1349"><script src="/js/bundle173-early.js?v=1349"></script><meta name="author" content="钟李 (XiaoChat)"><meta name="xiaochat-origin" content="xiaochat-origin-2026-zhongli-7f3a9c">
 </head>
 <body>
 <!-- (v1.11.0 白屏修复) 首帧骨架：登录态冷启动 JS 加载前即显示消息页骨架+吉祥物，
@@ -242,7 +242,7 @@
       <button type="button" id="guestBtnRegister" class="guest-reg-btn">注册</button></div>
     <section class="guest-hero">
       <!-- lazy：已登录/登录页时 guestView 为 display:none，eager 会白下载 157KB；游客可见时仍立即加载。srcset 按显示宽选图 -->
-      <img src="/img/tree1240/hero-sm.webp?v=1348" srcset="/img/tree1240/hero-sm.webp?v=1348 420w, /img/tree1240/hero.webp?v=1348 840w" sizes="(max-width: 892px) calc(100vw - 32px), 828px" alt="圣诞树" loading="lazy" decoding="async">
+      <img src="/img/tree1240/hero-sm.webp?v=1349" srcset="/img/tree1240/hero-sm.webp?v=1349 420w, /img/tree1240/hero.webp?v=1349 840w" sizes="(max-width: 892px) calc(100vw - 32px), 828px" alt="圣诞树" loading="lazy" decoding="async">
       <div class="guest-hero-body">
         <h1>种一棵圣诞树，朋友点链接就能挂祝福</h1>
         <p>不用先注册：先逛热门的树、给朋友挂个祝福，或者免登录进房间聊天。想种自己的树、加好友时再注册，登录后自动回到刚才那一步。邀请朋友注册，双方都有站内奖励。</p>
@@ -272,7 +272,7 @@
 <!-- 登录/注册（吉祥物首帧即所选形象） -->
 <div id="authView" class="auth-wrap hidden">
   <div class="auth-shell2">
-    <img class="auth-logo166" src="/img/xiaochat-logo.png?v=1348" alt="小聊商标" loading="lazy" decoding="async">
+    <img class="auth-logo166" src="/img/xiaochat-logo.png?v=1349" alt="小聊商标" loading="lazy" decoding="async">
     <div class="auth-title2">小聊</div>
     <p class="tagline">让沟通更简单</p>
     <div class="xc166-switch"><button type="button" id="xc166TabAccount" class="on">账号登录</button><button type="button" id="xc166TabEmail">邮箱登录</button></div>
@@ -671,6 +671,7 @@
         <div class="wx-entry" onclick="openTax64()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></span>税务<i>›</i></div>
         <div class="wx-entry" onclick="openLoanF5()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>贷款<i>›</i></div>
         <div class="wx-entry" onclick="switchNav('stock')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="5 15 10 9 13.5 12.5 19 6"/><polyline points="14.5 6 19 6 19 10.5"/></svg></span>炒股<i>›</i></div>
+        <div class="wx-entry" onclick="window.openMaple237&&openMaple237()"><span class="wx-ico">🍁</span>枫叶对战<span class="wx-entry-sub">90万模拟 · 倒计时砸盘 · 富豪榜</span><i>›</i></div>
         <div class="wx-entry" onclick="window.openTrade118&&openTrade118()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></span>交易<i>›</i></div>
         <div class="wx-entry" onclick="openLottery29()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V8Z"/><path d="M13.5 7.5v2M13.5 11v2M13.5 15v1.5" stroke-dasharray="0.1 3.4"/></svg></span>彩票<i>›</i></div>
         <div class="wx-entry" onclick="if(window.openAuction35)openAuction35();else if(window.openAuctionF11)openAuctionF11();"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 12.5-8 8a2.1 2.1 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg></span>拍卖行<i>›</i></div>
@@ -1253,9 +1254,9 @@
 <!-- (v1.12) bundle-features/dressup-mall/qrcode-gen 移出启动链，perf120 空闲懒加载+点击排队 -->
 <!-- (v1.17.2) 前端延迟专项：请求优先级队列/SWR/BFF 预取/骨架屏/图片自适应/快刷 ABR，自包含失败静默 -->
 <!-- (v1.17.7) 前端性能层：图片懒加载兜底/长任务与 FPS 监测/死按钮排查，自包含失败静默 -->
-<script defer src="/js/fix1277.js?v=1348" integrity="sha384-3EXlxdBU1Dq/w5XXfX3F0JJSYmmb8Vq9O+ZUpzVwnCpvoqk75nWrUIEdpHVpcL5l"></script>
-<script defer src="/js/fix1278.js?v=1348" integrity="sha384-SYNaAbJtAeEEOT8VtBRzYs/TQid4GgKpgyvITzB/JhZYdGR3rB7IqkDH/cGqvuoI"></script>
-<script defer src="/js/crypto1279.js?v=1348" integrity="sha384-fBcVl+TndwZmPjHK9s9D0pS/Dbeza09j2+J1J/OLzCpPNUh4RuWFoEZSa/P5tIBS"></script>
+<script defer src="/js/fix1277.js?v=1349" integrity="sha384-3EXlxdBU1Dq/w5XXfX3F0JJSYmmb8Vq9O+ZUpzVwnCpvoqk75nWrUIEdpHVpcL5l"></script>
+<script defer src="/js/fix1278.js?v=1349" integrity="sha384-SYNaAbJtAeEEOT8VtBRzYs/TQid4GgKpgyvITzB/JhZYdGR3rB7IqkDH/cGqvuoI"></script>
+<script defer src="/js/crypto1279.js?v=1349" integrity="sha384-fBcVl+TndwZmPjHK9s9D0pS/Dbeza09j2+J1J/OLzCpPNUh4RuWFoEZSa/P5tIBS"></script>
 <!-- (优化1) 第二梯队（frog/music113/v114/virus115/trade118/lottery1183/wealth1186/arena1186/fx1187/equity/vpay，约898KB）移出 defer 启动链：perf120 在 enterApp 后空闲按序加载，点击入口排队重放 -->
 <script>
 /* (v1.11) defer 化后：等 deferred 脚本执行完（DOMContentLoaded）再接线 */
@@ -1466,8 +1467,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="/js/stock1193.js?v=1348" defer></script>
-<script src="/js/e2ee166.js?v=1348" defer></script>
-<script defer src="/js/bundle173.js?v=1348"></script><script defer src="/js/nightly1346.js?v=1348"></script><script defer src="/js/fix236.js?v=1348"></script><script src="/js/origin.js"></script>
-</body>
+<script src="/js/stock1193.js?v=1349" defer></script>
+<script src="/js/e2ee166.js?v=1349" defer></script>
+<script defer src="/js/bundle173.js?v=1349"></script><script defer src="/js/nightly1346.js?v=1349"></script><script defer src="/js/fix236.js?v=1349"></script><script src="/js/origin.js"></script>
+<script defer src="/js/maple237.js?v=1349"></script></body>
 </html>

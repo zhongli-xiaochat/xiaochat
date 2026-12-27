@@ -293,7 +293,7 @@ return '<option value="">请选择国家</option>' + list.map(c =>
 function ensureCss() {
 if (document.querySelector('link[href*="econ120.css"]')) return;
 const l = document.createElement('link');
-l.rel = 'stylesheet'; l.href = '/css/econ120.css?v=1348';
+l.rel = 'stylesheet'; l.href = '/css/econ120.css?v=1349';
 document.head.appendChild(l);
 }
 function openEcon120() {

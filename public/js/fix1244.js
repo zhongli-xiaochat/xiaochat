@@ -13,7 +13,7 @@ function loadChess45(){
  if(chessLoading1244)return chessLoading1244;
  chessLoading1244=new Promise(function(resolve){
   var sc=document.createElement('script');
-  sc.src='/js/chess-local1255.js?v=1348';sc.onload=function(){var s2=document.createElement('script');s2.src='/js/features45.js?v=1348';s2.onload=function(){chessLoading1244=null;if(window.openChess45&&!window.openChess45._stub1244){window.__xcChessReal1244=window.openChess45;resolve(true);}else{s2.remove();resolve(false);}};s2.onerror=function(){chessLoading1244=null;s2.remove();resolve(false);};document.head.appendChild(s2);};
+  sc.src='/js/chess-local1255.js?v=1349';sc.onload=function(){var s2=document.createElement('script');s2.src='/js/features45.js?v=1349';s2.onload=function(){chessLoading1244=null;if(window.openChess45&&!window.openChess45._stub1244){window.__xcChessReal1244=window.openChess45;resolve(true);}else{s2.remove();resolve(false);}};s2.onerror=function(){chessLoading1244=null;s2.remove();resolve(false);};document.head.appendChild(s2);};
   sc.onerror=function(){chessLoading1244=null;sc.remove();resolve(false);};
   document.head.appendChild(sc);
  });

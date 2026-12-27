@@ -49,7 +49,7 @@
     if (!jsqrPromise) {
       jsqrPromise = new Promise(resolve => {
         const sc = document.createElement('script');
-        sc.src = '/js/jsqr.js?v=1348';
+        sc.src = '/js/jsqr.js?v=1349';
         sc.onload = () => resolve(!!window.jsQR);
         sc.onerror = () => resolve(false);
         document.head.appendChild(sc);

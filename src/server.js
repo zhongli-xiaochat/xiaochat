@@ -715,6 +715,7 @@ app.use('/api/oss1291', require('./routes/oss1291').userRouter); // v1.23.58 开
 app.use('/api/equity', require('./routes/equity').userRouter); // 上市公司股权体系：要约/私有化/股东大会/质押/协议转让/重组/拍卖/电子签/模拟税费（纯虚拟模拟）
 /* (27) 股票升级：限价/止盈止损/批量/做空/打新/AI 机器人/巡检 */
 app.use('/api/stock2', require('./routes/stock2'));
+app.use('/api/maple', require('./routes/maple237').userRouter); // 5.0.237 枫叶对战（MapleStock 玩法借鉴自研）
 app.use('/api/f8', require('./routes/features8'));
 app.use('/api/f9', require('./routes/features9'));
 app.use('/api/f10', require('./routes/features10'));
@@ -831,6 +832,7 @@ app.use('/admin/api/sec24', require('./routes/sec24admin'));
 app.use('/admin/api/loc25', require('./routes/features49').adminRouter);
 /* (27) 股票交易管控中心 */
 app.use('/admin/api/stock27', require('./routes/stock-admin'));
+app.use('/admin/api/maple237', require('./routes/maple237').adminRouter);
 app.use('/admin/api/trade118', require('./routes/trade118').adminRouter);
 app.use('/admin/api/lottery1183', require('./routes/lottery1183').adminRouter);
 app.use('/admin/api/wealth1186', require('./routes/wealth1186').adminRouter);

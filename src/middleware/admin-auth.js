@@ -174,6 +174,7 @@ function permForRoute(method, p) {
   if (p === '/owner-inbox/stream') return null; /* SSE query令牌在路由内校验权限 */
   if (p.startsWith('/owner-inbox')) return 'content';
   if (p.startsWith('/oss122') || p.startsWith('/oss123') || p.startsWith('/v121')) return 'system';
+  if (p.startsWith('/stock27') || p.startsWith('/trade118') || p.startsWith('/maple237')) return 'stock';
   if (p.startsWith('/sec1277') || p.startsWith('/guard1280') || p.startsWith('/face')) return 'security';
   if (p.startsWith('/stock27') || p.startsWith('/trade118')) return 'stock';
   if (p.startsWith('/lottery1183')) return 'lottery';
