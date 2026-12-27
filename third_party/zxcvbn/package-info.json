@@ -1,0 +1,9 @@
+{
+ "name": "zxcvbn",
+ "version": "4.4.2",
+ "license": "MIT",
+ "repo": "git+https://github.com/dropbox/zxcvbn.git",
+ "homepage": "https://github.com/dropbox/zxcvbn#readme",
+ "file": "package/dist/zxcvbn.js",
+ "bytes": 821792
+}
