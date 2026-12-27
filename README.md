@@ -1,13 +1,43 @@
 # 小聊 XiaoChat
 
-官方仓库：[https://github.com/zhongli-xiaochat/xiaochat](https://github.com/zhongli-xiaochat/xiaochat)
+**一套可以自己部署、自己运营的即时通讯与社区软件，全部开源。**
 
-> 开源范围：仅小聊软件自有代码。项目所有者的博客网站（前台、后台与数据）不在本仓库开源范围内，未包含在本包中。
+官方仓库：[github.com/zhongli-xiaochat/xiaochat](https://github.com/zhongli-xiaochat/xiaochat) ｜ 官网：[zhongli.lol](https://zhongli.lol) ｜ 作者：钟李
 
-> 当前版本：**5.0.236**（versionCode 389）
-> 状态：开源定版包（AGPL-3.0-only），官方仓库见上方链接。项目所有者已决定自有代码全部开源，许可证全文见 `LICENSE`，说明见 `LICENSE-CHOICE.md`。
+> 当前版本：**5.0.236**（versionCode 389）｜ 许可证：**AGPL-3.0-only**
 
-小聊是一套可单机部署的即时通讯与社区软件：Node.js + Express + Socket.IO + SQLite（Node 内置 `node:sqlite`，无需 MySQL/Redis），原生 JS 前台与管理后台，Capacitor 打包 Android APK。设计目标是 2 核 2G 小服务器也能跑。
+## 小聊是什么
+
+小聊是一套单机可部署的聊天与社区系统：好友与群组、私聊/群聊实时消息、动态与发现页、管理后台、AI 客服与后台管家、Android APK 打包，一套代码全包含。服务端是 Node.js + Express + Socket.IO + SQLite（Node 内置 `node:sqlite`），不需要 MySQL、Redis 等额外数据库；前台与后台是原生 JS，APK 用 Capacitor 打包。设计目标是 **2 核 2GB 的小服务器也能跑**，个人、社群、学校/公司内部沟通都能自己搭、自己管数据。
+
+## 适合谁
+
+- **想拥有自己聊天站的人**：数据在自己服务器上，不依赖第三方平台的审核与封号。
+- **独立开发者 / 学习者**：一套真实迭代中的完整产品代码，含前台、后台、服务端、APK 工程，可读、可改、可二次开发。
+- **小团队 / 社群运营者**：有完整管理后台（用户、群组、内容、权限、发版、数据统计），不用从零造轮子。
+
+不适合：需要超大规模集群、跨机房高可用的场景（当前是单实例架构）；以及想接真实金融业务的人（站内股票/彩票/贷款/钱包均为虚拟模拟玩法，见下方合规边界）。
+
+## 🚀 一键部署（小白一条龙）
+
+**完全没部署过网站也能装。** 详细图文级教程（买服务器、域名解析、安全组、HTTPS、备份、排错）见 **[deploy/README.md](deploy/README.md)**，最简单路径三选一：
+
+**Windows 电脑（双击）**：下载本仓库 ZIP 并解压 → 进入 `deploy` 文件夹 → 双击 **`一键部署.bat`** → 输入服务器 IP、SSH 用户名、域名（可空）→ 自动上传并安装。
+
+**Mac / Linux 电脑（双击）**：解压后双击 `deploy/一键部署.command`，其余同上。
+
+**服务器上运行**（Ubuntu 22.04/24.04，2 核 2GB 起）：
+
+```bash
+git clone https://github.com/zhongli-xiaochat/xiaochat.git
+cd xiaochat
+bash deploy/install.sh --dry-run   # 可选：只检查环境，不改系统
+bash deploy/install.sh             # 正式安装，会询问域名并自动配 HTTPS
+```
+
+脚本自动完成：装 Node.js 22 → 同步代码到 `/opt/xiaochat` → 生成随机密钥 → 装依赖 → systemd 开机自启 → Nginx 反代 + 免费 HTTPS 证书 → 健康检查。装完打开前台注册账号，再按脚本输出的命令把自己提升为站长即可。更新、备份、卸载、Docker 方式都在 `deploy/` 里：`update.sh`、`backup.sh`、`uninstall.sh`、`docker-compose.yml`。
+
+> 开源范围：仅小聊软件自有代码全部开源（前台、后台、服务端、APK 工程、脚本与文档）。项目所有者的**博客网站不在开源范围内**，未包含在本仓库中。真实密钥、数据库、用户数据、签名私钥、专有第三方代码与未确认权利的素材也不在仓库内；第三方开源组件保留各自许可证（见 `THIRD_PARTY.md`）。
 
 <!-- 截图占位：正式发布前由项目所有者放入真实运行截图（前台四页 / 聊天 / 后台），不要用效果图冒充实拍。 -->
 <!-- ![首页](docs/screenshots/home.png) -->
@@ -70,7 +100,8 @@ AI 模型、邮件（SMTP/Resend）、支付相关参数都在**管理后台**�
 
 ## 部署注意事项
 
-- 推荐：Node 22 + PM2（`pm2 start ecosystem.config.js`）或 Docker Compose（`docker-compose.yml`），前面加 Nginx/Caddy 反代并开启 HTTPS 与 WebSocket；请求体上限调到 110M 以上（视频上传）。
+- 新手直接用一键部署：见上方“一键部署”与 [deploy/README.md](deploy/README.md)（含服务器选购、域名解析、安全组、HTTPS、备份恢复、排错全流程）。
+- 手动部署推荐：Node 22 + PM2（`pm2 start ecosystem.config.js`）或 Docker Compose（`deploy/docker-compose.yml`），前面加 Nginx/Caddy 反代并开启 HTTPS 与 WebSocket；请求体上限调到 110M 以上（视频上传）。
 - 单实例运行：在线状态与房间在内存中，不要多开进程；3000 端口只给本机反代，公网只放行 80/443/SSH。
 - 备份：`node scripts/backup.js`（一致性备份）；升级前先备份 `data/`，覆盖代码时不要覆盖 `data/`、`uploads/`、`.env`。
 - 人脸服务是可选独立进程（`face-svc/`，需单独 `npm install` 与模型文件）；不装则人脸功能降级为密码验证。本开源包未附带人脸模型权重与部分图片/音视频素材，相关入口会显示缺失/不可用，部署者需自行准备有权使用的素材与模型。
@@ -89,6 +120,7 @@ android/        Android 原生桥源码
 android-app/    Capacitor 打包说明与配置
 third_party/    第三方开源组件（见 THIRD_PARTY.md 与各目录 LICENSE）
 scripts/        备份、自检、打包等运维脚本
+deploy/         一键部署（小白教程、安装/更新/备份/卸载脚本、Docker、Windows/Mac 双击入口）
 docs/           协议文本与说明文档
 ```
 
