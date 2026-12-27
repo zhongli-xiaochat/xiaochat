@@ -1,0 +1,16 @@
+/* v1.23.31 圣诞树入口显眼 + 实拍重叠修复 */
+/* 消息页/发现页入口卡默认可见、显眼 */
+#chatListView .xt-entry,#pageWxdiscover .xt-entry{display:block;margin:10px 12px 6px;min-height:76px;box-shadow:0 8px 22px rgba(10,40,90,.22)}
+#chatListView .xt-entry h3,#pageWxdiscover .xt-entry h3{font-size:18px}
+/* 圣诞树：荣耀墙与大标题不重叠（标题居中整行，荣耀墙下移到左侧） */
+.xt-scene-photo .xt-scene-title{top:54px;left:16px;right:16px}
+.xt-scene-photo .xt-glory-chip{top:148px;left:10px}
+@media (max-width:430px){.xt-scene-photo .xt-scene-title{left:12px;right:12px;font-size:24px}}
+/* 底部邀请按钮不被固定导航半遮：内容区留足底部空间 */
+.xt-wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.xt-bigbtns{margin-bottom:14px;scroll-margin-bottom:110px}
+/* 股票资金按钮避开右上搜索图标 */
+#stockFundBtn1243{right:64px!important;top:10px!important}
+/* 发现页奶蛙大转盘文案不挤压：副文案可换行、不截断 */
+.v113f-entry{flex-wrap:wrap;row-gap:2px}
+.v113f-entry-sub{white-space:normal;word-break:break-all;line-height:1.4;flex:1 1 auto;min-width:0}

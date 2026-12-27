@@ -1,0 +1,35 @@
+/* v1.23.37 补齐：详情/棋盘/深色/横屏PC/动效/未覆盖模块 */
+:root{--xc-dark-bg:#121418;--xc-dark-panel:#1c2027;--xc-dark-panel2:#252b35;--xc-dark-ink:#f2f5f9;--xc-dark-muted:#b8c2d0;--xc-dark-line:#394250}
+/* 深色全站对比度（data-colormode/data-theme/body.dark 三路） */
+html[data-colormode="dark"],html[data-theme="dark"]:not([data-colormode="light"]){--xc-ink:#f2f5f9;--xc-muted:#b8c2d0;--xc-faint:#aeb9c8;--xc-line:#394250;--xc-surface:#1c2027;--xc-bg:#121418}
+html[data-colormode="dark"] body,html[data-theme="dark"]:not([data-colormode="light"]) body{background:var(--xc-dark-bg);color:var(--xc-dark-ink)}
+html[data-colormode="dark"] .card,html[data-colormode="dark"] .modal-card,html[data-colormode="dark"] .sheet,html[data-colormode="dark"] .wx-group,html[data-colormode="dark"] .list-item,html[data-theme="dark"]:not([data-colormode="light"]) .card,html[data-theme="dark"]:not([data-colormode="light"]) .modal-card{background:var(--xc-dark-panel)!important;color:var(--xc-dark-ink)!important;border-color:var(--xc-dark-line)!important}
+html[data-colormode="dark"] .sub,html[data-colormode="dark"] .hint,html[data-colormode="dark"] .dim,html[data-colormode="dark"] .muted,html[data-colormode="dark"] .preview,html[data-colormode="dark"] small{color:var(--xc-dark-muted)!important}
+html[data-colormode="dark"] input,html[data-colormode="dark"] textarea,html[data-colormode="dark"] select{background:var(--xc-dark-panel2)!important;color:var(--xc-dark-ink)!important;border-color:var(--xc-dark-line)!important}
+html[data-colormode="dark"] .fx-close,html[data-colormode="dark"] .modal-close,html[data-colormode="dark"] [aria-label="关闭"],html[data-colormode="dark"] .pg-x{color:#f2f5f9!important;background:#2b333f!important;border-color:#4a5566!important}
+html[data-colormode="dark"] a{color:#8ab8ff}
+/* 未覆盖模块页：保险箱/相册/打卡/树洞/收藏/工单/公告/认证 关闭可见、无白字白底 */
+.pg-x,.page-head .pg-x{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;color:#243447;background:#eef2f7;border:1px solid #cbd6e2;border-radius:50%;font-size:17px;line-height:1;opacity:1}
+#pageVault,#pageFavorites,#pageCheckin,#pageAlbum,#pageTreehole,#pageTickets,#pageAnnounce,#pageVerify{color:var(--xc-ink)}
+#pageVault .empty-tip,#pageFavorites .empty-tip,#pageCheckin .empty-tip{color:var(--xc-muted)}
+/* 象棋棋盘：选中/落子/回合/按钮不挤，横屏限高 */
+.cx-boardbox{max-width:min(520px,94vw)}
+.cx-piece.sel .in{outline:3px solid #d4af37;outline-offset:2px}
+.cx-dot i{background:rgba(36,86,166,.55)!important;box-shadow:0 0 0 3px rgba(36,86,166,.22)!important}
+.cx-dot.cap i{border-color:rgba(184,38,1,.8)!important}
+.cx-vsbar .turn{font-weight:700}
+.cx-act-main,.cx-act-sub{flex-wrap:wrap}
+.cx-act-main .cx-btn,.cx-act-sub .cx-btn{min-width:96px;white-space:nowrap}
+@media(orientation:landscape) and (max-height:560px){.cx-wrap{max-width:920px}.cx-boardbox{max-width:min(62vh,520px)}.cx-modes{grid-template-columns:repeat(3,1fr)}}
+/* 圣诞树详情像素：挂件/音乐/底导不遮挡，详情内容底部留白 */
+.xt-flowcard{position:relative;z-index:7;margin-top:10px}
+.xt-orn{min-width:52px;min-height:52px}
+.xt-music{position:relative;z-index:7}
+.xt-layer,.xt-page{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (max-height:560px){.xt-scene-photo{margin-bottom:52px}.xt-nav{padding:5px 6px calc(5px + env(safe-area-inset-bottom))}}
+/* 横屏/PC：内容限宽不拉满，弹窗居中 */
+@media(orientation:landscape) and (min-width:760px){.scroll-page{padding-left:max(18px,calc((100% - 1080px)/2));padding-right:max(18px,calc((100% - 1080px)/2))}.modal-card,.ui-sheet{max-width:600px;margin-left:auto;margin-right:auto}}
+html.pc-mode .xt-layer,html.pc-mode #chessPage45{max-width:1180px;margin:0 auto;left:0;right:0}
+/* 动效帧率：滚动期关动画/毛玻璃/阴影（body.xc-scrolling 由 fix1268.js 切），减少动效偏好 */
+/* v1.23.59 滚动期不再全站翻转阴影/毛玻璃/动画（闪烁根源），滚动减负只靠合成层 */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

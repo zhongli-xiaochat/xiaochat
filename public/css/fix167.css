@@ -1,0 +1,10 @@
+/* 5.0.167 底导滑动隐藏停显 + 客服快捷按钮简洁正规 */
+.wx-tabs{transition:transform .32s cubic-bezier(.32,.72,.24,1),opacity .25s ease!important;will-change:transform}
+body.xc167-nav-hide .wx-tabs{transform:translateY(calc(100% + 18px))!important;opacity:0!important;pointer-events:none!important}
+body.xc167-nav-hide.has-wx-tabs{padding-bottom:env(safe-area-inset-bottom,0px)!important}body.has-wx-tabs{transition:padding-bottom .32s ease}
+
+@media (prefers-reduced-motion:reduce){.wx-tabs{transition:none!important}}
+.ai156-chips{display:flex!important;flex-wrap:wrap;gap:8px;padding:10px 14px 4px;background:transparent}
+.ai156-chips button{appearance:none;border:1px solid rgba(120,140,170,.28)!important;background:rgba(255,255,255,.72)!important;color:#2b3a4d!important;font-size:13px!important;font-weight:500;line-height:1;padding:9px 14px!important;border-radius:999px!important;box-shadow:none!important;cursor:pointer;transition:background .15s,transform .15s}
+.ai156-chips button:active{background:#e8f0fe!important;transform:scale(.97)}
+[data-xc-dark="1"] .ai156-chips button,body.dark .ai156-chips button{background:rgba(40,50,66,.72)!important;color:#dbe6f2!important;border-color:rgba(255,255,255,.18)!important}

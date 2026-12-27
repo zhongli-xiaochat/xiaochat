@@ -1,0 +1,46 @@
+/* v1.23.17 未满项补齐：稳市展开/人脸动画/关闭统一/虚拟滚动/播报快讯/数字滚动 */
+.stab1247-wrap{width:100%}
+.stab1247-btn{width:100%;display:flex;align-items:center;gap:8px;min-height:28px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:2px 0}
+.stab1247-detail{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 4px}
+.stab1247-detail[hidden]{display:none}
+.stab1247-inst{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.6;background:var(--surface,#fff)}
+.stab1247-inst b{font-size:13px}
+@media(max-width:520px){.stab1247-detail{grid-template-columns:1fr}}
+/* 人脸 2 秒动作示意 + 本地实时提示；删除异常竖线根源：人脸区伪元素/分隔线一律无边框 */
+.face-demo1247{display:flex;align-items:center;gap:12px;padding:10px 0;border:0!important}
+.face-demo1247::before,.face-demo1247::after,.face-progress1246::before,.face-progress1246::after{content:none!important;border:0!important}
+.face-oval1247{width:54px;height:68px;flex:none;border:2px solid var(--primary-500,#5b5bd6);border-radius:50%;position:relative;animation:faceDemo1247 2s ease-in-out infinite}
+.face-oval1247::before,.face-oval1247::after{content:"";position:absolute;top:24px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.face-oval1247::before{left:14px}.face-oval1247::after{right:14px}
+@keyframes faceDemo1247{0%,100%{transform:translateX(0) scale(1)}25%{transform:translateX(-4px) rotate(-3deg)}50%{transform:scale(1.06)}75%{transform:translateX(4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.face-oval1247{animation:none}}
+.face-live1247{font-size:13px;line-height:1.7}
+.face-live1247 .ok{color:#0e9f6e}.face-live1247 .warn{color:#b56a3c}
+[class*="face"]{border-left-color:transparent}
+.modal [class*="face"]::before,.modal [class*="face"]::after{border-left:0!important;border-right:0!important}
+/* 关闭/返回统一 44px */
+.xc-close1247,.xc-back1247{min-width:44px!important;min-height:44px!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%;flex:none;cursor:pointer}
+.xc-close1247{margin-left:auto}
+.modal-head1247{display:flex;align-items:center;gap:8px}
+.modal-head1247 h3{flex:1;margin:0}
+/* 虚拟滚动窗口 */
+.vscroll1247{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;contain:strict}
+.vscroll1247-inner{position:relative;width:100%}
+.vscroll1247-row{position:absolute;left:0;right:0;overflow:hidden}
+/* 首页播报/历史开奖/快讯条 */
+.win-home1247,.draw-home1247{margin:10px 12px;border:1px solid var(--line,#e8e8e8);border-radius:16px;padding:10px 12px;background:var(--surface,#fff);font-size:13px;line-height:1.7}
+.win-home1247 h3,.draw-home1247 h3{margin:0 0 6px;font-size:14px}
+.ticker1247{overflow:hidden;white-space:nowrap;font-size:12px;padding:6px 12px;border-bottom:1px solid var(--line,#eee);background:var(--surface,#fff)}
+.ticker1247 span{display:inline-block;animation:ticker1247 28s linear infinite}
+@keyframes ticker1247{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker1247 span{animation:none}}
+/* 数字滚动/箭头（不闪底色） */
+.num-roll1247{display:inline-block;transition:transform .35s ease,color .35s ease}
+.num-roll1247.up{color:#e0245e;transform:translateY(-1px)}
+.num-roll1247.down{color:#0e9f6e;transform:translateY(1px)}
+/* 界面 chrome emoji 替换的 SVG 对齐 */
+.xc-ico1247{display:inline-flex;vertical-align:-3px;margin-right:2px}
+.xc-ico1247 svg{width:18px;height:18px}
+/* 快捷买入面板 */
+.quick-buy1247 .qb-row{display:flex;gap:8px;align-items:center;margin:10px 0}
+.quick-buy1247 input{flex:1;min-height:44px}

@@ -1,0 +1,56 @@
+/* v1.23.36 UI整改：统一设计token/对比度/布局。主色石墨+克制蓝，圣诞树保留金色场景色。 */
+:root{--xc-brand:#2456a6;--xc-brand-ink:#173f7d;--xc-ink:#17202b;--xc-muted:#526173;--xc-faint:#5f6d7e;--xc-line:#d9e0e8;--xc-surface:#fff;--xc-bg:#f6f8fa;--xc-radius-s:8px;--xc-radius-m:12px;--xc-radius-l:16px;--xc-radius-xl:20px;--xc-font-xs:12px;--xc-font-s:13px;--xc-font-m:14px;--xc-font-l:16px;--xc-font-xl:20px;--brand-blue:var(--xc-brand);--accent:var(--xc-brand)}
+body{color:var(--xc-ink)}
+/* 清粉色残留与低对比次要文字（正文/副标题/条款均>=4.5:1 on white） */
+[class*="moment"]{--moment-muted:#526173}
+.moment-body,.moment-text,.post-text,.wx-moment .moment-body{color:#2c3846!important}
+.moment-head small,.moment-actions,.moment-meta,.discover-sub,.page-sub,.sub,.hint,.dim,.muted{color:var(--xc-muted)!important}
+a{color:var(--xc-brand-ink)}
+/* 借贷利率/逾期告知合规深色 */
+[class*="loan"] p,[class*="loan"] small,[class*="borrow"] p,[class*="borrow"] small,.loan-note,.loan-terms{color:#334155!important}
+/* 关闭/返回可见高对比 */
+.fx-close,.xc-close1247,.modal-close,[aria-label="关闭"]{color:#243447!important;background:#eef2f7!important;border:1px solid #cbd6e2!important;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;opacity:1!important}
+.fx-close svg,.xc-close1247 svg{width:20px;height:20px;stroke:currentColor}
+.xc-back1247,[aria-label="返回"]{color:#243447!important}
+/* 圣诞树：主视觉不裁功能卡，四入口完整露出；底导新设计 */
+.xt-scene-photo{overflow:visible!important;margin-bottom:76px}
+.xt-scene-photo .xt-flow,.xt-scene-photo .xt-flowcard{overflow:visible}
+.xt-flow{position:relative;z-index:6}
+.xt-scene-photo .xt-flow{margin-top:-8px}
+.xt-nav{background:rgba(10,28,52,.92)!important;border:1px solid rgba(232,180,74,.35);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(4,18,40,.35);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.xt-nav button{color:#c7d5e8!important;border-radius:14px;font-size:12px;gap:3px}
+.xt-nav button.on{color:#f2c66d!important;background:rgba(232,180,74,.14)}
+.xt-nav-ico{display:flex;align-items:center;justify-content:center;width:26px;height:26px}
+.xt-nav-ico svg{width:22px;height:22px;stroke:currentColor}
+.xt-nav-tree img{width:26px;height:26px;object-fit:cover;border-radius:50%;border:1px solid rgba(242,198,109,.7)}
+/* 朋友圈图片：单图自适应不裁竖图，多图统一方格 */
+.moment-imgs img{object-fit:cover}
+.moment-imgs:has(img:only-child) img{width:auto;max-width:78%;max-height:520px;aspect-ratio:auto;object-fit:contain;background:#eef2f7}
+.moment-imgs img.portrait1267{width:auto;max-width:72%;max-height:520px;aspect-ratio:auto;object-fit:contain;background:#eef2f7}
+/* 装扮卡基线对齐：统一预览比例与标题/按钮区 */
+.dm-water{columns:auto!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:640px){.dm-water{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dm-card{display:flex;flex-direction:column;height:100%;margin:0!important;border-radius:var(--xc-radius-l)!important}
+.dm-prev{aspect-ratio:1/1!important;flex:0 0 auto}
+.dm-prev img.main{object-fit:contain!important;background:#242424}
+.dm-name,.dm-title{min-height:42px;display:flex;align-items:flex-start}
+.dm-act{margin-top:auto}
+/* 朋友圈底导进视口 */
+.wx-tabs{bottom:0!important;top:auto!important;max-height:calc(64px + env(safe-area-inset-bottom))}
+body.has-wx-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+/* 股票：名称列加宽不裁、金额不折行、横滑提示 */
+.stk-name,.stk-d-name,[class*="stock-name"]{min-width:82px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.stk-num,.stk-px116,[class*="stock-amount"],[class*="stk-amt"]{white-space:nowrap;word-break:keep-all}
+.stk-themebar{position:relative;flex-wrap:wrap!important;overflow:visible!important;padding-right:12px}
+.stk-themebar .stk-land-btn,.stk-themebar .stk-extreme-btn{order:-1;border-color:var(--xc-brand)!important;color:var(--xc-brand-ink)!important;font-weight:700}
+[class*="scroll-x"],.hscroll,.tabs-scroll{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+/* 圆角/字号收敛（新组件与通用控件） */
+button,input,select,textarea{border-radius:var(--xc-radius-m)}
+.card,.modal-card,.sheet{border-radius:var(--xc-radius-l)}
+small{font-size:var(--xc-font-xs)}
+
+.xt-music{background:linear-gradient(135deg,rgba(13,38,72,.94),rgba(16,74,72,.92))!important;border:1px solid rgba(232,180,74,.45);border-radius:20px;box-shadow:0 14px 34px rgba(4,18,40,.35);color:#fff}
+.xt-music-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:52px;border-radius:16px;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.22)!important;color:#f2c66d!important}
+.xt-music-btn.main{background:linear-gradient(135deg,#e8b44a,#d97706)!important;color:#2a1a05!important;border:none!important}
+.xt-music-btn svg{width:22px;height:22px;stroke:currentColor}
+.xt-music-cover{border-radius:14px;border:1px solid rgba(232,180,74,.5)}

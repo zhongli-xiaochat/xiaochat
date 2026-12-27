@@ -1,0 +1,10 @@
+.xc-toolbox1259{position:fixed;inset:0;z-index:10000;background:#0f1117}
+.xc-toolbox1259 iframe{width:100%;height:100%;border:0;display:block}
+/* v1.23.29 全站流畅度：滚动期关毛玻璃/阴影/动画，点击去延迟，长列表屏外跳过渲染 */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a,.list-item,.msg-row{touch-action:manipulation}
+/* v1.23.59 滚动期不再全站翻转阴影/毛玻璃/动画（闪烁根源），滚动减负只靠合成层 */
+.msg-row,.list-item,.conv-item,.moment-card,.note-card,.wx-entry,.wx-entry2,.stk-tile{content-visibility:auto;contain-intrinsic-size:auto 64px}
+#msgList,.conv-list,#sideList,.page-scroll,main{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.msg-row img,.bubble img{decoding:async}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

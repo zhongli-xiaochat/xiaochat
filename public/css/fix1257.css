@@ -1,0 +1,35 @@
+/* v1.23.27 面板两刀+六问题 */
+#attachPanel36,#xc1170Plus{display:none!important}
+.xc1257-panel{display:none;max-height:42vh;overflow:auto;margin:8px 10px 4px;padding:12px;border-radius:20px;background:var(--surface,#fff);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.xc1257-panel.open{display:block}
+.xc1257-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.xc1257-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:0;border-radius:14px;background:transparent;color:inherit;cursor:pointer;min-width:0}
+.xc1257-item:active{background:rgba(0,0,0,.05)}
+.xc1257-ic{font-size:24px;line-height:1.2;height:30px;display:flex;align-items:center}
+.xc1257-lb{font-size:12.5px;white-space:nowrap}
+.xc1257-sub{font-size:10.5px;color:#999;white-space:nowrap}
+.xc1257-item.is-disabled{opacity:.55}
+.xc1257-drawer{margin-top:10px;border-top:1px solid rgba(0,0,0,.07);padding-top:10px}
+.xc1257-tabs{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto}
+.xc1257-tab{border:0;border-radius:999px;padding:6px 14px;background:rgba(0,0,0,.05);white-space:nowrap;cursor:pointer}
+.xc1257-tab.on{background:#111;color:#fff}
+.xc1257-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.xc1257-dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#ccc;cursor:pointer}
+.xc1257-dot.on{background:#111}
+.xc1257-members-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* 群资料底部按钮不压成员列表、不竖排 */
+.f38-foot,.f38-actions{position:static!important;flex-wrap:wrap;gap:8px}
+#f38MemList{padding-bottom:16px}
+button{writing-mode:horizontal-tb}
+.m-row button,.f38-tool .lb{white-space:nowrap;min-width:max-content}
+/* 成就/水印/已连接/运营弹窗清 */
+#virtBadge1246,#pnlBar1245{display:none!important}
+.chat-head .conn-badge,[class*="conn-status"]{display:none!important}
+/* 快捷短语单行不溢出 */
+#pluginStrip63{flex-wrap:nowrap!important;overflow-x:auto!important;max-height:44px}
+#pluginStrip63>*{flex:0 0 auto}
+/* 气泡对齐 */
+#msgList .msg-row{display:flex;width:100%}
+#msgList .msg-row.me{justify-content:flex-end}
+#msgList .msg-row.other{justify-content:flex-start}
+canvas.xc-local-qr{background:#fff;border-radius:10px}

@@ -1,0 +1,8 @@
+.mirror-badge1258{position:absolute;right:6px;bottom:6px;z-index:3;border:0;border-radius:999px;padding:3px 8px;background:rgba(20,20,30,.72);color:#fff;font-size:11px}
+.sheet1258{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet1258-card{background:#fff;color:#111;width:100%;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+.sheet1258-head{display:flex;justify-content:space-between;align-items:center}
+.tb1258-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tb1258-grid button,.ed1258-btns button{padding:12px;border-radius:12px;border:1px solid #ddd;background:#f6f7fb}
+#edCanvas,#tbCanvas{max-width:100%;height:auto;display:block;margin:10px auto}
+.ed1258-tools label{display:flex;justify-content:space-between;gap:10px}.ed1258-tools input{flex:1}
+.flash-card33.dead{opacity:.55;filter:grayscale(1)}

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#F7F8FA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<title>小聊</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" id="xcTouchIcon" href="/img/mascot/icon-naimiao.svg">
+<link rel="icon" id="xcFavicon" href="/img/mascot/icon-naimiao.svg" type="image/svg+xml">
+<!-- 带宽排查：app.js 已打进 bundle173.js，旧 preload 会把 457KB(br 122KB) 重复下载一遍且永不执行；
+     改为提前发现真正阻塞首屏的 CSS/early（原在 head 尾部才出现），bundle 低优先级并行下载 -->
+<link rel="preload" href="/css/bundle173.css?v=1348" as="style">
+<link rel="preload" href="/js/bundle173-early.js?v=1348" as="script">
+<link rel="preload" href="/js/bundle173.js?v=1348" as="script" fetchpriority="low">
+<!-- (优化1) frog/music/v114/trade/lottery/wealth/arena/fx/equity 的 CSS 随第二梯队脚本异步注入（perf120），不阻塞首屏 -->
+<noscript></noscript>
+<!-- (v1.17.7) 极简克制设计层 + 卡顿治理：必须最后引入，覆盖此前所有样式层 -->
+<!-- v1.23.56 晚加载 CSS 全部移入 head 保序，防覆盖底导/闪动 -->
+<!-- App 本地包 bootstrap：仅在 APK 本地源(appassets)下生效，普通浏览器自动跳过；必须最早加载 -->
+<!-- v1.23.19 令牌内存保险库，须在业务脚本前 -->
+<!-- (v1.12.2) 电脑/手机模式首帧前定版：PC 自动进电脑版，手动选择优先，APK 内永不进 PC -->
+<!-- (v1.11) 流畅度引擎：MO 合并/fetch 去重缓存/轮询后台暂停/按下态/埋点，必须在 app+bundle 之前同步装好 -->
+<!-- (R12) 主题色 + 深浅模式提供者：须在首屏渲染前同步应用，避免闪色 -->
+<!-- (v1.10) 秒开启动：不再有转圈等待屏。
+     首屏绘制前同步读本地登录态与吉祥物选择：有令牌直接呈现主界面（会话列表由
+     #sideList 后的内联脚本用本地缓存先渲染），无令牌直接呈现登录页；
+     令牌校验与数据同步全部后台静默进行（app.js），失败才回登录页。
+     吉祥物在首帧即为所选形象（奶喵默认/蓝豆/自定义），不再先旧图后替换。 -->
+<style id="xcBootStyle">
+  html { background:#F7F8FA; }
+  html[data-xc-dark="1"] { background:#121418; }
+  /* 登录态已由下方脚本在首帧前确定：只呈现对应界面，另一个绝不闪现 */
+  html[data-xc-boot="app"] #authView { display:none !important; }
+  html[data-xc-boot="app"] #appView { display:flex !important; }
+  html[data-xc-boot="auth"] #appView { display:none !important; }
+  html[data-xc-boot="auth"] #authView { display:flex !important; }
+  html[data-xc-boot="guest"] #authView,html[data-xc-boot="guest"] #appView{display:none!important}
+  html[data-xc-boot="guest"] #guestView{display:block!important}
+  html[data-xc-boot="auth"] #guestView,html[data-xc-boot="app"] #guestView{display:none!important} /* fix1288 游客规则内联，外链CSS失败不空白 */
+  /* (v1.11.0 白屏修复) 首帧骨架：JS 加载前即显示消息页骨架+吉祥物，与主题同色，
+     app 首帧绘出后由 bootstrap 无缝撤除；样式内联在此，外链 CSS 失败也不白屏。
+     仅登录态显示（未登录首帧即登录页本身）。 */
+  #xcSkeleton { display:none; }
+  html[data-xc-boot="app"] #xcSkeleton {
+    display:flex; flex-direction:column; position:fixed; inset:0; z-index:99990;
+    background:#F7F8FA; color:#2F3440; font-family:sans-serif;
+    transition:opacity .18s ease;
+  }
+  html[data-xc-dark="1"] #xcSkeleton { background:#121418; color:#F2F3F5; }
+  #xcSkeleton.xc-skel-hide { opacity:0; pointer-events:none; }
+  .xc-skel-top { display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px 10px; font-size:19px; font-weight:700; }
+  .xc-skel-top img { width:30px; height:30px; border-radius:50%; }
+  .xc-skel-search { margin:2px 14px 12px; height:34px; border-radius:9px; background:#ECEEF2; }
+  html[data-xc-dark="1"] .xc-skel-search { background:#24272F; }
+  .xc-skel-rows { flex:1; overflow:hidden; background:#fff; }
+  html[data-xc-dark="1"] .xc-skel-rows { background:#1B1E24; }
+  .xc-skel-row { display:flex; align-items:center; gap:12px; padding:11px 16px; }
+  .xc-skel-av { width:48px; height:48px; border-radius:12px; background:#E7E9EE; flex:none; }
+  html[data-xc-dark="1"] .xc-skel-av { background:#2A2E37; }
+  .xc-skel-lines { flex:1; }
+  .xc-skel-line { height:13px; border-radius:6px; background:#E7E9EE; margin:5px 0; }
+  html[data-xc-dark="1"] .xc-skel-line { background:#2A2E37; }
+  .xc-skel-line.short { width:55%; height:11px; }
+  /* (v1.11.3) 骨架真实会话行：有本地缓存时首帧即真实名字/预览/时间，
+     与主界面会话行同尺寸同色，撤骨架时画面不跳、不闪白 */
+  .xc-skel-real .xc-skel-av { overflow:hidden; animation:none; }
+  .xc-skel-real .xc-skel-av img { width:100%; height:100%; object-fit:cover; display:block; }
+  .xc-skel-name { font-size:16px; font-weight:600; line-height:1.35; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .xc-skel-prev { font-size:13px; line-height:1.4; opacity:.55; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .xc-skel-meta { flex:none; text-align:right; }
+  .xc-skel-time { font-size:11px; opacity:.45; }
+  .xc-skel-badge { display:inline-block; min-width:17px; padding:0 5px; margin-top:4px;
+    border-radius:9px; background:#FA5151; color:#fff; font-size:11px; line-height:17px;
+    text-align:center; font-style:normal; }
+  .xc-skel-tabs { display:flex; justify-content:space-around; padding:9px 0 12px;
+    background:#fff; border-top:1px solid #ECEEF2; font-size:11px; opacity:.85; }
+  html[data-xc-dark="1"] .xc-skel-tabs { background:#1B1E24; border-top-color:#262A31; }
+  .xc-skel-tab { text-align:center; }
+  .xc-skel-tab i { display:block; width:22px; height:22px; margin:0 auto 3px;
+    border-radius:7px; background:#E7E9EE; }
+  html[data-xc-dark="1"] .xc-skel-tab i { background:#2A2E37; }
+  @media (prefers-reduced-motion: no-preference) {
+    .xc-skel-av, .xc-skel-line, .xc-skel-search { animation:xcSkelPulse 1.4s ease-in-out infinite; }
+    @keyframes xcSkelPulse { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+  }
+</style>
+<script>
+(function () {
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var log = window.__xcBootLog = [];
+  window.__xcBootMark = function (e) {
+    var at = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+    log.push({ e: e, at: at }); try { console.info('[xc-boot]', e, at + 'ms'); } catch (_) {}
+  };
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  /* 当前账号 uid（与 mascot.js 同口径：JWT 载荷 id/userId/uid/sub） */
+  function uidOf() {
+    try {
+      var p = ls('xc_token').split('.');
+      if (p.length >= 2) {
+        var j = JSON.parse(atob(p[1].replace(/-/g, '+').replace(/_/g, '/')));
+        var id = j.id != null ? j.id : (j.userId != null ? j.userId : (j.uid != null ? j.uid : j.sub));
+        if (id != null) return String(id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'guest';
+      }
+    } catch (e) {}
+    return 'guest';
+  }
+  /* 吉祥物首帧定版：选择键 xc_mascot_<uid>，自定义图 xc_mascot_custom_<uid>（严格白名单） */
+  var uid = uidOf();
+  var pick = ls('xc_mascot_' + uid);
+  if (pick !== 'landou' && pick !== 'custom') pick = 'naimiao';
+  var custom = '';
+  if (pick === 'custom') {
+    custom = ls('xc_mascot_custom_' + uid);
+    if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(custom) || custom.length >= 900000) { pick = 'naimiao'; custom = ''; }
+  }
+  window.__xcMascotBoot = { id: pick, uid: uid,
+    icon: custom || ('/img/mascot/icon-' + pick + '.svg') };
+  document.documentElement.dataset.mascot = pick;
+  ['xcFavicon', 'xcTouchIcon'].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.href = window.__xcMascotBoot.icon;
+  });
+  /* (v1.11.0) 深浅色首帧定版：骨架/背景与主题同色，深色冷启动不闪白
+     （bootstrap 已同步原生，这里再兜一层防 bootstrap 加载失败） */
+  var colorMode = ls('xc_color_mode');
+  var bootDark = colorMode === 'dark'
+    || (colorMode === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+    || (!colorMode && ls('xc_theme') === 'dark');
+  document.documentElement.dataset.xcDark = bootDark ? '1' : '0';
+  document.documentElement.style.background = bootDark ? '#121418' : '#F7F8FA';
+  var hasToken = !!(ls('xc_token') || ls('xc_refresh') || ls('xc_session_hint')); /* v1.23.19 hint=可能有cookie会话 */
+  document.documentElement.dataset.xcBoot = hasToken ? 'app' : 'guest'; /* v1.23.11 游客先看先玩 */
+  window.__xcBootTokenState = hasToken ? 'present' : 'none';
+  window.__xcBootMark('boot:' + document.documentElement.dataset.xcBoot + ':' + pick);
+  /* 兼容旧调用点：界面已在首帧确定，这里只负责通知原生撤闪屏（不再有等待层可撤）。
+     原生闪屏应与所选吉祥物一致并尽快撤下，见回报给原生子任务的约定。 */
+  var done = false;
+  window.__xcBootDone = function (state) {
+    /* dataset 每次都更新（登录/退出/令牌失效翻转界面）；原生撤闪屏只通知一次 */
+    document.documentElement.dataset.xcBoot = state;
+    if (done) return; done = true; window.__xcBootMark('ready:' + state);
+    try { if (window.XCBridge && XCBridge.appReady) XCBridge.appReady(state); } catch (e) {}
+  };
+  /* (v1.11.0 白屏修复) 不再在 head 里提前报 appReady：此时 body 未解析、首帧未绘，
+     旧代码据此立即撤原生闪屏 -> 露出空白 WebView（退出再进白屏主因之一）。
+     等 DOMContentLoaded + 双 rAF 首帧真绘出后再报；原生侧另有 commitVisible 双确认，
+     两者齐了才撤闪屏。不等网络/数据同步，仍是秒开。 */
+  document.addEventListener('DOMContentLoaded', function () {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { window.__xcBootDone(hasToken ? 'app' : 'guest'); });
+    });
+  });
+  /* 首帧骨架硬兜底：正常撤除由 bootstrap 等 __xcEntered/真实内容后执行
+     （最长 5 秒）；bootstrap 异常时这里 5 秒后也移除，绝不无限盖 */
+  setTimeout(function () {
+    var s = document.getElementById('xcSkeleton');
+    if (s && s.parentNode) s.parentNode.removeChild(s);
+  }, 5000);
+})();
+</script>
+<!-- v1.23.60 JS注入样式外链版，CSP下恢复象棋/股票等 -->
+<!-- fix1300 对比度/底导遮挡/窄屏/横屏覆盖层 -->
+<!-- fix1309 登录页未登录隐藏底导+全屏可滚动，须最后加载 -->
+<link rel="stylesheet" href="/css/bundle173.css?v=1348"><link rel="stylesheet" href="/css/nightly1346.css?v=1348"><script src="/js/bundle173-early.js?v=1348"></script><meta name="author" content="钟李 (XiaoChat)"><meta name="xiaochat-origin" content="xiaochat-origin-2026-zhongli-7f3a9c">
+</head>
+<body>
+<!-- (v1.11.0 白屏修复) 首帧骨架：登录态冷启动 JS 加载前即显示消息页骨架+吉祥物，
+     首帧绘出后 bootstrap 无缝撤除露出缓存主界面；未登录不显示（登录页即首帧）。 -->
+<div id="xcSkeleton" aria-hidden="true">
+  <div class="xc-skel-top"><span>消息</span><img src="/img/mascot/icon-naimiao.svg" alt=""><script>try{document.currentScript.previousElementSibling.src=window.__xcMascotBoot.icon;}catch(e){}</script></div>
+  <div class="xc-skel-search"></div>
+  <div class="xc-skel-card162"></div>
+  <div class="xc-skel-ai162"></div>
+  <div class="xc-skel-rows" id="xcSkelRows">
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:38%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:46%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:32%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:42%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:36%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:44%"></div><div class="xc-skel-line short"></div></div></div>
+    <div class="xc-skel-row"><div class="xc-skel-av"></div><div class="xc-skel-lines"><div class="xc-skel-line" style="width:34%"></div><div class="xc-skel-line short"></div></div></div>
+  </div>
+  <script>
+  /* (v1.11.3 白屏修复) 骨架改真实内容：解析到这里立刻用本地会话缓存
+     (xc_cache_convs_v1，app.js loadConversations 落盘)渲染真实会话行，
+     首帧看到的就是自己的消息列表而非灰骨架；无缓存保留上方灰骨架。
+     全部字段严格转义、头像走白名单、E2EE 密文不进展示层（同 #sideList
+     内联渲染口径）。骨架撤除由 bootstrap 等 __xcEntered/真实内容后执行。 */
+  (function () {
+    if (document.documentElement.dataset.xcBoot !== 'app') return;
+    function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function av(u,name){var v=String(u||'').trim();
+      if(/^(?:\/(?:uploads|img|assets)\/[^\s"'<>`\\]+|https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>`\\]*)?)$/i.test(v))return esc(v);
+      return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#ffd3e4"/><text x="40" y="52" font-size="34" text-anchor="middle">'+esc(String(name||'?').slice(0,1))+'</text></svg>');}
+    function preview(c){var T={image:'[图片]',video:'[视频]',file:'[文件]',audio:'[语音]',flash:'[闪照]',contact:'[名片]',location:'[位置]',redpacket:'[红包]',transfer:'[转账]',giftcard:'[会员卡]',sticker:'[表情]'};
+      if(T[c.last_type])return T[c.last_type];
+      if(typeof c.last_content==='string'&&c.last_content.indexOf('E2EE1:')===0)return '[加密消息]';
+      return c.last_content||'暂无消息';}
+    function fmt(ts){if(!ts)return '';var d=new Date(ts);if(isNaN(d.getTime()))return '';var n=new Date();
+      var hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+      return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
+    try {
+      var list=JSON.parse(localStorage.getItem('xc_cache_convs_v1')||'[]');
+      if(!Array.isArray(list)||!list.length)return;
+      var pinned=[];try{pinned=JSON.parse(localStorage.getItem('xc_pinned')||'[]');}catch(e){}
+      list=list.slice(0,14).sort(function(a,b){
+        var pa=pinned.indexOf(a.kind+':'+a.id)>=0?1:0,pb=pinned.indexOf(b.kind+':'+b.id)>=0?1:0;
+        return pb-pa||(b.last_time||0)-(a.last_time||0);});
+      document.getElementById('xcSkelRows').innerHTML=list.map(function(c){
+        var unread=Number(c.unread)||0;
+        return '<div class="xc-skel-row xc-skel-real">'
+          +'<div class="xc-skel-av"><img alt="" src="'+av(c.avatar,c.name)+'"></div>'
+          +'<div class="xc-skel-lines"><div class="xc-skel-name">'+esc(c.name||'(已注销)')+'</div>'
+          +'<div class="xc-skel-prev">'+esc(preview(c))+'</div></div>'
+          +'<div class="xc-skel-meta"><div class="xc-skel-time">'+fmt(c.last_time)+'</div>'
+          +(unread?'<i class="xc-skel-badge">'+(unread>99?'99+':unread)+'</i>':'')+'</div></div>';
+      }).join('');
+      window.__xcSkelRealRows=list.length;
+      if(window.__xcBootMark)window.__xcBootMark('skel-real:'+list.length);
+    } catch(e){}
+  })();
+  </script>
+  <div class="xc-skel-tabs">
+    <div class="xc-skel-tab"><i></i>消息</div>
+    <div class="xc-skel-tab"><i></i>通讯录</div>
+    <div class="xc-skel-tab"><i></i>发现</div>
+    <div class="xc-skel-tab"><i></i>我</div>
+  </div>
+</div>
+<!-- v1.23.11 游客落地页：未登录先看先玩，登录墙后置到关键动作 -->
+<div id="guestView" class="hidden">
+  <div class="guest-wrap">
+    <div class="guest-top"><img src="/img/mascot/icon-naimiao.svg" alt="小聊"><b>小聊</b><span class="sp"></span>
+      <button type="button" id="guestBtnLogin" class="guest-login-btn">登录</button>
+      <button type="button" id="guestBtnRegister" class="guest-reg-btn">注册</button></div>
+    <section class="guest-hero">
+      <!-- lazy：已登录/登录页时 guestView 为 display:none，eager 会白下载 157KB；游客可见时仍立即加载。srcset 按显示宽选图 -->
+      <img src="/img/tree1240/hero-sm.webp?v=1348" srcset="/img/tree1240/hero-sm.webp?v=1348 420w, /img/tree1240/hero.webp?v=1348 840w" sizes="(max-width: 892px) calc(100vw - 32px), 828px" alt="圣诞树" loading="lazy" decoding="async">
+      <div class="guest-hero-body">
+        <h1>种一棵圣诞树，朋友点链接就能挂祝福</h1>
+        <p>不用先注册：先逛热门的树、给朋友挂个祝福，或者免登录进房间聊天。想种自己的树、加好友时再注册，登录后自动回到刚才那一步。邀请朋友注册，双方都有站内奖励。</p>
+        <div class="guest-cta">
+          <button type="button" id="guestBtnTree" class="red">逛圣诞树 · 挂祝福</button>
+          <button type="button" id="guestBtnLan" class="white">免登录进房间聊天</button>
+        </div>
+      </div>
+    </section>
+    <section class="guest-sec"><h2>热门圣诞树</h2>
+      <div id="guestHotTrees" class="guest-tree-row"><div class="guest-empty">正在加载热门的树…</div></div></section>
+    <section class="guest-sec"><h2>先玩这些，都不用登录</h2>
+      <div class="guest-grid">
+        <button type="button" id="guestCardTree" class="guest-card"><span class="tag">免登录</span><b>圣诞树大厅</b><span>看别人的树、选挂件写祝福，平安夜定时拆开，拆开时间树主自己定。</span></button>
+        <button type="button" id="guestCardLan" class="guest-card"><span class="tag">免登录</span><b>局域网聊天房间</b><span>和朋友约同一个密钥就能进同一个房间，发消息、图片、语音都在。</span></button>
+        <button type="button" id="guestCardMine" class="guest-card"><span class="tag">注册后</span><b>种我自己的树</b><span>生成专属邀请码和分享链接，朋友挂的祝福都收在你的树上，还能加好友私信。</span></button>
+        <button type="button" id="guestCardDiscover" class="guest-card"><span class="tag">注册后</span><b>发现页 · 游戏 · 动态</b><span>聊天、动态、象棋小游戏、音乐和更多玩法，注册只需账号和密码。</span></button>
+      </div></section>
+    <section class="guest-sec"><h2>分享给朋友</h2>
+      <div class="guest-grid">
+        <button type="button" id="guestBtnShare" class="guest-card"><b>复制分享文案</b><span>发给朋友，他点开先玩、再决定要不要注册；通过你的树链接注册，双方都有奖励。</span></button>
+      </div></section>
+    <div class="guest-foot">浏览、挂祝福、进房间都不用授权相机/定位，用到时才申请。<br>
+      <a href="/privacy.html" target="_blank">隐私政策</a> · <a href="/terms.html" target="_blank">用户协议</a></div>
+  </div>
+</div>
+<!-- 登录/注册（吉祥物首帧即所选形象） -->
+<div id="authView" class="auth-wrap hidden">
+  <div class="auth-shell2">
+    <img class="auth-logo166" src="/img/xiaochat-logo.png?v=1348" alt="小聊商标" loading="lazy" decoding="async">
+    <div class="auth-title2">小聊</div>
+    <p class="tagline">让沟通更简单</p>
+    <div class="xc166-switch"><button type="button" id="xc166TabAccount" class="on">账号登录</button><button type="button" id="xc166TabEmail">邮箱登录</button></div>
+    <div class="tabs tabs-pill">
+      <button id="tabLogin" class="tab">登录</button>
+      <button id="tabRegister" class="tab active">注册</button>
+    </div>
+    <div class="auth-field2">
+      <span class="auth-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <input id="authAccount" placeholder="请输入手机号 / 账号 / 小聊号" autocomplete="username">
+    </div>
+    <div class="auth-field2">
+      <span class="auth-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <input id="authPassword" type="password" placeholder="请输入密码" autocomplete="current-password">
+      <button type="button" id="authPwEye" class="pw-eye" aria-label="显示或隐藏密码" title="显示/隐藏密码">
+        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 5.9A9.8 9.8 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.2 3.5M6.1 8A16.9 16.9 0 0 0 2 12s3.5 6.5 10 6.5c1.5 0 2.9-.3 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </button>
+    </div>
+    <div id="pwStrength" class="pw-strength"></div>
+    <button id="authSubmit" class="primary auth-btn2">注 册</button>
+    <label class="agree-row agree-row1242" id="agreeRow"><input type="checkbox" id="agreeBox">
+      <span>已阅读并同意<a href="javascript:void(0)" id="lnkTerms">《用户服务协议》</a>（基础协议，必需）</span></label>
+    <label class="agree-row agree-row1242"><input type="checkbox" id="agreePrivacy1242">
+      <span>已阅读并同意<a href="javascript:void(0)" id="lnkPrivacy">《小聊隐私政策》</a>（隐私政策，必需）</span></label>
+    <label class="agree-row agree-row1242"><input type="checkbox" id="agreeBio1242">
+      <span>同意人脸生物识别采集告知（登录/大额支付，可选，默认关，不勾也能进，可随时在设置撤回）</span></label>
+    <label class="agree-row agree-row1242"><input type="checkbox" id="agreeLoc1243">
+      <span>同意定位信息（附近的人/同城，可选，默认关，不勾也能用基本功能，可随时撤回）</span></label>
+    <label class="agree-row agree-row1242"><input type="checkbox" id="agreeDev1243">
+      <span>同意设备与电话状态信息（设备型号/系统版本/电话状态，不含来电号码，可选，默认关，可随时撤回）</span></label>
+    <p class="auth-foot">基本聊天、加好友、看动态不需要定位、不需要人脸。以上可选均可随时在「我的 → 设置 → 隐私」开启或关闭。</p>
+    <div id="authMsg" class="msg"></div>
+    <div class="auth-more1241"><button type="button" id="authMoreBtn" class="auth-more-btn">更多方式（扫码 / 扫脸 / 指纹 / 忘记密码）</button>
+    <div id="authMorePanel" class="auth-more-panel hidden"><div class="auth-links48"><a id="lnkForgot48" href="javascript:void 0">忘记密码？</a><span class="auth-dot">·</span><a id="lnkScanLogin48" href="javascript:void 0">扫码登录</a></div></div></div>
+    <div style="text-align:center;margin-top:10px"><button type="button" id="guestBack" class="auth-more-btn">先逛逛，不登录也能玩 →</button></div>
+    <p class="auth-foot">注册只需账号和密码 · 运营主体：小聊项目</p>
+    <div id="authHint34" class="auth-hint34 hidden"></div>
+    <!-- (34) 局域网入口：从右上角挪到登录卡下方一行低调入口（原右上角绝对定位 + lanPulse 呼吸动画造成「一闪一闪」且观感突兀） -->
+    <button id="btnLanEntry" class="lan-entry34" title="局域网聊天：不用登录，输密钥进房间"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.76 7.76a6 6 0 0 0 0 8.48M16.24 7.76a6 6 0 0 1 0 8.48M4.93 4.93a10 10 0 0 0 0 14.14M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span class="lan-entry34-t">局域网聊天</span><span class="lan-entry34-s">不用登录 · 输密钥进房间和朋友聊（经服务器中转）</span></button>
+  </div>
+</div>
+<script>
+/* 登录页首屏可用：app.js/bundle 懒加载就绪前，tab 切换/密码眼睛/协议勾选即时可用；
+   未勾选协议点提交直接拦截（与 app.js 提交处理内拦截双保险），已勾选则排队，
+   app.js 就绪后自动重放提交，不丢点击、不绕过勾选。 */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('agreeBox');
+  if (box) box.checked = false; /* v1.23.11 协议默认不勾，用户主动勾选 */
+  if (box) box.addEventListener('change', function () {
+    try { if (box.checked) localStorage.setItem('xc_agreed', '1'); else localStorage.removeItem('xc_agreed'); } catch (e) {}
+  });
+  function setMode(m) {
+    window.__xcAuthModeEarly = m;
+    var tl = $('tabLogin'), tr = $('tabRegister'), btn = $('authSubmit');
+    if (tl) tl.classList.toggle('active', m === 'login');
+    if (tr) tr.classList.toggle('active', m === 'register');
+    if (btn) btn.textContent = m === 'login' ? '登 录' : '注 册';
+  }
+  if ($('tabLogin')) $('tabLogin').onclick = function () { setMode('login'); };
+  if ($('tabRegister')) $('tabRegister').onclick = function () { setMode('register'); };
+  var eye = $('authPwEye'), pw = $('authPassword');
+  if (eye && pw && !eye._eyeBound) {
+    eye._eyeBound = true; /* bundle features36 bindEye 见此标记不重复绑定，避免一次点击切换两次 */
+    eye.addEventListener('click', function (e) {
+      e.preventDefault();
+      var show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      var on = eye.querySelector('.eye-open'), off = eye.querySelector('.eye-off');
+      if (on && off) { on.classList.toggle('hidden', show); off.classList.toggle('hidden', !show); }
+      pw.focus();
+    });
+  }
+  var submit = $('authSubmit');
+  if (submit) submit.addEventListener('click', function (e) {
+    if (window.__xcAuthReady) return; /* app.js 已接管，其提交处理内含勾选拦截 */
+    e.preventDefault(); e.stopImmediatePropagation();
+    var box2=$('agreePrivacy1242'); if (box && (!box.checked || (box2 && !box2.checked))) {
+      var row = $('agreeRow');
+      if (row) { row.classList.remove('agree-shake'); void row.offsetWidth; row.classList.add('agree-shake'); }
+      var msg = $('authMsg'); if (msg) msg.textContent = '请先勾选基础协议与隐私政策（生物识别为可选）';
+      if (window.toast) window.toast('请先勾选《用户服务协议》和《小聊隐私政策》'); /* fix182 同 app.js：未勾协议点登录给 toast */
+      if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    window.__xcAuthPendingSubmit = true;
+    var m2 = $('authMsg'); if (m2) m2.textContent = '正在加载，马上为你提交…';
+  }, true);
+  /* 协议链接首屏先打开静态页，bundle 就绪后 features17 接管为后台可编辑版弹层 */
+  var lp = $('lnkPrivacy'), lt = $('lnkTerms');
+  if (lp) lp.onclick = function () { if (window.openPolicy) window.openPolicy('/privacy.html', '小聊隐私政策'); else window.open('/privacy.html', '_blank'); };
+  if (lt) lt.onclick = function () { if (window.openPolicy) window.openPolicy('/terms.html', '用户服务协议'); else window.open('/terms.html', '_blank'); };
+})();
+</script>
+
+<!-- 主界面 -->
+<div id="appView" class="app hidden">
+
+  <!-- (R11) 左侧导航栏：≥768px 显示（平板窄栏 / 电脑宽栏），与底部 Tab 共用 switchNav -->
+  <nav id="wxRail" class="wx-rail" aria-label="主导航">
+    <button type="button" class="wx-rail-btn wx-rail-me" id="railMe" title="我的"><img id="railAvatar" class="wx-rail-avatar" alt="" src="/img/mascot/icon-naimiao.svg"><span class="wx-rail-label">我的</span></button>
+    <div class="wx-rail-nav">
+      <button type="button" class="wx-rail-btn active" data-wx="chats"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z"/></svg></span><span class="wx-rail-label">消息</span><i id="railChatBadge" class="wx-badge hidden"></i></button>
+      <button type="button" class="wx-rail-btn" data-wx="friends"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="wx-rail-label">通讯录</span><i id="railReqBadge" class="wx-badge hidden"></i></button>
+      <button type="button" class="wx-rail-btn" data-wx="wxdiscover"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span class="wx-rail-label">发现</span></button>
+      <button type="button" class="wx-rail-btn" data-wx="settings"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="wx-rail-label">我的</span></button>
+    </div>
+    <div class="wx-rail-foot">
+      <button type="button" class="wx-rail-btn" id="railTheme" title="深色/浅色主题"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="wx-rail-label">主题</span></button>
+      <button type="button" class="wx-rail-btn" id="railSettings" title="设置"><span class="wx-rail-ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><span class="wx-rail-label">设置</span></button>
+    </div>
+  </nav>
+
+  <!-- 单列主区（微信式） -->
+  <main class="main">
+    <div id="announceBanner" class="announce-banner hidden"><span id="announceText"></span><button id="announceClose">✕</button></div>
+    <div id="pageChats" class="page">
+      <div id="chatListView">
+        <div class="wx-topbar list-topbar">
+          <span class="wx-topbar-title" id="listTitle">消息</span>
+          <div class="wx-topbar-actions">
+            <button type="button" class="icon-btn" id="btnScanTop37" title="扫一扫" onclick="openScan37()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
+            <button type="button" class="icon-btn" title="全局搜索" onclick="document.getElementById('btnGlobalSearch').click()"><span class="ic-search"></span></button>
+            <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+        <div class="side-tools">
+          <input id="globalSearch" placeholder="搜索">
+          <div class="tool-row">
+            <button id="btnGlobalSearch" class="ghost small">全局搜索</button>
+            <button id="btnNewGroup" class="ghost small">＋ 建群</button>
+            <button id="btnRequests" class="ghost small">好友申请 <span id="reqBadge2" class="badge hidden"></span></button>
+          </div>
+        </div>
+        <div id="xcAiSupportEntry235" class="list-item" role="button" tabindex="0" style="cursor:pointer" onclick="openAiSupport34()"><span class="av-wrap"><span class="avatar" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f7bff,#00b4a2);color:#fff;font-weight:700">AI</span></span><div class="grow"><div class="name">AI 客服</div><div class="preview">查余额 · 账单 · 贷款 · 订单，点开直接办事</div></div><i>›</i></div>
+        <div id="sideList" class="side-list"></div>
+        <script>
+        /* (v1.10) 冷启动秒开：解析到这里立刻用本地缓存渲染会话列表（不等 app.js/网络），
+           app.js 启动后后台静默同步，数据没变不重绘、变了也保持滚动位置。 */
+        (function () {
+          if (document.documentElement.dataset.xcBoot !== 'app') return;
+          function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+          function av(u,name){var v=String(u||'').trim();
+            if(/^(?:\/(?:uploads|img|assets)\/[^\s"'<>`\\]+|https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>`\\]*)?)$/i.test(v))return esc(v);
+            return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#ffd3e4"/><text x="40" y="52" font-size="34" text-anchor="middle">'+esc(String(name||'?').slice(0,1))+'</text></svg>');}
+          function preview(c){var T={image:'[图片]',video:'[视频]',file:'[文件]',audio:'[语音]',flash:'[闪照]',contact:'[名片]',location:'[位置]',redpacket:'[红包]',transfer:'[转账]',giftcard:'[会员卡]',sticker:'[表情]'};
+            if(T[c.last_type])return T[c.last_type];
+            if(typeof c.last_content==='string'&&c.last_content.indexOf('E2EE1:')===0)return '[加密消息]';
+            return c.last_content||'暂无消息';}
+          function fmt(ts){if(!ts)return '';var d=new Date(ts),n=new Date();
+            var hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+            return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
+          try {
+            var list=JSON.parse(localStorage.getItem('xc_cache_convs_v1')||'[]');
+            if(!Array.isArray(list)||!list.length)return;
+            var pinned=[];try{pinned=JSON.parse(localStorage.getItem('xc_pinned')||'[]');}catch(e){}
+            list=list.slice(0,60).sort(function(a,b){
+              var pa=pinned.indexOf(a.kind+':'+a.id)>=0?1:0,pb=pinned.indexOf(b.kind+':'+b.id)>=0?1:0;
+              return pb-pa||(b.last_time||0)-(a.last_time||0);});
+            document.getElementById('sideList').innerHTML=list.map(function(c){
+              return '<div class="list-item" data-kind="'+esc(c.kind)+'" data-id="'+esc(c.id)+'" data-xc-cached="1">'
+                +'<span class="av-wrap"><img class="avatar" loading="lazy" decoding="async" src="'+av(c.avatar,c.name)+'">'
+                +(c.unread?'<i class="av-badge">'+(c.unread>99?'99+':c.unread)+'</i>':'')+'</span>'
+                +'<div class="grow"><div class="name">'+esc(c.name||'(已注销)')+'</div>'
+                +'<div class="preview">'+esc(preview(c))+'</div></div>'
+                +'<span class="time-col"><span class="time">'+fmt(c.last_time)+'</span></span></div>';
+            }).join('');
+            window.__xcCachedListRendered=true;
+            /* 接线完成前点缓存行：先记下，enterApp 后自动打开（不丢点击） */
+            document.getElementById('sideList').addEventListener('click',function(e){
+              if(window.__xcEntered)return;
+              var item=e.target.closest&&e.target.closest('.list-item[data-kind][data-id]');
+              if(item)window.__xcPendingChat={kind:item.getAttribute('data-kind'),id:Number(item.getAttribute('data-id'))};
+            });
+            if(window.__xcBootMark)window.__xcBootMark('cached-list:'+list.length);
+          } catch(e){}
+        })();
+        </script>
+      </div>
+      <div id="chatEmpty" class="empty-tip">从左侧选择一个会话开始聊天</div>
+      <div id="chatPanel" class="hidden">
+        <header class="chat-head">
+          <button id="btnChatBack" class="chat-back" type="button" title="返回">‹</button>
+          <div class="chat-head-main">
+            <div id="chatTitle" class="chat-title"></div>
+            <div id="chatSub" class="chat-sub"></div>
+          </div>
+          <div class="chat-head-btns">
+            <button type="button" class="chat-head-ic" id="btnChatSearch16" title="搜索聊天记录"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></button>
+            <button type="button" class="chat-head-ic" id="btnChatMore16" title="更多"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+          </div>
+          <!-- (16) 旧顶部功能按钮全部收进加号面板：元素保留在 DOM（隐藏）供各功能模块的既有绑定与面板 click() 调用 -->
+          <div id="legacyChatBtns" aria-hidden="true">
+            <button class="ghost small" id="btnE2EE" title="端到端加密（仅私聊文本）"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> 加密</button>
+            <button class="ghost small" id="btnChatBg"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> 背景</button>
+            <button class="ghost small" id="btnSearchHistory">记录</button>
+            <button class="ghost small" id="btnChatInfo">详情</button>
+          </div>
+        </header>
+        <div id="pinBar" class="pin-bar hidden"></div>
+        <div id="chatConnBar" class="chat-conn hidden"></div>
+        <div id="msgList" class="msg-list"></div>
+        <div id="typingTip" class="typing-tip hidden">对方正在输入…</div>
+        <div id="quoteBar" class="quote-bar hidden"><span id="quoteText"></span><button id="quoteCancel">✕</button></div>
+        <div id="multiBar" class="quick-bar hidden"><span id="multiCount"></span><button class="ghost small" onclick="multiFav()">批量收藏</button><button class="ghost small" onclick="multiForward48()">批量转发</button><button class="ghost small" onclick="multiDelete48()">批量删除</button><button class="ghost small" onclick="multiVault()">批量存保险箱</button><button class="ghost small" onclick="exitMulti()">取消</button></div>
+        <div class="composer">
+          <div class="composer-main">
+            <button id="btnEmoji" title="表情" type="button"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
+            <textarea id="msgInput" rows="1" placeholder="输入消息"></textarea>
+            <button id="btnAttachToggle" title="更多功能" type="button" aria-expanded="false" aria-controls="attachPanel36"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button id="btnSend" class="primary send">发送</button>
+          </div>
+          <div id="attachPanel" class="attach-panel hidden" role="region" aria-label="更多功能">
+          <div class="composer-tools">
+            <label title="图片"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><input type="file" id="fileImage" accept="image/*" hidden></label>
+            <label title="视频"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9.5 5 2.5-5 2.5v-5Z"/></svg><input type="file" id="fileVideo" accept="video/*" hidden></label>
+            <label title="文件"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><input type="file" id="fileFile" hidden></label>
+            <label title="拍照发送"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" id="fileCamera" accept="image/*" capture="environment" hidden></label>
+            <label title="拍视频发送"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><input type="file" id="fileCamVideo" accept="video/*" capture="environment" hidden></label>
+            <button id="btnVoice" title="语音消息"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+            <button id="btnRecordVideo" title="录制视频消息"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg></button>
+            <button id="btnRedpacket" title="发红包"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+            <button id="btnTransfer" title="转账"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M21 6.5H9a5 5 0 0 0-5 5"/><path d="m7 21.5-4-4 4-4"/><path d="M3 17.5h12a5 5 0 0 0 5-5"/></svg></button>
+            <button id="btnLocation" title="发送位置"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button>
+            <button id="btnCard" title="发送个人名片"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.6 16.6c.5-1.3 1.3-1.9 2.4-1.9s1.9.6 2.4 1.9"/><path d="M14.5 9.5H19M14.5 13H19"/></svg></button>
+            <button title="相册多选（QQ 式）" onclick="openAlbumPicker()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7.5 12 13 22 7.5 12 2"/><polyline points="2 12.5 12 18 22 12.5"/><polyline points="2 17.5 12 23 22 17.5"/></svg></button>
+            <button title="发闪照（看一次，5 秒销毁）" onclick="sendFlashPhoto()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+            <button title="图片编辑后发送" onclick="editImageBeforeSend()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+            <button id="btnBurn" title="阅后即焚：对方看完自动销毁"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></button>
+          </div>
+          </div>
+        </div>
+        <div id="emojiPanel" class="emoji-panel hidden"></div>
+      </div>
+    </div>
+
+    <div id="pageMoments" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('wxdiscover')">‹</button><span class="wx-topbar-title">动态</span>
+        <div class="wx-topbar-actions">
+          <button type="button" class="icon-btn" title="全局搜索" onclick="document.getElementById('btnGlobalSearch').click()"><span class="ic-search"></span></button>
+          <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button>
+        </div>
+      </div>
+      <div class="wx-cover" id="wxCover">
+        <img class="wx-cover-img" id="wxCoverImg" alt="">
+        <div class="wx-cover-me">
+          <span class="wx-cover-name" id="wxCoverName"></span>
+          <img class="wx-cover-avatar" id="wxCoverAvatar" alt="">
+        </div>
+      </div>
+      <div class="qq-pub-entry" id="qqPubEntry"><span class="qq-pub-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span class="qq-pub-ph">分享新鲜事…</span><span class="qq-pub-cam"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
+      <div id="momentFeed"></div>
+    </div>
+
+    <div id="pageMomentCompose" class="page hidden mc-page">
+      <div class="mc-top">
+        <button type="button" class="mc-cancel" id="btnMomentCancel">取消</button>
+        <span class="mc-title">发动态</span>
+        <span class="mc-pub-wrap"><button type="button" class="mc-publish" id="btnPublish">发表</button></span>
+      </div>
+      <div class="mc-body">
+        <textarea id="momentInput" rows="5" placeholder="这一刻的想法…"></textarea>
+        <div id="momentMediaPreview" class="mc-media"></div>
+        <input type="file" id="momentImages" accept="image/*" multiple hidden>
+        <input type="file" id="momentVideo" accept="video/*" hidden>
+        <div class="mc-tools" id="mcTools"></div>
+        <div class="mc-rows">
+          <div class="mc-row" data-mc-toggle="mcSubTitle"><span class="mc-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span class="mc-label">标题</span><span class="mc-val" id="mcTitleVal">选填</span><i class="mc-arrow">›</i></div>
+          <div class="mc-sub hidden" id="mcSubTitle"><input id="momentTitle" placeholder="给作品加个标题（可选，进发现页更醒目）"></div>
+          <div class="mc-row" data-mc-toggle="mcSubTags"><span class="mc-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8 8a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828l-8.172-8.172z"/><circle cx="7" cy="7" r="1.6"/></svg></span><span class="mc-label">标签</span><span class="mc-val" id="mcTagsVal">选填</span><i class="mc-arrow">›</i></div>
+          <div class="mc-sub hidden" id="mcSubTags"><input id="momentTags" placeholder="标签，用逗号分隔，如：美食,旅行,日常（最多 6 个）"></div>
+          <div class="mc-row" data-mc-toggle="mcSubLoc"><span class="mc-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="mc-label">所在位置</span><span class="mc-val" id="mcLocVal">选填</span><i class="mc-arrow">›</i></div>
+          <div class="mc-sub hidden" id="mcSubLoc"><input id="momentLocation" placeholder="所在位置（可选）"></div>
+          <label class="mc-row mc-switch-row"><span class="mc-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4.5 13.5C4.5 9 8 5 13.5 4c2.8-.5 5.5-.3 5.5-.3s0 2.7-.5 5.3C17.7 13.5 15 18 11 20Z"/><path d="M4 21c3.5-5.5 7.5-9 12-11"/></svg></span><span class="mc-label">匿名发树洞</span><input type="checkbox" id="momentAnon" class="mc-switch"></label>
+          <label class="mc-row mc-switch-row"><span class="mc-ico">⏳</span><span class="mc-label">限时动态 24h</span><input type="checkbox" id="momentStory" class="mc-switch"></label>
+          <div class="mc-row"><span class="mc-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="mc-label">谁可以看</span>
+            <select id="momentVisibility" class="mc-select">
+              <option value="public">公开</option>
+              <option value="friends">仅好友</option>
+              <option value="private">仅自己</option>
+            </select><i class="mc-arrow">›</i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pageDiscover" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('wxdiscover')">‹</button><span class="wx-topbar-title">发现</span>
+        <div class="wx-topbar-actions">
+          <button type="button" class="icon-btn" title="全局搜索" onclick="document.getElementById('btnGlobalSearch').click()"><span class="ic-search"></span></button>
+          <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button>
+        </div>
+      </div>
+      <div class="disc-head">
+        <div class="disc-tabs">
+          <button id="discTabDiscover" class="tab-btn active">发现</button>
+          <button id="discTabFollowing" class="tab-btn">关注</button>
+          <button id="discTabTreehole" class="tab-btn">树洞</button>
+        </div>
+        <div class="disc-search">
+          <input id="discKw" placeholder="搜笔记 / 标签，回车">
+        </div>
+      </div>
+      <div id="storiesBar" class="stories-bar" style="display:none;"></div>
+      <div id="tagStrip" class="tag-strip"></div>
+      <div id="noteGrid" class="note-grid"></div>
+      <div style="text-align:center; margin:14px;"><button id="discMore" class="ghost">加载更多</button></div>
+    </div>
+
+    <div id="pageWxdiscover" class="page hidden scroll-page">
+      <div class="wx-topbar"><span class="wx-topbar-title">发现</span>
+        <div class="wx-topbar-actions">
+          <button type="button" class="icon-btn" title="全局搜索" onclick="document.getElementById('btnGlobalSearch').click()"><span class="ic-search"></span></button>
+          <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <!-- (22) 顶部玻璃搜索栏：搜用户、话题、店铺 + 扫码 -->
+      <div class="disc22-search">
+        <span class="disc22-search-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input id="disc22Kw" placeholder="搜用户、话题、店铺" autocomplete="off">
+        <button type="button" class="disc22-scan" title="扫一扫" onclick="openScanF13()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3 12h18"/></svg></button>
+      </div>
+      <!-- v1.23.59 发现页显眼入口：工坊/哈苏/音乐/视频/浏览器/电池/设备检测/算力首屏八格 -->
+      <div class="disc-hot1292" id="discHot1292">
+        <button type="button" class="disc-hot-cell1292" onclick="openOss122()"><span class="disc-hot-ic1292">🧰</span>开源工坊</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openHasselblad1276()"><span class="disc-hot-ic1292">📷</span>哈苏相机</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openMusicF11()"><span class="disc-hot-ic1292">🎵</span>音乐</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openDiscoverVideo()"><span class="disc-hot-ic1292">🎬</span>短视频</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openBrowser1276()"><span class="disc-hot-ic1292">🌐</span>内置浏览器</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openBattery1276()"><span class="disc-hot-ic1292">🔋</span>电池监控</button>
+        <button type="button" class="disc-hot-cell1292" onclick="openDevice1276()"><span class="disc-hot-ic1292">📱</span>设备检测</button>
+        <button type="button" class="disc-hot-cell1292" id="discHotCompute1292" onclick="openCompute1284()"><span class="disc-hot-ic1292">⚡</span>算力中心</button>
+      </div>
+      <!-- 5.0.11 发现页显眼双卡：圣诞树/照妖镜一眼可见（此前埋在注入层里找不到） -->
+      <div class="disc-hero1307">
+        <button type="button" class="disc-hero-card1307 tree" onclick="if(window.openTree1238)openTree1238();else if(window.toast)toast('圣诞树加载中，请稍后再点')">
+          <b>圣诞树</b><span>挂祝福 · 定时拆开</span></button>
+        <button type="button" class="disc-hero-card1307 mirror" onclick="if(window.openToolbox1258)openToolbox1258();else if(window.toast)toast('照妖镜加载中，请稍后再点')">
+          <b>照妖镜</b><span>本地检测 · 不上传图片</span></button>
+        <button type="button" class="disc-hero-card1307 chess" onclick="if(window.openChess45)openChess45();else if(window.toast)toast('象棋加载中，请稍后再点')">
+          <b>中国象棋</b><span>人机 · 联机 · 战绩</span></button>
+        <button type="button" class="disc-hero-card1307 shop" onclick="var b=document.getElementById('btnShop');if(b)b.click();else if(window.toast)toast('商城加载中，请稍后再点')">
+          <b>商城</b><span>装扮 · 特效 · 会员卡</span></button>
+      </div>
+      <!-- 5.0.51 站长新站：股票/彩票抽奖/云盘一键备份（独立子域名，新窗口打开） -->
+      <div class="wx-glabel">站长新站</div>
+      <div class="wx-group">
+        <a class="wx-entry" href="https://stock.example.com" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="wx-ico">📈</span>股票站<span class="wx-entry-sub">模拟行情 · K线 · 自选股</span><i>›</i></a>
+        <a class="wx-entry" href="https://lottery.example.com" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="wx-ico">🎟️</span>彩票抽奖站<span class="wx-entry-sub">双色球/大乐透机选 · 转盘</span><i>›</i></a>
+        <a class="wx-entry" href="https://pan.example.com" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="wx-ico">☁️</span>云盘一键备份<span class="wx-entry-sub">文件备份 · 导入恢复</span><i>›</i></a>
+      </div>
+      <!-- (R11) 发现页改版：功能宫格全部改为微信式分组列表行（左图标+名称+右箭头，组间灰间隔），功能一个不落 -->
+      <div class="wx-glabel">社交</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="switchNav('moments')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>动态广场<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('discover')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>发现笔记<i>›</i></div>
+        <div class="wx-entry" onclick="openTreeholeWx()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4.5 13.5C4.5 9 8 5 13.5 4c2.8-.5 5.5-.3 5.5-.3s0 2.7-.5 5.3C17.7 13.5 15 18 11 20Z"/><path d="M4 21c3.5-5.5 7.5-9 12-11"/></svg></span>树洞<i>›</i></div>
+        <div class="wx-entry" onclick="openWall17('public', 0)"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.5"/><path d="M7 8.5h7M7 12h10"/><path d="M8 20.5 8 17h4v3.5"/></svg></span>留言墙<span class="wx-entry-sub" id="wallHeroMeta22">把想说的话，留给路过的每一个人</span><i>›</i></div>
+        <div class="wx-entry" onclick="openNearby26()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>附近的人<i>›</i></div>
+        <div class="wx-entry" onclick="openDatingF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>交友广场<i>›</i></div>
+      </div>
+      <div class="wx-glabel">常用</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="switchNav('checkin')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>打卡<i>›</i></div>
+        <div class="wx-entry" onclick="openPhotoCheckin19()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>拍照打卡<i>›</i></div>
+        <div class="wx-entry" onclick="openActivity1189()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>活动<i>›</i></div>
+        <div class="wx-entry" onclick="openNewsF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h15a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9"/><path d="M18 14h-7"/><path d="M15 18h-4"/><path d="M10 6h7v4h-7V6Z"/></svg></span>资讯<i>›</i></div>
+      </div>
+      <div class="wx-glabel">学习</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="openClasses62()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/><line x1="22" y1="10" x2="22" y2="16"/></svg></span>班级<i>›</i></div>
+        <div class="wx-entry" onclick="openNovels65()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>小说<i>›</i></div>
+      </div>
+      <div class="wx-glabel">生活</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="openFoodF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v6.5A1.5 1.5 0 0 0 6.5 10h0A1.5 1.5 0 0 0 8 8.5V2"/><path d="M6.5 2v20"/><path d="M19.5 15V2.5a4.5 4.5 0 0 0-3.5 4.4V13a2 2 0 0 0 2 2h1.5Zm0 0v6.5"/></svg></span>外卖店铺<i>›</i></div>
+        <div class="wx-entry" onclick="openKuaishuai({tab:'group'})"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>团购<i>›</i></div>
+        <div class="wx-entry" onclick="openKuaishuai()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></span>频道<i>›</i></div>
+        <div class="wx-entry" onclick="openLiveList27()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>直播<i>›</i></div>
+        <div class="wx-entry" onclick="openLiveTop24()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>实况精选<i>›</i></div>
+        <div class="wx-entry" onclick="openHotSearch()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>热搜<i>›</i></div>
+        <div class="wx-entry" onclick="openMapF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span>地图<i>›</i></div>
+      </div>
+      <div class="wx-glabel">金融</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="openFinF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>金融中心<i>›</i></div>
+        <div class="wx-entry" onclick="openDeposit64()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-8"/><path d="M9.5 21v-8"/><path d="M14.5 21v-8"/><path d="M19 21v-8"/><path d="M2 10l10-6 10 6z"/></svg></span>存款<i>›</i></div>
+        <div class="wx-entry" onclick="openWealth1186()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="5 15 10 9 13.5 12.5 19 6"/><polyline points="14.5 6 19 6 19 10.5"/></svg></span>理财<i>›</i></div>
+        <div class="wx-entry" onclick="window.openArena1186&&openArena1186()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.6 5.4a6 6 0 1 1-9.2 9.2"/><path d="M9 6.2v5.6M7.2 7.8h3.6M7.2 10.2h3.6"/></svg></span>加密<span class="wx-entry-sub">买卖 · 杠杆 · 熔断</span><i>›</i></div>
+        <div class="wx-entry" onclick="window.openFx1187&&openFx1187()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg></span>外汇<span class="wx-entry-sub">16 个货币对 · 限价挂单</span><i>›</i></div>
+        <div class="wx-entry" onclick="window.openEquity&&openEquity()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1.5 1.5 0 0 1 1.5 1.5V21"/><path d="M2.5 21h19"/><path d="M8 7h2M8 11h2M8 15h2M12.5 7h.01M12.5 11h.01M12.5 15h.01"/></svg></span>股权<span class="wx-entry-sub">收购 · 拍卖 · 分红</span><i>›</i></div>
+        <div class="wx-entry" onclick="window.openEcon120&&openEcon120()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg></span>全球战争模拟 · 通胀与局势<span class="wx-entry-sub">战争推演 · 联合国</span><i>›</i></div>
+        <div class="wx-entry" onclick="window.openV121&&openV121()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span>人脸与安全<span class="wx-entry-sub">录入 · 场景开关 · 指纹</span><i>›</i></div>
+        <div class="wx-entry" onclick="openTax64()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></span>税务<i>›</i></div>
+        <div class="wx-entry" onclick="openLoanF5()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>贷款<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('stock')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="5 15 10 9 13.5 12.5 19 6"/><polyline points="14.5 6 19 6 19 10.5"/></svg></span>炒股<i>›</i></div>
+        <div class="wx-entry" onclick="window.openTrade118&&openTrade118()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></span>交易<i>›</i></div>
+        <div class="wx-entry" onclick="openLottery29()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V8Z"/><path d="M13.5 7.5v2M13.5 11v2M13.5 15v1.5" stroke-dasharray="0.1 3.4"/></svg></span>彩票<i>›</i></div>
+        <div class="wx-entry" onclick="if(window.openAuction35)openAuction35();else if(window.openAuctionF11)openAuctionF11();"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 12.5-8 8a2.1 2.1 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg></span>拍卖行<i>›</i></div>
+        <div class="wx-entry" onclick="window.openCrowdF11&&openCrowdF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>众筹<i>›</i></div>
+        <div class="wx-entry" onclick="window.openDingtouF11&&openDingtouF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="7 17 10 14 13 16 17 12"/></svg></span>定投计划<i>›</i></div>
+        <div class="wx-entry" onclick="openEarnF11()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg></span>赚钱中心<i>›</i></div>
+      </div>
+      <div class="wx-glabel">娱乐</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="if(window.openChess45)openChess45();else toast('象棋加载中，请稍后再试')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M7 9.5h10M7 14.5h10"/></svg></span>中国象棋<i>›</i></div>
+        <div class="wx-entry" onclick="openGames17()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.61 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.54-.61-6.58-.69-7.26A4 4 0 0 0 17.32 5Z"/></svg></span>小游戏<i>›</i></div>
+        <div class="wx-entry" data-xc1174-entry="wheel" onclick="window.openWheel&&openWheel()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6"/></svg></span>幸运转盘<i>›</i></div>
+        <div class="wx-entry" onclick="openGiftFx()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>特效礼物<i>›</i></div>
+        <div class="wx-entry" onclick="openCoupleSpace()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>情侣空间<i>›</i></div>
+      </div>
+      <div class="wx-glabel">商城与会员</div>
+      <div class="wx-group">
+        <div class="wx-entry" data-xc1174-entry="dressup" onclick="openDress30()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></span>装扮中心<span class="wx-entry-sub">头像框 · 气泡 · 主题 · 字体</span><i>›</i></div>
+        <div class="wx-entry" data-xc1174-entry="gift-shop" onclick="window.XC1170&&XC1170.open('gift-shop')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3ZM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span>礼物商城<span class="wx-entry-sub">特效 · 装扮 · 会员卡</span><i>›</i></div>
+        <div class="wx-entry" onclick="document.getElementById('btnShop').click()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>商城<i>›</i></div>
+        <div class="wx-entry" onclick="document.getElementById('btnMembership').click()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 3.6 11h10.8L21 5l-6.2 4.6L12 4.2 9.2 9.6 3 5Z"/><path d="M5.5 20h13"/></svg></span>会员中心<span class="wx-entry-sub">VIP / SVIP 权益 · 开通 · SVIP 专属</span><i>›</i></div>
+        <div class="wx-entry" onclick="openMerchantEntry()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 5.6 3h12.8L20 7"/><path d="M4.5 7v13h15V7"/><path d="M3.5 7a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.1 0 2.6 2.6 0 0 0 5.2 0"/><path d="M9.5 20v-5.5h5V20"/></svg></span>商家中心<i>›</i></div>
+        <div class="wx-entry" onclick="openShopApplyF13()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 5.6 3h12.8L20 7"/><path d="M4.5 7v13h15V7"/><path d="M3.5 7a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.1 0 2.6 2.6 0 0 0 5.2 0"/><path d="M9.5 20v-5.5h5V20"/></svg></span>商家入驻<i>›</i></div>
+        <div class="wx-entry" onclick="openOfficials34()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg></span>官方认证<i>›</i></div>
+      </div>
+      <div class="wx-glabel">文件与工具</div>
+      <div class="wx-group">
+        <div class="wx-entry" onclick="openFileCenter25()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>文件中心<i>›</i></div>
+        <div class="wx-entry" onclick="openFileTransferWx()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>文件传输助手<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('albums')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>相册<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('favorites')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>收藏<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('vault')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>保险箱<i>›</i></div>
+        <div class="wx-entry" onclick="openThemeCenter()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="7.8" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="6.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21.5a2.6 2.6 0 0 1 0-5.2h2a3.4 3.4 0 0 0 3.4-3.4c0-.5-.07-1-.2-1.4"/></svg></span>主题中心<i>›</i></div>
+        <div class="wx-entry" onclick="openLan()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.76 7.76a6 6 0 0 0 0 8.48M16.24 7.76a6 6 0 0 1 0 8.48M4.93 4.93a10 10 0 0 0 0 14.14M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>局域网聊天<i>›</i></div>
+        <div class="wx-entry" onclick="openMediaTools()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>媒体解码工具<i>›</i></div>
+        <div class="wx-entry" onclick="openTools()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>工具箱<i>›</i></div>
+      </div>
+      <div class="disc22-flowhead"><b>发现笔记</b><button type="button" class="ghost small" onclick="switchNav('discover')">全部笔记 ›</button></div>
+      <div id="wxDiscNotes" class="note-grid"></div>
+      <div id="wxDiscSentinel" class="disc22-sentinel">加载中…</div>
+    </div>
+
+    <div id="pageRedeem" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('settings')">‹</button><span class="wx-topbar-title">兑换邀请码</span><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('settings')">✕</button></div>
+      <div class="redeem-card">
+        <div class="redeem-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V8Z"/><path d="M13.5 7.5v2M13.5 11v2M13.5 15v1.5" stroke-dasharray="0.1 3.4"/></svg></div>
+        <div class="redeem-title">输入邀请码，领取奖励</div>
+        <p class="redeem-sub">站长发放的邀请码可以兑换钱包余额、VIP / SVIP 会员、点券、成长值、功能解锁和贷款额度。</p>
+        <input id="redeemInput" class="redeem-input" placeholder="请输入邀请码" autocomplete="off">
+        <button type="button" class="primary redeem-btn" id="redeemGo">立即兑换</button>
+        <div id="redeemResult" class="redeem-result hidden"></div>
+        <div class="redeem-tips">没有邀请码？可以向站长索取；贷款额度码、会员码、余额码都可以在这里兑换。</div>
+      </div>
+    </div>
+
+    <div id="pageAddFriend" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('friends')">‹</button><span class="wx-topbar-title">添加朋友</span><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('friends')">✕</button></div>
+      <div class="af-search">
+        <input id="afPageKw" placeholder="搜索账号 / 小聊号 / 昵称 / 数字ID" autocomplete="off">
+        <button type="button" class="primary" id="afPageGo">搜索</button>
+      </div>
+      <div class="wx-group af-entries">
+        <div class="wx-entry" onclick="openScanF13()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>扫一扫加好友<i>›</i></div>
+        <div class="wx-entry" onclick="switchNav('newfriends')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>新的朋友<span class="af-req-hint" id="afReqHint"></span><i>›</i></div>
+      </div>
+      <div id="afPageResult" class="af-result"><div class="empty-tip">输入账号、小聊号、昵称或数字ID，找到想加的人</div></div>
+    </div>
+
+    <div id="pageNewFriends" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('friends')">‹</button><span class="wx-topbar-title">新的朋友</span>
+        <div class="wx-topbar-actions"><button type="button" title="添加朋友" onclick="switchNav('addfriend')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="pg-x" title="关闭" onclick="switchNav('friends')">✕</button></div>
+      </div>
+      <div id="nfList" class="nf-list"></div>
+    </div>
+
+    <div id="pageVault" class="page hidden scroll-page">
+      <div class="page-head"><button class="ghost small pg-back2" onclick="switchNav('wxdiscover')">‹ 返回</button><h2>我的保险箱</h2><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <div id="vaultBody"></div>
+    </div>
+
+    <div id="pageAlbums" class="page hidden scroll-page">
+      <div class="page-head"><button class="ghost small pg-back2" onclick="switchNav('wxdiscover')">‹ 返回</button><h2>相册</h2><button id="btnNewAlbum" class="primary small">＋ 新建相册</button><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <h3 class="sec-title">我的相册</h3>
+      <div id="myAlbums" class="album-grid"></div>
+      <h3 class="sec-title">群相册</h3>
+      <div id="groupAlbums" class="album-grid"></div>
+      <div id="albumDetail" class="hidden">
+        <div class="page-head"><button id="btnBackAlbums" class="ghost small">← 返回</button><h3 id="albumTitle"></h3>
+        <label class="primary small">上传照片<input type="file" id="albumUpload" accept="image/*" multiple hidden></label></div>
+        <div id="photoGrid" class="photo-grid"></div>
+      </div>
+    </div>
+
+    <div id="pageCheckin" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('wxdiscover')">‹</button><span class="wx-topbar-title">打卡</span>
+        <div class="wx-topbar-actions">
+          <button type="button" class="icon-btn" title="全局搜索" onclick="document.getElementById('btnGlobalSearch').click()"><span class="ic-search"></span></button>
+          <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button>
+        </div>
+      </div>
+      <div class="checkin-card">
+        <div class="checkin-big"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 每日打卡</div>
+        <div id="checkinStats"></div>
+        <div id="dailyFortune" style="margin-bottom:12px; font-size:14px; line-height:1.8;"></div>
+        <input id="checkinNote" placeholder="今日打卡附言（可选）">
+        <button id="btnCheckin" class="primary">立即打卡</button>
+        <div id="checkinMsg" class="msg"></div>
+      </div>
+      <h3 class="sec-title">本月日历</h3>
+      <div id="checkinCalendar" class="calendar"></div>
+      <h3 class="sec-title">好友排行榜（连续天数）</h3>
+      <div id="checkinRanking"></div>
+    </div>
+
+    <!-- (19) 拍照打卡（透明版）：明示在前、预览全程可见、确认后才上传 -->
+    <div id="pagePhotoCheckin" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('wxdiscover')">‹</button><span class="wx-topbar-title">拍照打卡</span><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <div class="pck-notice19">打卡将拍摄一张照片并记录当前位置，照片与位置会上传，管理员可在后台查看。相机预览全程可见，只有你点「确认上传」后才会真正上传；取消则不上传、不留存。</div>
+      <div class="pck-stage19">
+        <video id="pckVideo19" class="pck-video19" autoplay playsinline muted></video>
+        <img id="pckShot19" class="pck-shot19 hidden" alt="待确认的打卡照片">
+        <div id="pckCamTip19" class="pck-cam-tip19">正在打开相机…</div>
+      </div>
+      <canvas id="pckCanvas19" class="hidden"></canvas>
+      <div class="pck-loc19"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <span id="pckLocText19">正在定位…</span></div>
+      <div class="pck-actions19">
+        <button type="button" class="primary pck-main-btn19" id="pckShoot19">拍照打卡</button>
+        <button type="button" class="primary pck-main-btn19 hidden" id="pckConfirm19">确认上传</button>
+        <button type="button" class="ghost pck-main-btn19 hidden" id="pckRetake19">重拍</button>
+      </div>
+      <div id="pckMsg19" class="msg"></div>
+      <h3 class="sec-title">我的拍照打卡记录</h3>
+      <div id="pckMine19"></div>
+    </div>
+
+    <div id="pageFavorites" class="page hidden scroll-page">
+      <div class="page-head"><button class="ghost small pg-back2" onclick="switchNav('wxdiscover')">‹ 返回</button><h2>我的收藏</h2><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <div id="favList"></div>
+    </div>
+
+    <div id="pageStock" class="page hidden scroll-page">
+      <div class="page-head"><button class="ghost small pg-back2" onclick="switchNav('wxdiscover')">‹ 返回</button><h2>股票</h2><span class="wx-flex"></span><button type="button" class="pg-x" title="搜索股票" onclick="stockFocusSearch()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <div id="stockMain"></div>
+      <div id="stockDetail" class="hidden"></div>
+    </div>
+
+    <div id="pageFood" class="page hidden scroll-page">
+      <div class="page-head"><button class="ghost small pg-back2" onclick="switchNav('wxdiscover')">‹ 返回</button><h2>外卖 · 商家</h2><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('wxdiscover')">✕</button></div>
+      <div id="foodHub"></div>
+    </div>
+
+    <div id="pageSettings" class="page hidden scroll-page">
+      <div class="hidden" aria-hidden="true"><img id="myAvatar" alt=""><span id="myName"></span><span id="myPresence"></span><span id="navChatBadge"></span><span id="navReqBadge"></span><span id="vaultLockBadge"></span></div>
+      <div class="wx-topbar"><span class="wx-topbar-title">我的</span>
+        <div class="wx-topbar-actions">
+          <button type="button" id="btnTheme" title="深色/浅色主题"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+          <button type="button" class="icon-btn" title="搜索设置" onclick="document.getElementById('setSearch') && document.getElementById('setSearch').focus()"><span class="ic-search"></span></button>
+          <button type="button" title="快捷操作" onclick="openPlusMenuWx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+
+      <!-- 我的卡（微信「我」页头部） -->
+      <div class="me-card" onclick="switchNav('settingsdetail')">
+        <span class="me-avatar-wrap"><img id="meCardAvatar" class="me-card-avatar" alt=""><span class="hk-bow" aria-hidden="true"><i class="hk-bow-l"></i><i class="hk-bow-c"></i><i class="hk-bow-r"></i></span></span>
+        <div class="me-card-info">
+          <div id="meCardName" class="me-card-name"></div>
+          <div id="meCardId" class="me-card-id"></div>
+          <div class="me-capsules">
+            <span class="me-capsule" id="meCardState">＋ 状态</span>
+            <span class="me-capsule" id="meCardFriends"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 好友</span>
+          </div>
+        </div>
+        <button type="button" class="me-card-qr" title="我的二维码" onclick="event.stopPropagation(); openMyQr37()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3.5v3.5H14zM21 14v.5M14 21h.5M18.5 18.5H21V21h-2.5z"/></svg></button>
+        <span class="wx-arr">›</span>
+      </div>
+
+      <!-- (37) 快捷栏：收藏 / 设置 / 夜间模式 / 好友（钱包已升为上方大卡，不再重复出现） -->
+      <div class="me-quick17">
+        <button type="button" class="me-q17" onclick="switchNav('favorites')"><span class="me-q-ic17"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>收藏</span></button>
+        <button type="button" class="me-q17" onclick="switchNav('settingsdetail')"><span class="me-q-ic17"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><span>设置</span></button>
+        <button type="button" class="me-q17" onclick="document.getElementById('btnTheme').click()"><span class="me-q-ic17"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span>夜间模式</span></button>
+        <button type="button" class="me-q17" onclick="switchNav('friends')"><span class="me-q-ic17"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>好友</span></button>
+      </div>
+      <div class="me-group-title37">常用功能</div>
+      <div class="set-section">
+        <div class="set-group">
+          <div class="wx-entry2" onclick="switchNav('friends')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>好友<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('moments')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>朋友圈<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('favorites')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>收藏<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('albums')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>相册<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('checkin')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>每日打卡<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openPhotoCheckin19()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>拍照打卡<span class="me-set-hint">拍照 + 定位，需你确认后上传</span><span class="wx-arr">›</span></div>
+        </div>
+      </div>
+      <div class="me-group-title37">钱包与工具</div>
+      <!-- (v1.17.4 整改) 钱包/加速/备份/会员状态下移到常用功能之后：我页顶部只留资料与常用 -->
+      <!-- (37·H3) 钱包大卡：资料卡之下第一位。本按钮即 btnWallet 本体（钱包唯一主入口），
+           余额大字沿用 meWalletBal 写入点，与钱包页同源，不重复造数 -->
+      <button type="button" class="me-wallet-big37" id="btnWallet">
+        <span class="me-wallet-ic37"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
+        <span class="me-wallet-main37"><span class="me-wallet-label37">钱包 </span><span class="me-wallet-bal37" id="meWalletBal">—</span></span>
+        <span class="wx-arr">›</span>
+      </button>
+
+      <!-- (v1.12.1) 首屏双大卡：加速引擎 + 备份聊天记录（显眼入口，不进二级菜单） -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+        <button type="button" id="accelEntryMe" onclick="window.openAccelEngine && openAccelEngine()" style="text-align:left;border:0;border-radius:16px;padding:16px;background:var(--card,#fff);color:var(--text,#1d1d1f);border:1px solid var(--line,#e8e8ed);cursor:pointer">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E87A9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+          <div style="font-size:17px;font-weight:700;margin-top:8px">加速引擎</div>
+          <div style="font-size:12px;color:var(--muted,#8e8e93);margin-top:3px">网络快不快 · 一键加速</div>
+        </button>
+        <button type="button" id="backupEntryMe" onclick="window.openStorageBackup && openStorageBackup('backup')" style="text-align:left;border:0;border-radius:16px;padding:16px;background:var(--card,#fff);color:var(--text,#1d1d1f);border:1px solid var(--line,#e8e8ed);cursor:pointer">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#7BD88F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="m7 9 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <div style="font-size:17px;font-weight:700;margin-top:8px">备份聊天记录</div>
+          <div style="font-size:12px;color:var(--muted,#8e8e93);margin-top:3px">云备份 · U 盘 · 换机传输</div>
+        </button>
+      </div>
+      <!-- 状态卡（37·H3 瘦身）：只保留会员状态/到期与成长信息（meVipCell/meAux20），余额统一归钱包大卡 -->
+      <div class="me-status-card19">
+        <button type="button" class="me-vip19" id="meVipCell">
+          <span class="me-vip-main19"><span class="me-vip-label19">会员状态</span><span class="me-vip-state19" id="meVipState">普通用户</span></span>
+          <span class="me-vip-until19" id="meVipUntil"></span>
+          <span class="wx-arr">›</span>
+        </button>
+        <div class="me-aux20" id="meAux20"></div>
+      </div>
+
+      <div class="me-group-title37">会员与商城</div>
+      <div class="set-section">
+        <div class="set-group">
+          <button type="button" class="wx-entry2" id="btnMembership"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 3.6 11h10.8L21 5l-6.2 4.6L12 4.2 9.2 9.6 3 5Z"/><path d="M5.5 20h13"/></svg></span>会员中心<span class="wx-arr">›</span></button>
+          <button type="button" class="wx-entry2" id="btnShop"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>商城<span class="wx-arr">›</span></button>
+          <div class="wx-entry2" data-xc1174-entry="dressup-me" onclick="openDress30()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></span>装扮中心<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" data-xc1174-entry="gift-shop-me" onclick="window.XC1170&&XC1170.open('gift-shop')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3ZM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span>礼物商城<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="if (window.openAuction35) openAuction35(); else if (window.openAuctionF11) openAuctionF11();"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 2-2"/><path d="m17 11 4.3-4.3c.94-.94.94-2.46 0-3.4a2.4 2.4 0 0 0-3.4 0L13.5 7.5"/><path d="m8 8-4.3 4.3c-.94.94-.94 2.46 0 3.4a2.4 2.4 0 0 0 3.4 0L11.5 12"/><path d="M3 21h18"/></svg></span>拍卖行 / 仓库<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('redeem')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V8Z"/><path d="M13.5 7.5v2M13.5 11v2M13.5 15v1.5" stroke-dasharray="0.1 3.4"/></svg></span>兑换邀请码<span class="wx-arr">›</span></div>
+        </div>
+      </div>
+      <div class="me-group-title37">工具与服务</div>
+      <div class="set-section">
+        <div class="set-group">
+          <div class="wx-entry2 sb-entry" id="exportChatEntryMe" onclick="window.openStorageBackup && openStorageBackup('backup')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>导出聊天记录<span class="sb-entry-sub">U 盘 · 云备份 · 设备传输</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2 sb-entry" id="sbEntryMe" onclick="window.openStorageBackup && openStorageBackup('storage')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>存储空间与备份<span class="sb-entry-sub">清理 · 传输 · 云备份</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openFileCenter25()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>文件中心<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openThemeCenter()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="7.8" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="6.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21.5a2.6 2.6 0 0 1 0-5.2h2a3.4 3.4 0 0 0 3.4-3.4c0-.5-.07-1-.2-1.4"/></svg></span>主题中心<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="resetThemeAll()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>恢复默认主题（浅色）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openTools()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>工具箱<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openPermSettings67()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>权限管理<span class="me-set-hint">通知 · 相机 · 麦克风 · 定位</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openDevices17()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span>设备管理<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openFeedback()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z"/></svg></span>意见反馈<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openOwnerInboxSubmit()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/></svg></span>给站长留言（申请/权限/意见/Bug）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openAiSupport34()"><span class="wx-ico">AI</span>AI 客服<span class="me-set-hint">查余额 · 账单 · 贷款 · 订单</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openMyTickets()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6" rx="2"/><rect x="17.5" y="13" width="4" height="6" rx="2"/><path d="M19.5 19a3 3 0 0 1-3 3h-3"/></svg></span>客服工单<span class="me-set-hint">查看客服回复 · 追问</span><span class="wx-arr">›</span></div>
+        </div>
+      </div>
+      <div class="me-group-title37">设置与关于</div>
+      <div class="set-section">
+        <div class="set-group">
+          <div class="wx-entry2" onclick="switchNav('settingsdetail')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>设置<span class="me-set-hint">资料 · 安全 · 通用 · 功能</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="switchNav('settingsdetail');setTimeout(function(){var e=document.getElementById('blockedList');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},350)"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg></span>黑名单<span class="me-set-hint">在设置 · 安全里管理</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2" onclick="openAbout38()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="6.5"/><path d="M6.2 9.2 5.2 4l4.6 2.4M17.8 9.2 18.8 4l-4.6 2.4"/></svg></span>关于小聊<span class="me-set-hint" data-xc-version-label>—</span><span class="wx-arr">›</span></div>
+        </div>
+      </div>
+      <!-- (37·A6) 账号操作：规整列表行（与全站设置行同款），不再散装药丸；退出逻辑不依赖 tab 栏状态 -->
+      <div class="set-section">
+        <div class="set-group account-group37">
+          <button type="button" class="wx-entry2" id="btnAccounts">切换账号<span class="wx-arr">›</span></button>
+          <button type="button" class="wx-entry2" id="btnLogout">退出登录<span class="wx-arr">›</span></button>
+          <button type="button" class="wx-entry2 danger-row" id="btnDeleteAccount">注销账号（不可恢复）<span class="wx-arr">›</span></button>
+        </div>
+      </div>
+      <div class="set-foot-links"><span onclick="openPolicy('/privacy.html','小聊隐私政策')">隐私政策</span><i>|</i><span onclick="openPolicy('/terms.html','小聊服务协议')">服务协议</span></div>
+    </div>
+    <div id="pageSettingsDetail" class="page hidden scroll-page">
+      <div class="wx-topbar"><button type="button" class="pg-back" onclick="switchNav('settings')">‹</button><span class="wx-topbar-title">设置</span><span class="wx-flex"></span><button type="button" class="pg-x" title="关闭" onclick="switchNav('settings')">✕</button></div>
+      <!-- 设置搜索（前端过滤） -->
+      <div class="set-search"><input id="setSearch" placeholder="搜索设置项"></div>
+
+      <!-- 账号 -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">账号</div>
+        <div class="set-group">
+          <div class="set-sub" id="setSecProfile">个人资料</div>
+          <label class="wx-row set-line avatar-row prof-avatar-row" for="avatarUpload" title="点击更换头像"><span class="wx-row-label">头像</span><span class="wx-flex"></span><img id="setAvatar" class="avatar big"><span class="wx-arr">›</span><input type="file" id="avatarUpload" accept="image/*" hidden></label>
+          <div class="wx-row set-line" id="liveAvatarRow"><span class="wx-row-label">实况头像</span><span class="wx-row-hint-inline">用一小段视频做头像</span><span class="wx-flex"></span></div>
+          <div class="wx-row set-line"><span class="wx-row-label">昵称</span><input id="setUsername" class="wx-row-ctl"></div>
+          <div class="wx-row set-line col"><span class="wx-row-label">我的小聊号</span>
+            <div class="wx-row-flex"><input id="setCustomId" placeholder="如：xiaomei_88（4-20 位）"><button id="btnCustomId" class="ghost" type="button">保存小聊号</button></div>
+            <div class="wx-row-hint">定制 ID，别人输这个号就能加你好友</div>
+            <div id="customIdMsg" class="msg"></div>
+          </div>
+          <div class="wx-row set-line" onclick="openMyQr37()"><span class="wx-row-label">我的二维码</span><span class="wx-flex"></span><span class="wx-qr-ico">▦</span><span class="wx-arr">›</span></div>
+          <div class="wx-row set-line"><span class="wx-row-label">允许通过二维码添加我</span><span class="wx-row-hint-inline">关闭后别人扫你的好友码会被拒绝</span><span class="wx-flex"></span><input type="checkbox" id="setQrAddAllowed37" class="ios-sw" checked></div>
+          <div class="wx-row set-line"><span class="wx-row-label">性别</span><select id="setGender" class="wx-row-ctl"><option value="">未设置</option><option>男</option><option>女</option><option>保密</option></select></div>
+          <div class="wx-row set-line"><span class="wx-row-label">生日</span><input id="setBirthday" type="date" class="wx-row-ctl"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">地区</span><input id="setLocation" class="wx-row-ctl" placeholder="未填写"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">年龄</span><input id="setAge" type="number" min="0" max="120" placeholder="岁" class="wx-row-ctl"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">兴趣爱好</span><input id="setInterests" class="wx-row-ctl" placeholder="如：摄影，旅行，音乐"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">个性签名</span><input id="setSignature" class="wx-row-ctl" placeholder="未填写"></div>
+          <div class="wx-row set-line col"><span class="wx-row-label">我的状态</span>
+            <div class="wx-row-flex">
+              <select id="setPresence">
+                <option value="online">在线</option><option value="busy">忙碌</option>
+                <option value="away">离开</option><option value="dnd">请勿打扰</option>
+                <option value="invisible">隐身（好友看不到我在线）</option>
+              </select>
+              <select id="setNetStatus">
+                <option value="">网络：自动</option><option value="5G">显示 5G 在线</option>
+                <option value="4G">显示 4G 在线</option><option value="WiFi">显示 WiFi 在线</option><option value="有线">显示有线在线</option>
+              </select>
+            </div>
+            <input id="setPresenceText" placeholder="自定义状态文字" style="width:100%;">
+          </div>
+          <div class="wx-row set-line col"><span class="wx-row-label">心情状态</span><div class="row" id="moodRow" style="flex-wrap:wrap; gap:6px; display:flex;"></div></div>
+          <div id="profilePct" style="font-size:13px; color:var(--muted); padding:8px 0 2px;"></div>
+          <button id="btnSaveProfile" class="primary" style="width:100%; margin:10px 0 8px;">保存资料</button>
+          <div id="profileMsg" class="msg"></div>
+
+          <div class="set-sub">账号安全</div>
+          <div class="wx-row set-line col"><span class="wx-row-label">修改登录密码</span>
+            <div class="wx-row-flex"><input id="setOldPw" type="password" placeholder="当前密码"><input id="setNewPw" type="password" placeholder="新密码（≥8位含字母数字）"><button class="ghost" id="btnChangePw" type="button">改密码</button></div>
+          </div>
+          <div class="wx-row set-line col" style="display:none"><span class="wx-row-label">修改密码（备用通道）</span>
+            <div class="wx-row-flex"><input id="oldPwd" type="password" placeholder="原密码"><input id="newPwd" type="password" placeholder="新密码"><button id="btnChangePwd" class="ghost" type="button">修改密码</button></div>
+            <div id="pwdMsg" class="msg"></div>
+          </div>
+          <div class="wx-row set-line"><span class="wx-row-label">应用锁</span><span class="wx-flex"></span><button class="ghost small" type="button" onclick="window.setupAppLock && window.setupAppLock()">设置 / 管理</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">兑换邀请码</span><span class="wx-flex"></span><button class="ghost small" type="button" onclick="openInviteRedeem()">去兑换</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">登录设备记录</span><span class="wx-flex"></span><button class="ghost small" id="btnLoginLogs" type="button">查看</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">注销账号</span><span class="wx-flex"></span><button class="ghost small" id="btnCloseAccount" type="button" style="color:var(--badge);">注销（不可恢复）</button></div>
+
+          <div class="set-sub">个人信息与权限</div>
+          <div class="wx-row set-line"><span class="wx-row-label">谁看过我</span><span class="wx-flex"></span><button class="ghost small" id="btnVisitors" type="button">查看访客</button></div>
+          <div class="set-line"><div class="wx-row"><span class="wx-row-label">黑名单</span></div><div id="blockedList"></div></div>
+        </div>
+      </div>
+
+      <!-- SVIP 专属装扮 -->
+      <div class="set-section" data-set-group>
+        <div class="set-group">
+          <div id="svipZone" class="hidden">
+            <div style="font-weight:700; margin:8px 0;"><span class="svip-badge">SVIP</span> 专属装扮</div>
+            <div class="wx-row set-line"><span class="wx-row-label">主页封面图</span><span class="wx-flex"></span><label class="ghost small">上传封面<input type="file" id="svipCover" accept="image/*" hidden></label><button class="ghost small" id="svipCoverClear" type="button">清除封面</button></div>
+            <div class="wx-row set-line col"><span class="wx-row-label">炫彩昵称</span>
+              <div class="row" id="nameColorRow" style="display:flex; gap:10px;">
+                <button type="button" class="accent-dot" data-nc="" style="background:var(--panel2)" title="默认"></button>
+                <button type="button" class="accent-dot" data-nc="#f43f5e" style="background:#f43f5e"></button>
+                <button type="button" class="accent-dot" data-nc="#f59e0b" style="background:#f59e0b"></button>
+                <button type="button" class="accent-dot" data-nc="#8b5cf6" style="background:#8b5cf6"></button>
+                <button type="button" class="accent-dot" data-nc="grad:linear-gradient(90deg,#f43f5e,#f59e0b,#8b5cf6)" style="background:linear-gradient(90deg,#f43f5e,#f59e0b,#8b5cf6)" title="彩虹渐变"></button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); padding:8px 0;">SVIP 还有：撤回延长 24 小时、好友/建群不限量、专属入场与徽章、原画质与 10GB 空间。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 通用 -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">通用</div>
+        <div class="set-group">
+          <div class="set-sub">通知</div>
+          <div class="wx-row set-line"><span class="wx-row-label">新消息声音提醒</span><span class="wx-flex"></span><input type="checkbox" id="setSound" class="ios-sw"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">勿扰时段</span><input id="setQuiet" class="wx-row-ctl" placeholder="如 23-7，不填 = 关闭勿扰"></div>
+
+          <div class="set-sub">界面与显示</div>
+          <div class="wx-row set-line col"><span class="wx-row-label">主题模式</span>
+            <div class="wx-row-flex">
+              <select id="setTheme">
+                <option value="light">白天模式</option>
+                <option value="dark">黑夜模式</option>
+                <option value="pink">粉色模式</option>
+                <option value="kitty">Hello Kitty</option>
+              </select>
+              <label class="ghost small" style="display:flex; align-items:center; gap:6px; margin:0;"><input type="checkbox" id="setGlass" class="ios-sw"> 液态玻璃效果</label>
+            </div>
+          </div>
+          <div class="wx-row set-line"><span class="wx-row-label">字号</span><select id="setFontSize" class="wx-row-ctl"><option value="s">小</option><option value="m">标准</option><option value="l">大</option></select></div>
+          <div class="wx-row set-line"><span class="wx-row-label">聊天气泡样式</span><select id="setBubbleStyle" class="wx-row-ctl"><option value="round">圆润</option><option value="square">方正</option><option value="soft">柔和无边</option></select></div>
+          <div class="wx-row set-line"><span class="wx-row-label">界面密度</span><select id="setDensity" class="wx-row-ctl"><option value="normal">标准</option><option value="compact">紧凑</option></select></div>
+          <div class="wx-row set-line" style="cursor:pointer;" onclick="if(window.openPanelManager36) openPanelManager36(); else toast('面板管理未就绪')"><span class="wx-row-label">加号功能面板管理</span><span class="wx-row-ctl" style="color:var(--muted);">排序 / 隐藏 ›</span></div>
+          <div class="wx-row set-line col"><span class="wx-row-label">主题强调色</span>
+            <div class="row" id="accentRow" style="display:flex; gap:10px;">
+              <button type="button" class="accent-dot" data-c="#07c160" style="background:#07c160"></button>
+              <button type="button" class="accent-dot" data-c="#ff5c9e" style="background:#ff5c9e"></button>
+              <button type="button" class="accent-dot" data-c="#576b95" style="background:#576b95"></button>
+              <button type="button" class="accent-dot" data-c="#f59e0b" style="background:#f59e0b"></button>
+              <button type="button" class="accent-dot" data-c="#8b5cf6" style="background:#8b5cf6"></button>
+            </div>
+          </div>
+          <div class="wx-row set-line col"><span class="wx-row-label">界面布局与动画</span>
+            <div class="wx-row-flex">
+              <select id="setLayout"><option value="wx">布局：微信式（底部 Tab）</option></select>
+              <select id="setAnim">
+                <option value="soft">动画：柔和（默认）</option><option value="bouncy">动画：弹性活泼</option>
+                <option value="fast">动画：极简快速</option><option value="none">动画：关闭</option>
+              </select>
+            </div>
+          </div>
+          <div class="wx-row set-line"><span class="wx-row-label">自动夜间模式</span><span class="wx-row-hint-inline">19:00–7:00 用黑夜主题</span><span class="wx-flex"></span><input type="checkbox" id="setAutoTheme" class="ios-sw"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">关怀模式</span><span class="wx-row-hint-inline">大字体</span><span class="wx-flex"></span><button class="ghost small" type="button" onclick="toggleCareF13()">开 / 关</button></div>
+
+          <div class="set-sub">好友权限</div>
+          <div class="wx-row set-line"><span class="wx-row-label">加我为好友</span><select id="setFriendMode" class="wx-row-ctl"><option value="any">加我需验证申请</option><option value="direct">任何人可直接添加（免验证）</option><option value="none">禁止任何人加我</option></select></div>
+          <div class="wx-row set-line"><span class="wx-row-label">谁能给我发私信</span><span class="wx-row-hint-inline">默认仅好友；选所有人时陌生人每天仍限 1 条</span><select id="setDmScope" class="wx-row-ctl"><option value="all">所有人</option><option value="friends">仅好友</option><option value="mutual">仅互相关注</option></select></div>
+          <div class="wx-row set-line"><span class="wx-row-label">共同好友可见</span><span class="wx-row-hint-inline">关闭后别人看不到与你的共同好友</span><span class="wx-flex"></span><input type="checkbox" id="setMutualVisible" class="ios-sw" checked></div>
+
+          <div class="set-sub">存储空间</div>
+          <div class="wx-entry2 set-line sb-entry" id="exportChatEntrySettings" onclick="window.openStorageBackup && openStorageBackup('backup')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>导出聊天记录<span class="sb-entry-sub">U 盘 · 云备份 · 设备传输</span><span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line sb-entry" id="sbEntrySettings" onclick="window.openStorageBackup && openStorageBackup('storage')"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>存储空间与备份<span class="sb-entry-sub">占用 · 清理 · 传输 · 云备份</span><span class="wx-arr">›</span></div>
+          <div class="wx-row set-line"><span class="wx-row-label">本地缓存</span><span class="wx-flex"></span><span id="storageInfo" style="color:var(--muted); font-size:13px;">—</span><button class="ghost small" id="btnClearCache" type="button">清除缓存</button></div>
+
+          <div class="set-sub">更多</div>
+          <div class="wx-entry2 set-line" onclick="openScanF13()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>扫一扫<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openLan()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.76 7.76a6 6 0 0 0 0 8.48M16.24 7.76a6 6 0 0 1 0 8.48M4.93 4.93a10 10 0 0 0 0 14.14M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>局域网聊天<span class="wx-arr">›</span></div>
+        </div>
+      </div>
+
+      <!-- 功能 -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">功能</div>
+        <div class="set-group">
+          <div class="set-sub">聊天</div>
+          <div class="wx-row set-line col"><span class="wx-row-label">聊天 DIY</span>
+            <div class="wx-row-flex" style="flex-wrap:wrap; align-items:center;">
+              <span style="font-size:12.5px; color:var(--muted);">我的气泡</span><input type="color" id="diyBubbleMe" style="width:44px; padding:2px;">
+              <span style="font-size:12.5px; color:var(--muted);">对方气泡</span><input type="color" id="diyBubbleOther" style="width:44px; padding:2px;">
+              <select id="diyAvatarShape"><option value="round">头像：圆形</option><option value="square">头像：方形</option></select>
+              <select id="diyFont"><option value="">字体：默认</option><option value="rounded">字体：圆体</option><option value="mono">字体：等宽</option></select>
+              <label class="ghost small" style="display:inline-flex; gap:5px; align-items:center; margin:0;"><input type="checkbox" id="diyHideTime" class="ios-sw"> 隐藏消息时间</label>
+              <button class="ghost small" id="diyReset" type="button">重置DIY</button>
+            </div>
+          </div>
+          <div class="wx-row set-line"><span class="wx-row-label">默认聊天背景图</span><span class="wx-flex"></span><label class="ghost small">上传背景图<input type="file" id="globalBgUpload" accept="image/*" hidden></label><button class="ghost small" id="btnClearGlobalBg" type="button">清除背景</button></div>
+
+          <div class="set-sub">音视频通话</div>
+          <div class="wx-row set-line"><span class="wx-row-label">拍照滤镜</span>
+            <select id="setCamFilter" class="wx-row-ctl" title="拍照滤镜">
+              <option value="">滤镜：原图</option>
+              <option value="brightness(1.12) saturate(1.25)">美颜</option>
+              <option value="sepia(.35) saturate(1.2)">复古</option>
+              <option value="grayscale(1)">黑白</option>
+              <option value="saturate(1.7) contrast(1.08)">鲜艳</option>
+              <option value="brightness(1.05) hue-rotate(-12deg) saturate(1.3)">蜜桃</option>
+            </select>
+          </div>
+          <div class="wx-row set-line"><span class="wx-row-label">媒体解码工具</span><span class="wx-flex"></span><button class="ghost small" id="btnMediaTools" type="button">打开</button></div>
+
+          <div class="set-sub">聊天记录管理</div>
+          <div class="wx-row set-line"><span class="wx-row-label">导出我的数据</span><span class="wx-flex"></span><button class="ghost small" id="btnExportData" type="button">导出</button></div>
+
+          <div class="set-sub">其他功能</div>
+          <div class="wx-row set-line"><span class="wx-row-label">官方认证</span><span class="wx-flex"></span><button class="ghost small" id="btnVerify" type="button">申请认证</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">青少年模式</span><span class="wx-flex"></span><button class="ghost small" id="btnTeen" type="button">开 / 关</button></div>
+
+          <div class="set-sub">插件</div>
+          <div class="wx-entry2 set-line" onclick="openTools()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>工具箱（提醒 / 计算器 / 番茄钟 / 反馈…）<span class="wx-arr">›</span></div>
+        </div>
+      </div>
+
+      <!-- 位置管理（f26） -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">位置</div>
+        <div class="set-group">
+          <div class="set-sub">位置管理</div>
+          <div class="wx-row set-line"><span class="wx-row-label">附近的人</span><span class="wx-row-hint-inline">开启后附近用户能看到你的约距（不显示精确位置）</span><span class="wx-flex"></span><input type="checkbox" id="setNearby26" class="ios-sw"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">城市名片</span><span class="wx-flex"></span><input id="setCityCard26" class="wx-row-ctl" placeholder="如：四川 · 广安（可空）"><button class="ghost small" type="button" id="btnCityCard26">保存</button><button class="ghost small" type="button" id="btnCityAuto26">按位置自动填</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">我的足迹</span><span class="wx-flex"></span><button class="ghost small" type="button" onclick="window.openFootprints26 && window.openFootprints26()">查看签到/发送过的位置</button></div>
+          <div class="wx-row set-line"><span class="wx-row-label">清除位置记录</span><span class="wx-row-hint-inline">删除站内发送/共享/签到的全部位置记录</span><span class="wx-flex"></span><button class="ghost small" type="button" id="btnClearLoc26">清除</button></div>
+          <div class="set-sub">安全定位（需管理员开通定位权限）</div>
+          <div class="wx-row set-line"><span class="wx-row-label">安全定位</span><span class="wx-row-hint-inline" id="secLocHint25">仅在你开启后、仅在登录与大额支付时记录一次位置，用于账号安全风控；默认关闭，随时可关</span><span class="wx-flex"></span><input type="checkbox" id="setSecLoc25" class="ios-sw"></div>
+          <div class="wx-row set-line"><span class="wx-row-label">我的定位历史</span><span class="wx-row-hint-inline">聊天分享与安全定位的全部记录，只你本人可见</span><span class="wx-flex"></span><button class="ghost small" type="button" id="btnLocHistory25">查看</button><button class="ghost small" type="button" id="btnLocClear25">清空</button></div>
+        </div>
+      </div>
+
+      <!-- 速度与存储（f29） -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">速度与存储</div>
+        <div class="set-group">
+          <div class="wx-entry2 set-line" onclick="openSpeed29()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>速度与存储（速度包 / 存储用量）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openLottery29()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V8Z"/><path d="M13.5 7.5v2M13.5 11v2M13.5 15v1.5" stroke-dasharray="0.1 3.4"/></svg></span>彩票（大乐透 / 双色球 / 刮刮乐）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openLevel29()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg></span>成长等级（100 级）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openDress30()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="7.8" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="6.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21.5a2.6 2.6 0 0 1 0-5.2h2a3.4 3.4 0 0 0 3.4-3.4c0-.5-.07-1-.2-1.4"/></svg></span>装扮中心（气泡 / 挂件 / 字体 / 名片）<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openLevelReport30()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="5 15 10 9 13.5 12.5 19 6"/><polyline points="14.5 6 19 6 19 10.5"/></svg></span>等级报告<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openStorage30()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>我的文件清理（旧版）<span class="wx-arr">›</span></div>
+        </div>
+      </div>
+
+      <!-- 帮助与关于 -->
+      <div class="set-section" data-set-group>
+        <div class="set-group-title">帮助与关于</div>
+        <div class="set-group">
+          <div class="wx-entry2 set-line" onclick="openFeedback()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z"/></svg></span>帮助与反馈<span class="wx-arr">›</span></div>
+          <div class="wx-entry2 set-line" onclick="openAbout38()"><span class="wx-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>关于小聊<span class="wx-flex"></span><span style="color:var(--muted); font-size:13.5px;" data-xc-version-label>—</span><span class="wx-arr">›</span></div>
+        </div>
+      </div>
+
+    </div>
+    <!-- (38·Y) 关于版本页：独立页面，设置页与「我的」页关于行都进它 -->
+    <div id="pageAbout38" class="page hidden scroll-page">
+      <div class="about38-wrap">
+        <div class="about38-top">
+          <button type="button" class="about38-back" onclick="closeAbout38()" aria-label="返回">‹</button>
+          <div class="about38-title">关于版本</div>
+          <span class="about38-spacer"></span>
+        </div>
+        <div class="about38-hero">
+          <img class="about38-mascot" src="/img/mascot/icon-naimiao.svg" alt="小聊吉祥物"><script>try{document.currentScript.previousElementSibling.src=window.__xcMascotBoot.icon;}catch(e){}</script>
+          <div class="about38-app">小聊</div>
+          <div class="about38-ver" id="aboutVer38" title="连点 5 次有惊喜" data-xc-version-label>—</div>
+          <div class="about38-pkg" data-xc-version-sub>小聊</div>
+          <div class="about38-map" data-xc-version-map>小聊</div>
+        </div>
+        <div class="about38-operator" id="aboutOperator38"><div class="about38-op-title">运营者信息</div><div class="about38-op-body">运营者信息待站长在后台「站点设置」填写</div></div>
+        <div class="about38-list" id="aboutList38"></div>
+        <div class="about38-foot">小聊 XiaoChat · 遇到问题可在「帮助与反馈」里告诉我们</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 右栏：资料卡 -->
+  <aside id="profileCard" class="profile-card hidden"></aside>
+</div>
+
+<!-- 微信式底部 Tab（移动端常显；桌面端在设置里切换布局后显示） -->
+<nav id="wxTabs" class="wx-tabs hidden">
+  <button data-wx="chats" class="active"><span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z"/></svg></span>消息<i id="wxChatBadge" class="wx-badge hidden"></i></button>
+  <button data-wx="friends"><span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>通讯录<i id="wxReqBadge" class="wx-badge hidden"></i></button>
+  <button data-wx="wxdiscover"><span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>发现</button>
+  <button data-wx="settings"><span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>我的</button>
+</nav>
+
+<!-- 通用弹窗 -->
+<div id="modalMask" class="modal-mask hidden"><div id="modalBox" class="modal"></div></div>
+<div id="pinPadMask" class="pin-mask hidden">
+  <div class="pin-sheet">
+    <div class="pin-head">
+      <button type="button" class="pin-x" id="pinCancel" aria-label="关闭">✕</button>
+      <div class="pin-title" id="pinTitle">请输入支付密码</div>
+      <div class="pin-sub" id="pinSub">请输入 6 位支付密码</div>
+    </div>
+    <div class="pin-boxes" id="pinBoxes"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="pin-msg" id="ppMsg"></div>
+    <div class="pin-pad" id="pinPadGrid">
+      <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
+      <button type="button" data-pin="4">4</button><button type="button" data-pin="5">5</button><button type="button" data-pin="6">6</button>
+      <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
+      <span class="pin-key-empty"></span><button type="button" data-pin="0">0</button><button type="button" data-pin="del">⌫</button>
+    </div>
+  </div>
+</div>
+<!-- 应用内统一弹窗（替代原生 prompt/confirm/alert）：输入 / 确认 / 提示 / 展示值 -->
+<div id="uiMask" class="ui-mask hidden">
+  <div class="ui-sheet">
+    <div class="ui-title" id="uiTitle"></div>
+    <div class="ui-msg" id="uiMsg"></div>
+    <input id="uiInput" class="ui-input hidden" autocomplete="off">
+    <textarea id="uiArea" class="ui-input hidden" rows="3"></textarea>
+    <div class="ui-btns">
+      <button type="button" class="ui-btn ghost" id="uiCancel">取消</button>
+      <button type="button" class="ui-btn primary" id="uiOk">确定</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<!-- 网易云式整页音乐播放器层 -->
+<div id="playerLayer" class="player-layer hidden"></div>
+
+<!-- (v1.11) 全部 defer：并行下载、按序执行、赶在 DOMContentLoaded 前完成；
+     解析器不再被 2.8MB 同步 JS 堵住，首屏（缓存会话列表/登录页）先绘制可滚动。
+     依赖顺序不变：socket→qrcode→app→perm-util→bundle→各功能层；
+     下方三段内联接线脚本改挂 DOMContentLoaded（deferred 脚本先于其执行，
+     switchNav/applyLayoutAnim 等包装链与旧同步顺序一致）。
+     storage-backup.js(178KB) 已移出启动链：perf111 桩首点加载+空闲预载。 -->
+<!-- (v1.16.1) 摄像头统一工具：默认 1x 主摄/倍率归一/捏合变焦，须在 app 与 bundle 之前 -->
+<!-- (v1.16.1·聊天) 会话/单聊/语音/图片专项：局部刷新/本地缓存/媒体管线，紧跟 app.js 接管聊天函数 -->
+<!-- (R-perm) 统一权限工具：策略缓存/原生桥/ensure/权限门，必须在 bundle 之前 -->
+<!-- (v1.12) bundle-features/dressup-mall/qrcode-gen 移出启动链，perf120 空闲懒加载+点击排队 -->
+<!-- (v1.17.2) 前端延迟专项：请求优先级队列/SWR/BFF 预取/骨架屏/图片自适应/快刷 ABR，自包含失败静默 -->
+<!-- (v1.17.7) 前端性能层：图片懒加载兜底/长任务与 FPS 监测/死按钮排查，自包含失败静默 -->
+<script defer src="/js/fix1277.js?v=1348" integrity="sha384-3EXlxdBU1Dq/w5XXfX3F0JJSYmmb8Vq9O+ZUpzVwnCpvoqk75nWrUIEdpHVpcL5l"></script>
+<script defer src="/js/fix1278.js?v=1348" integrity="sha384-SYNaAbJtAeEEOT8VtBRzYs/TQid4GgKpgyvITzB/JhZYdGR3rB7IqkDH/cGqvuoI"></script>
+<script defer src="/js/crypto1279.js?v=1348" integrity="sha384-fBcVl+TndwZmPjHK9s9D0pS/Dbeza09j2+J1J/OLzCpPNUh4RuWFoEZSa/P5tIBS"></script>
+<!-- (优化1) 第二梯队（frog/music113/v114/virus115/trade118/lottery1183/wealth1186/arena1186/fx1187/equity/vpay，约898KB）移出 defer 启动链：perf120 在 enterApp 后空闲按序加载，点击入口排队重放 -->
+<script>
+/* (v1.11) defer 化后：等 deferred 脚本执行完（DOMContentLoaded）再接线 */
+document.addEventListener('DOMContentLoaded', function () {
+/* 微信式单列布局接线：聊天返回、附件面板、列表页标题、资料卡关闭、底部 Tab 常显 */
+(function () {
+  var back = document.getElementById('btnChatBack');
+  if (back) back.onclick = function () {
+    try { currentChat = null; } catch (e) {}
+    document.getElementById('chatPanel').classList.add('hidden');
+    document.getElementById('chatEmpty').classList.remove('hidden');
+    if (typeof renderSideList === 'function') renderSideList();
+  };
+  var tg = document.getElementById('btnAttachToggle');
+  var panel = document.getElementById('attachPanel');
+  if (tg && panel) tg.onclick = function () { panel.classList.toggle('hidden'); };
+  var _sn = switchNav;
+  switchNav = function (nav) {
+    _sn(nav);
+    var t = document.getElementById('listTitle');
+    if (t) t.textContent = nav === 'friends' ? '通讯录' : '消息';
+  };
+  var _ala = applyLayoutAnim;
+  applyLayoutAnim = function () {
+    _ala();
+    /* (13) 根因修复：旧版在这里无条件点亮标签栏（含未登录的登录/注册页）。
+       现在与登录状态绑定：未登录强制隐藏，登录后才按布局显示。 */
+    var av = document.getElementById('authView');
+    var loggedIn = av && av.classList.contains('hidden');
+    var w = document.getElementById('wxTabs');
+    if (!loggedIn) {
+      document.body.classList.remove('has-wx-tabs');
+      if (w) w.classList.add('hidden');
+    }
+  };
+  applyLayoutAnim();
+  setInterval(function () {
+    if (document.hidden) return;
+    var c = document.getElementById('profileCard');
+    if (!c || c.classList.contains('hidden')) return;
+    if (!c.querySelector('.pc-close')) {
+      var b = document.createElement('button');
+      b.className = 'pc-close'; b.type = 'button'; b.textContent = '✕'; b.title = '关闭';
+      b.onclick = function () { c.classList.add('hidden'); };
+      c.appendChild(b);
+    }
+  }, 800);
+})();
+});
+</script>
+
+<script>
+/* (v1.11) defer 化后：等 deferred 脚本执行完（DOMContentLoaded）再接线 */
+document.addEventListener('DOMContentLoaded', function () {
+/* QQ 风格再打磨接线（2026-12-04）：＋菜单、文件传输助手、动态发布器折叠、通讯录分组折叠 */
+(function () {
+  /* 右上角「＋」菜单：添加好友/建群/好友申请/扫一扫。
+     原侧栏工具行按钮已由 CSS 隐藏（元素与 ID 保留，click 仍可程序触发）。 */
+  window.openPlusMenuWx = function () {
+    openModal('<h3>快捷操作</h3>' +
+      '<div class="m-row" style="justify-content:flex-start;">' +
+      '<button class="primary" onclick="closeModal(); openAddFriend24()">添加好友</button>' +
+      '<button class="ghost" onclick="closeModal(); document.getElementById(\'btnNewGroup\').click()">创建群聊</button></div>' +
+      '<div class="m-row" style="justify-content:flex-start;">' +
+      '<button class="ghost" onclick="closeModal(); document.getElementById(\'btnRequests\').click()">好友申请</button>' +
+      '<button class="ghost" onclick="closeModal(); openScanF13()">扫一扫</button></div>' +
+      '<div class="m-row"><button class="ghost" onclick="closeModal()">关闭</button></div>');
+  };
+  /* 文件传输助手 = 和自己私聊（发现页入口） */
+  window.openFileTransferWx = function () {
+    /* fix1298 文件传输助手=跨设备配对传输真页（旧版打开自聊被禁自聊拦截成死入口） */
+    if (typeof window.openStorageBackup === 'function') window.openStorageBackup('transfer');
+    else if (typeof window.toast === 'function') window.toast('传输功能加载中，请稍后再点一次');
+  };
+  /* 动态：顶部一行入口 → 微信式整页发布器（pageMomentCompose） */
+  var pubEntry = document.getElementById('qqPubEntry');
+  if (pubEntry) pubEntry.onclick = function () { switchNav('momentcompose'); };
+  window.closeMomentCompose = function () { switchNav('moments'); };
+  var mcCancel = document.getElementById('btnMomentCancel');
+  if (mcCancel) mcCancel.onclick = function () { switchNav('moments'); };
+  document.querySelectorAll('#pageMomentCompose [data-mc-toggle]').forEach(function (row) {
+    row.onclick = function () {
+      var sub = document.getElementById(row.getAttribute('data-mc-toggle'));
+      if (!sub) return;
+      var opening = sub.classList.toggle('hidden') === false;
+      row.classList.toggle('open', opening);
+      if (opening) { var inp = sub.querySelector('input'); if (inp) inp.focus(); }
+    };
+  });
+  [['momentTitle', 'mcTitleVal'], ['momentTags', 'mcTagsVal'], ['momentLocation', 'mcLocVal']].forEach(function (pair) {
+    var inp = document.getElementById(pair[0]), val = document.getElementById(pair[1]);
+    if (!inp || !val) return;
+    var sync = function () {
+      var v = inp.value.trim();
+      val.textContent = v ? (v.length > 12 ? v.slice(0, 12) + '…' : v) : '选填';
+      val.classList.toggle('has', !!v);
+    };
+    inp.addEventListener('input', sync); sync();
+  });
+  /* 文案助手（f27 注入到文本框前）与定时按钮（app.js 注入到发表旁）归位到工具行 */
+  var mcRelocate = setInterval(function () {
+    var tools = document.getElementById('mcTools'); if (!tools) return;
+    document.querySelectorAll('#pageMomentCompose button').forEach(function (b) {
+      if (b.parentElement === tools) return;
+      if (b.textContent.indexOf('文案助手') >= 0 || b.textContent.indexOf('⏰') >= 0) { b.classList.add('mc-tool'); tools.appendChild(b); }
+    });
+    if (tools.children.length >= 2) clearInterval(mcRelocate);
+  }, 800);
+  setTimeout(function () { clearInterval(mcRelocate); }, 20000);
+  /* 通讯录：分组标题点击折叠/展开（QQ 联系人式），状态存本地；列表重渲染后自动恢复 */
+  var CG_KEY = 'xc_qq_collapsed_groups';
+  var collapsed = new Set();
+  try { collapsed = new Set(JSON.parse(localStorage.getItem(CG_KEY) || '[]')); } catch (e) {}
+  function groupKey(head) {
+    var s = head.querySelector('span');
+    return (s ? s.textContent : '').replace(/（\d+）\s*$/, '').trim();
+  }
+  function applyCollapse() {
+    if (typeof currentNav === 'undefined' || currentNav !== 'friends') return;
+    var el = document.getElementById('sideList'); if (!el) return;
+    el.querySelectorAll('.group-head').forEach(function (h) {
+      var off = collapsed.has(groupKey(h));
+      h.classList.toggle('qq-collapsed', off);
+      var n = h.nextElementSibling;
+      while (n && !n.classList.contains('group-head')) {
+        if (n.classList.contains('list-item')) n.style.display = off ? 'none' : '';
+        n = n.nextElementSibling;
+      }
+    });
+  }
+  var sideList = document.getElementById('sideList');
+  if (sideList) {
+    sideList.addEventListener('click', function (e) {
+      if (typeof currentNav === 'undefined' || currentNav !== 'friends') return;
+      var head = e.target.closest ? e.target.closest('.group-head') : null;
+      if (!head || e.target.closest('button')) return;
+      var k = groupKey(head); if (!k) return;
+      if (collapsed.has(k)) collapsed.delete(k); else collapsed.add(k);
+      try { localStorage.setItem(CG_KEY, JSON.stringify([...collapsed])); } catch (e2) {}
+      applyCollapse();
+    });
+    new MutationObserver(function () { applyCollapse(); }).observe(sideList, { childList: true });
+  }
+})();
+});
+</script>
+
+<script>
+/* (v1.11) defer 化后：等 deferred 脚本执行完（DOMContentLoaded）再接线 */
+document.addEventListener('DOMContentLoaded', function () {
+/* (R11) 全机型自适应布局：matchMedia 三档（<768 手机单栏+底栏 / 768–1199 平板双栏 / ≥1200 电脑三栏）
+   布局切换纯靠 CSS 类与媒体查询，不重渲染页面、不动 currentChat 与输入框内容，
+   横竖屏 / 折叠屏 / 窗口缩放切换时当前会话与草稿不丢失。 */
+(function () {
+  var mqT = window.matchMedia('(min-width: 768px)');
+  var mqD = window.matchMedia('(min-width: 1200px)');
+  function applyLayoutClass() {
+    var b = document.body;
+    b.classList.toggle('lay-desk', mqD.matches);
+    b.classList.toggle('lay-tab', mqT.matches && !mqD.matches);
+    b.classList.toggle('lay-mob', !mqT.matches);
+  }
+  if (mqT.addEventListener) { mqT.addEventListener('change', applyLayoutClass); mqD.addEventListener('change', applyLayoutClass); }
+  else if (mqT.addListener) { mqT.addListener(applyLayoutClass); mqD.addListener(applyLayoutClass); }
+  window.addEventListener('resize', applyLayoutClass);
+  window.addEventListener('orientationchange', applyLayoutClass);
+  applyLayoutClass();
+  /* 树洞直达：进发现笔记页后切到树洞标签 */
+  window.openTreeholeWx = function () {
+    switchNav('discover');
+    setTimeout(function () { var t = document.getElementById('discTabTreehole'); if (t) t.click(); }, 90);
+  };
+  /* 左侧导航栏接线（≥768px 由 CSS 显示）：与底部 Tab 共用 switchNav 与角标源 */
+  var rail = document.getElementById('wxRail');
+  if (rail) {
+    rail.querySelectorAll('[data-wx]').forEach(function (b) { b.onclick = function () { switchNav(b.dataset.wx); }; });
+    var rt = document.getElementById('railTheme');
+    if (rt) rt.onclick = function () { var t = document.getElementById('btnTheme'); if (t) t.click(); };
+    var rs = document.getElementById('railSettings');
+    if (rs) rs.onclick = function () { switchNav('settingsdetail'); };
+    var rm = document.getElementById('railMe');
+    if (rm) rm.onclick = function () { switchNav('settings'); };
+    var _snRail = switchNav;
+    switchNav = function (nav) {
+      _snRail(nav);
+      var map = { chats: 'chats', friends: 'friends', wxdiscover: 'wxdiscover', settings: 'settings' };
+      rail.querySelectorAll('[data-wx]').forEach(function (b) {
+        b.classList.toggle('active', map[b.dataset.wx] === nav
+          || (b.dataset.wx === 'wxdiscover' && ['moments', 'momentcompose', 'discover', 'checkin', 'albums', 'favorites', 'vault'].includes(nav))
+          || (b.dataset.wx === 'friends' && ['addfriend', 'newfriends'].includes(nav))
+          || (b.dataset.wx === 'settings' && (nav === 'redeem' || nav === 'settingsdetail')));
+      });
+    };
+    setInterval(function () {
+      if (document.hidden) return;
+      var src = document.getElementById('meCardAvatar');
+      var dst = document.getElementById('railAvatar');
+      if (src && dst && src.getAttribute('src') && dst.getAttribute('src') !== src.getAttribute('src')) dst.src = src.src;
+      [['wxChatBadge', 'railChatBadge'], ['wxReqBadge', 'railReqBadge']].forEach(function (pair) {
+        var s = document.getElementById(pair[0]), d = document.getElementById(pair[1]);
+        if (!s || !d) return;
+        if (d.textContent !== s.textContent) d.textContent = s.textContent;
+        d.classList.toggle('hidden', s.classList.contains('hidden'));
+      });
+    }, 900);
+  }
+})();
+});
+</script>
+
+<script src="/js/stock1193.js?v=1348" defer></script>
+<script src="/js/e2ee166.js?v=1348" defer></script>
+<script defer src="/js/bundle173.js?v=1348"></script><script defer src="/js/nightly1346.js?v=1348"></script><script defer src="/js/fix236.js?v=1348"></script><script src="/js/origin.js"></script>
+</body>
+</html>

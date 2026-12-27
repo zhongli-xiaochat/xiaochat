@@ -1,0 +1,37 @@
+/* 5.0.161 剩余UI根修层（最后加载） */
+/* 1 AI专区占满：格子均分，玩法未到时大卡占满整行不留右侧空白 */
+#aiZone157{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+@media(min-width:701px){#aiZone157{max-width:860px!important;margin-left:auto!important;margin-right:auto!important}}
+.ai-zone-grid157{grid-template-columns:repeat(3,1fr)!important;width:100%!important}
+@media(min-width:701px){.ai-zone-grid157{grid-template-columns:repeat(4,1fr)!important}}
+.ai-cell157.big{grid-column:span 2!important}
+.ai-zone-grid157.only-big161 .ai-cell157.big{grid-column:1/-1!important}
+/* 2 AI聊天全宽：两侧不留大空白，输入栏贴满容器宽不居中窄条 */
+#aiChat157.ai-chat157{left:0!important;right:0!important;width:100%!important;transform:none!important}
+@media(min-width:701px){html.pc-mode #aiChat157.ai-chat157{left:76px!important;right:0!important;width:auto!important}}
+#aiChat157 .ai-msgs157,#aiChat157 .ai-topics157,#aiChat157 .ai-inputbar157{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;padding-left:16px!important;padding-right:16px!important}
+#aiChat157 .ai-row157{max-width:min(880px,100%)!important;margin-left:0!important;margin-right:auto!important}
+#aiChat157 .ai-row157.me{margin-left:auto!important;margin-right:0!important}
+#aiChat157 .ai-inputbar157 textarea{flex:1 1 auto!important}
+/* 3 通讯录搜索/顶栏不吸顶压添加好友；任务卡不透明挡滚动内容 */
+.list-topbar,.wx-topbar{position:relative!important;top:auto!important}
+#retHomeCard{position:relative;z-index:2;background:var(--panel,#fff);min-height:135px;box-sizing:border-box}
+html[data-xc-dark="1"] #retHomeCard,body.dark #retHomeCard{background:#1c2433}
+.az-head{top:0!important;z-index:3!important}
+/* 4 底导不透+发现页底部留白（wx-scroll不存在时页本身留白） */
+.wx-tabs{background:rgb(255,255,255)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-xc-dark="1"] .wx-tabs,body.dark .wx-tabs{background:rgb(24,30,42)!important}
+#pageWxdiscover,#pageSettings,#pageDiscover{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+#pageWxdiscover>*:last-child{margin-bottom:8px}
+/* 5 骨架首屏预留任务卡高度，真实卡到不跳变 */
+.xc-skel-top{min-height:135px;box-sizing:border-box}
+#sideList{min-height:200px}
+/* 6 装饰蝴蝶结移出头像框，不压边缘 */
+.hk-bow{transform:translate(-24px,-18px)!important;pointer-events:none!important;z-index:1!important}
+/* 7 钱包弹窗贴底，底边不露底导/页面 */
+#modalMask{align-items:flex-end!important;padding:0!important}
+#modalBox{margin:0 auto!important;width:min(560px,100%)!important;max-height:calc(100dvh - 12px)!important;border-radius:24px 24px 0 0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)!important;box-sizing:border-box}
+body:has(#modalMask:not(.hidden)) .wx-tabs{transform:translate(-50%,220%)!important;visibility:hidden!important;pointer-events:none!important}
+/* 8 象棋状态条不滞后占位 */
+#cxTurnText{min-width:64px;text-align:center}
+.cx-recent{min-height:22px}

@@ -1,0 +1,22 @@
+/* v1.23.40 钱包同步闪动 / 圣诞树立体可交互 */
+.xc-bal-flash{animation:xcBalFlash .7s ease}
+@keyframes xcBalFlash{0%{color:#d97706;transform:scale(1.04)}100%{transform:scale(1)}}
+.xt-scene-3d{perspective:900px;transform-style:preserve-3d}
+.xt-scene-3d .xt-hero-img{transform:rotateX(var(--xt-rx,0deg)) rotateY(var(--xt-ry,0deg)) scale(1.04);transition:transform .25s ease;will-change:transform}
+.xt-scene-3d .xt-orn-layer{transform:translate(var(--xt-px,0),var(--xt-py,0));transition:transform .25s ease}
+.xt-hot-layer{position:absolute;inset:0;z-index:6;pointer-events:none}
+.xt-hot{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xt-hot-dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;
+  background:radial-gradient(circle,#fff7d6 0,#ffd166 55%,rgba(255,209,102,0) 72%);
+  box-shadow:0 0 12px 4px rgba(255,209,102,.75);opacity:.85;animation:xtHotPulse 2.2s ease-in-out infinite}
+.xt-hot-tip{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%) translateY(4px);
+  background:rgba(8,28,54,.88);color:#ffe9b0;border:1px solid rgba(255,217,138,.5);border-radius:999px;
+  padding:2px 10px;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+.xt-hot:hover .xt-hot-tip,.xt-hot:focus-visible .xt-hot-tip{opacity:1;transform:translateX(-50%)}
+.xt-hot-pop{animation:xtHotPop .45s ease}
+@keyframes xtHotPulse{0%,100%{transform:scale(.8);opacity:.55}50%{transform:scale(1.25);opacity:1}}
+@keyframes xtHotPop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.xt-twinkle{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;
+  background:#ffe9b0;box-shadow:0 0 8px 3px rgba(255,209,102,.8);animation:xtTwinkle 1.8s ease-in-out infinite}
+@keyframes xtTwinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.xt-hot-dot,.xt-twinkle{animation:none}.xt-scene-3d .xt-hero-img{transform:none}}

@@ -1,0 +1,64 @@
+/* 5.0.158 真机截图排版修复：底导胶囊被切/AI卡压列表/圣诞横幅关闭叉抖动/整体拥挤
+   根因：nightly1315 .wx-tabs{transform:none!important} 与 style.css left:50% 冲突，底导半屏外只露两格；
+   nightly1314 margin 与 width:100% 叠加溢出。本层最后加载统一口径。 */
+.wx-tabs{
+  left:50%!important; right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(100% - 16px),560px)!important;
+  margin:0!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important; top:auto!important;
+  max-height:none!important;
+  padding:6px 6px!important;
+  box-sizing:border-box!important;
+  display:flex!important; gap:2px;
+  border-radius:26px!important;
+  z-index:900!important;
+}
+body:has(#chatPanel:not(.hidden)) .wx-tabs,
+body:has(#uiMask:not(.hidden)) .wx-tabs{transform:translate(-50%,130%)!important;pointer-events:none!important}
+.wx-tabs button{flex:1 1 0!important;min-width:0!important;min-height:52px;padding:5px 2px!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11.5px;white-space:nowrap;overflow:hidden}
+.wx-tabs button span{font-size:21px;line-height:1.15}
+body.has-wx-tabs{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+@media (max-width:700px){body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+
+/* AI聊天卡不压会话列表：正常文档流+明确间距，头像不被截断 */
+.ai-entry157{position:relative!important;z-index:1;margin:12px 12px 10px!important;width:calc(100% - 24px)!important;box-sizing:border-box}
+#sideList{position:relative;z-index:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.side-list .side-item,.conv-item,[class*="conv-row"]{min-height:64px}
+.side-list img.avatar,.conv-item img{flex:none}
+
+/* 圣诞树横幅关闭叉静止不跳：固定尺寸、禁动画/位移、扩大点击区 */
+.xt-entry .xt-close{
+  position:absolute!important;top:6px!important;right:6px!important;z-index:5!important;
+  width:34px!important;height:34px!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:center;justify-content:center;
+  border-radius:999px;background:rgba(0,0,0,.22)!important;color:#fff!important;font-size:15px;line-height:1;
+  animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
+.xt-entry .xt-close:active{transform:none!important}
+.xt-entry{margin:12px 12px 10px!important}
+.xt-entry-in{padding:15px 52px 15px 16px!important}
+.xt-entry .xt-go{flex:none}
+@media (max-width:390px){.xt-entry-in{padding-right:48px!important}.xt-entry h3{font-size:16px}.xt-entry .xt-go{padding:6px 10px;font-size:12px}}
+
+/* 四页拥挤/溢出走查：横向不溢出、卡片间距、长文截断 */
+html,body{overflow-x:hidden}
+.wx-group,.ai-zone157,.disc-hero1307{max-width:calc(100% - 24px);box-sizing:border-box}
+.disc-hero1307{margin-left:12px;margin-right:12px}
+.ai-zone157{margin-left:12px;margin-right:12px}
+.wx-entry b,.wx-entry span{min-width:0}
+.ai-entry-main157 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){
+  .wx-tabs{width:calc(100% - 10px)!important;border-radius:23px!important}
+  .wx-tabs button{font-size:11px;min-height:50px}
+  .ai-entry157{padding:11px 12px!important}
+  .ai-entry-av157{width:42px;height:42px}
+}
+@media (prefers-reduced-motion:reduce){.xt-entry *, .wx-tabs button{animation:none!important;transition:none!important}}
+
+/* 截图走查追加: AI聊天全屏层不透底(原fill2 .9透出我的页文字) */
+#aiChat157.ai-chat157{background-color:#F2F5FA!important;background-image:radial-gradient(90% 55% at 15% 0%,rgba(109,92,255,.20),transparent 60%),radial-gradient(80% 50% at 100% 8%,rgba(0,180,162,.16),transparent 55%)!important;opacity:1!important}
+html[data-xc-dark="1"] #aiChat157.ai-chat157,body.dark #aiChat157.ai-chat157{background-color:#141922!important}
+/* 发现/我的页滚动到底内容不被浮动底导压住 */
+#pageWxdiscover .wx-scroll,#pageSettings .wx-scroll,#pageChats .wx-scroll{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}

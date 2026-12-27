@@ -1,0 +1,73 @@
+/* fix182（2026-12-26 前台体验报告逐项修复 · 最终覆盖层）
+   $ 兜底/CSP/协议 toast/搜索框顺序/九宫格/算力条在各自源文件；本层管布局类：
+   AI 打开隐藏底层、桌面真双栏、底栏安全距、banner 文字可读、toast 不压内容。 */
+
+/* ① 打开 AI 聊天：底层整套界面让位，不再两套 UI 叠加互相遮挡。
+   overlay 挂在 body 下（不在 #appView 内），visibility 隐藏不重置滚动位置。 */
+body.ai-open157 #appView,
+body.ai-open157 #authView,
+body.ai-open157 #guestView { visibility: hidden !important; pointer-events: none !important; }
+body.ai-open157 .wx-tabs,
+body.ai-open157 .wx-rail { display: none !important; }
+body.ai-open157 .ai-chat157 { background-color: #eef1f7; }
+html[data-xc-dark="1"] body.ai-open157 .ai-chat157,
+body.dark.ai-open157 .ai-chat157 { background-color: #141926; }
+
+/* ② 桌面真双栏：≥1024 且非手动手机版时，内容用满宽度——左导航 + 320 列表 +
+   对话区 flex 占满；单栏页限宽 1100 居中。不再 1920 屏内容挤在 350px 窄栏。
+   （pc-mode 本已有三栏，本层兜底模式判定失效/类名丢失时仍双栏。） */
+@media (min-width: 1024px) {
+  html:not(.mobile-mode) .app { width: 100%; justify-content: flex-start; }
+  html:not(.mobile-mode) .app .main {
+    flex: 1 1 auto; width: auto; max-width: none; margin: 0; min-width: 0;
+    border-left: none; border-right: none;
+  }
+  html:not(.mobile-mode) .wx-rail { display: flex; }
+  html:not(.mobile-mode) .wx-tabs { display: none !important; }
+  html:not(.mobile-mode) #pageChats { flex-direction: row; }
+  html:not(.mobile-mode) #chatListView {
+    display: flex !important; width: 320px; flex: none; min-width: 0;
+    border-right: 1px solid var(--border);
+  }
+  html:not(.mobile-mode) #chatPanel { flex: 1 1 auto; min-width: 0; position: relative; }
+  html:not(.mobile-mode) #chatEmpty:not(.hidden) {
+    display: flex !important; flex: 1 1 auto; min-width: 0;
+    align-items: center; justify-content: center;
+  }
+  html:not(.mobile-mode) .scroll-page {
+    padding-left: max(22px, calc((100% - 1100px) / 2));
+    padding-right: max(22px, calc((100% - 1100px) / 2));
+  }
+}
+
+/* ③ 底栏安全距：滚动页末尾加实体 spacer，最后一张卡能完整滚出底栏上方，
+   不靠 padding-bottom 猜测（内容刚好一屏时 padding 不产生可滚空间）。 */
+@media (max-width: 1023px) {
+  .scroll-page { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .scroll-page::after {
+    content: ''; display: block; flex: none;
+    height: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  #sideList { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ④ 圣诞树 banner：文字层加左深右浅渐变罩 + 阴影，图案不再压字读不出来 */
+.xt-entry-in {
+  background: linear-gradient(90deg, rgba(6, 18, 38, .58), rgba(6, 18, 38, .22) 68%, transparent);
+  border-radius: inherit;
+}
+.xt-entry h3, .xt-entry p { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.xt-entry .xt-go { position: relative; z-index: 2; background: rgba(6, 18, 38, .45); }
+
+/* ⑤ toast 不压顶部内容：固定在底栏上方居中（此前 top:64 正压 AI 入口卡） */
+#toast {
+  top: auto !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 50%; transform: translateX(-50%);
+  max-width: min(92vw, 420px); box-sizing: border-box; text-align: center;
+}
+#toast.hidden { display: none !important; }
+
+/* ⑥ 头像空图兜底：破图不露 alt 文字/破图图标，底色占位 */
+img.avatar, .wx-rail-avatar, .me-card img { background: var(--panel2, #eef0f4); }
+img.avatar:not([src]), img.avatar[src=""] { visibility: hidden; }

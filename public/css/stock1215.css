@@ -1,0 +1,39 @@
+/* v1.21.5 真机股票行崩盘根治（最后加载）。
+   根因两条：① stock1213 的 `#pageStock .stk-row>span{flex:1 1 auto}` 特异性
+   高于徽标的 flex:0 0 30px，公司徽标被撑成宽药丸压住名称；
+   ② v1165 把盘口小字 append 到行内第一个 span（即徽标本身）。
+   本版行结构改显式三列：[徽标 30px][主列 minmax(0,1fr)：名称行+盘口第二行]
+   [右侧价格/盈亏][操作按钮]，名称单行省略永不竖排，盘口只在第二行换行。 */
+#pageStock .stk-row{display:flex !important;align-items:flex-start;gap:9px;min-height:0}
+#pageStock .stk-row>.xc-co-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px !important;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800;font-size:14px;margin:1px 0 0;overflow:hidden}
+#pageStock .stk-row>.stk-check27{flex:0 0 22px !important;margin-top:4px}
+#pageStock .stk-main{flex:1 1 auto;min-width:0;overflow:hidden}
+#pageStock .stk-name-line{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+#pageStock .stk-name{flex:0 0 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;line-height:1.35}
+#pageStock .stk-code{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#pageStock .stk-flag{flex:none;font-size:12px;font-weight:700}
+#pageStock .stk-meta-line{margin-top:2px;font-size:12px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+#pageStock .stk-side{flex:0 0 auto;min-width:64px;text-align:right;white-space:nowrap;line-height:1.4}
+#pageStock .stk-side .b-meta{white-space:normal;overflow-wrap:anywhere}
+#pageStock .stk-side button{margin-top:4px;white-space:nowrap}
+#pageStock .stk-px116{font-size:15.5px;font-weight:650;font-variant-numeric:tabular-nums}
+#pageStock .stk-pc116{font-size:13px;font-variant-numeric:tabular-nums}
+#pageStock .stk-pc116 .xc-live-ic{width:14px;height:14px;margin-left:2px;vertical-align:-2px}
+#pageStock .stk-pc116 .xc-live-ic svg{width:14px;height:14px}
+#pageStock .stk-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+#pageStock .stk-acts button{white-space:nowrap;padding:4px 9px;font-size:12.5px}
+/* 盘口第二行：只在主列内，整项不拆、超宽换行，绝不绝对定位/缩放压字 */
+#pageStock .stk-main .xc-live-aux{display:flex;flex-wrap:wrap;gap:1px 9px;margin-top:3px;
+  font-size:11px;line-height:1.5;color:#7a7f8a;min-height:0;position:static;transform:none}
+#pageStock .stk-main .xc-live-aux>span,#pageStock .stk-main .xc-live-aux>b{white-space:nowrap;position:static;transform:none}
+/* 旧结构兜底（成交记录等无 stk-main 的行）：徽标同样不许被撑宽 */
+#pageStock .stk-row>span{flex:1 1 auto;min-width:0}
+#pageStock .stk-row>span.xc-co-badge{flex:0 0 30px !important}
+#pageStock .stk-row>span:last-child{flex:0 0 auto;text-align:right}
+@media (max-width:380px){
+  #pageStock .stk-row{gap:7px}
+  #pageStock .stk-row>.xc-co-badge{flex-basis:26px !important;width:26px;height:26px;font-size:12px}
+  #pageStock .stk-name{font-size:14.5px}
+  #pageStock .stk-side{min-width:58px}
+  #pageStock .stk-acts button{padding:4px 7px}
+}

@@ -1,0 +1,108 @@
+/* v1.21.3 真机股票页崩盘修复：溢出/遮挡/重叠/闪现。加载顺序最后，覆盖旧规则。 */
+/* 1. 根因：旧规则给 #stockMain/.board-item 加 overflow-x:auto，内容超宽时整卡可横滑，
+      徽标/盘口小字被推到边缘截断错位。全部改 hidden + min-width:0，内容在卡内换行。 */
+#pageStock{overflow-x:hidden}
+#pageStock #stockMain,#pageStock #stockDetail,#pageStock .board-item,#pageStock .stk-row,
+#pageStock .pnl38-card,#pageStock .stk-acct,#pageStock .pool-banner{
+  overflow-x:hidden !important;max-width:100%;min-width:0;box-sizing:border-box}
+#pageStock *{box-sizing:border-box}
+#pageStock img,#pageStock canvas,#pageStock svg{max-width:100%}
+/* 卡片统一内边距与间距（旧 board-item 只有上下 9px，文字贴边被圆角裁） */
+#pageStock .board-item{padding:12px 14px;margin-bottom:10px;line-height:1.55}
+#pageStock .b-meta{overflow-wrap:anywhere;word-break:break-word}
+/* 2. 指数卡：三列等分 minmax(0,1fr)，数字按屏宽缩字号，永不截断 */
+#pageStock .stk-idx21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pageStock .stk-idx-card21{min-width:0;padding:10px 8px;overflow:hidden}
+#pageStock .stk-idx-name21{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+#pageStock .stk-idx-level21{font-size:clamp(15px,4.8vw,21px);white-space:nowrap;letter-spacing:-.02em;line-height:1.3}
+#pageStock .stk-idx-chg21{font-size:clamp(10px,3vw,11.5px);white-space:nowrap;letter-spacing:-.02em}
+/* 3. 行（自选/持仓/行情/成交）：徽标固定、中间可缩可换行、右侧数字不挤压 */
+#pageStock .stk-row{display:flex;align-items:flex-start;gap:8px;min-height:58px}
+#pageStock .stk-row>*{min-width:0}
+#pageStock .stk-row>span{flex:1 1 auto;overflow-wrap:anywhere}
+#pageStock .stk-row>span:last-child{flex:none;text-align:right;white-space:nowrap}
+#pageStock .stk-row>span:last-child .b-meta{white-space:normal}
+#pageStock .xc-co-badge{flex:0 0 30px;margin-right:0;margin-top:2px}
+#pageStock .stk-row button{white-space:nowrap;flex:none}
+#pageStock .stk-num{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* 盘口小字（量/热度/买一/卖一）：整组换行、单项不拆，固定行高防跳 */
+#pageStock .xc-live-aux{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;line-height:1.5;min-height:17px;margin-top:3px}
+#pageStock .xc-live-aux>span{white-space:nowrap}
+/* 4. 账户卡：每项独占一行，大数字缩字号，按钮组换行不截断 */
+#pageStock .stk-acct{display:block}
+#pageStock .stk-acct>span{display:block;margin:4px 0;overflow-wrap:anywhere}
+#pageStock .stk-acct .stk-num{font-size:clamp(13px,4vw,17px)}
+#pageStock .stk-acct button{margin:2px 4px 2px 0;white-space:nowrap}
+/* 5. 盈亏卡：左右两栏可缩，按钮不截断不换行成竖排 */
+#pageStock .pnl38-card .pnl38-big{font-size:clamp(19px,6vw,26px);white-space:nowrap}
+#pageStock .pnl38-card>div{display:flex;flex-wrap:wrap}
+#pageStock .pnl38-card>div>span{min-width:0;flex:1 1 140px}
+#pageStock .pnl38-card button{white-space:nowrap;flex:none;align-self:center}
+/* 6. 异动横幅：移到页头下方、单行省略，不再盖住指数/标题；带关闭区 */
+.xc-extreme{top:auto !important;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);left:10px;right:10px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:13.5px;padding:9px 12px}
+.xc-extreme b{white-space:nowrap}
+/* 7. 卡顿闪现：去掉整行闪烁动画与毛玻璃，图标动画降频；行高稳定 */
+#pageStock .stk-row.xc-pulse-surge,#pageStock .stk-row.xc-pulse-plunge{animation:none}
+#pageStock .board-item,#pageStock .stk-idx-card21,#pageStock .pnl38-card{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+#pageStock .xc-anim-up svg,#pageStock .xc-anim-down svg,#pageStock .xc-anim-flat svg{animation-duration:1.6s}
+#pageStock .xc-ticker{scrollbar-width:none;min-height:34px}
+#pageStock .xc-ticker::-webkit-scrollbar{display:none}
+/* 8. 主题条/分段控件窄屏不溢出 */
+#pageStock .stk-themebar{gap:6px}
+#pageStock .stk-sw{white-space:nowrap}
+#pageStock .stk-vtabs button{min-width:0;white-space:nowrap}
+/* 9. 全站同类兜底：长数字/长词在卡片内换行，不撑破屏宽 */
+.board-item,.card,.moment{max-width:100%;min-width:0;overflow-wrap:anywhere}
+@media (max-width:380px){
+  #pageStock .board-item{padding:10px 11px}
+  #pageStock .stk-idx-card21{padding:9px 6px}
+  #pageStock .xc-co-badge{flex-basis:26px;width:26px;height:26px;font-size:12px}
+}
+/* 10. 全站同类溢出（钱包/彩票/理财/交易/外汇/股权/竞速/通胀/发现/消息） */
+.l83-body,.l83-sheet,.w86-body,.w86-sheet,.t118-body,.t118-sheet,.e20-body,.e20-sheet,
+.f87-body,.f87-sheet,.eq-body,.eq-sheet,.a86-body,.a86-sheet,.modal{
+  overflow-x:clip;overscroll-behavior-x:none;min-width:0;max-width:100%}
+.l83-tabs,.t118-tabs,.t118-cats,.t118-periods,.t118-indicators,.e20-tabs,.f87-tabs,.eq-tabs{
+  max-width:100%;min-width:0;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.w86-tab,.a86-tab{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wallet-hero .bal,.me-wallet-bal37,.w86-asset .total,.e20-hero .total,.f87-asset .total,
+.eq-asset .total,.a86-asset .total,.t118-assets .big,.t118-d-price,.l83-draw-result .amt,
+.l83-scratch-result .big{font-size:clamp(22px,7.5vw,34px) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.w86-asset .grid,.e20-hero .grid,.f87-asset .grid,.a86-asset .grid,.eq-grid,
+.disc22-grid,.discover-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w86-asset .grid>*,.e20-hero .grid>*,.f87-asset .grid>*,.a86-asset .grid>*,.eq-grid>*{min-width:0}
+.l83-seg button,.w86-seg button,.t118-seg button,.e20-seg button,.f87-seg button,.a86-seg button{
+  min-width:0;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp-txn-main{gap:12px}.wp-txn-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp-txn-amt{flex:none;white-space:nowrap}
+.w86-ledger-row .amt,.l83-ledger-row .amt,.t118-ledger-row .amt,.t118-rank-row .val{
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t118-row{grid-template-columns:minmax(0,1fr) 92px 76px}
+.t118-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.t118-assets .row{flex-wrap:wrap}
+.story-cell{max-width:64px}.story-cell span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.disc-search{flex:1 1 160px;min-width:0}
+.rp-card{min-width:min(210px,100%)}
+.bubble img.chat-img,.bubble video{max-width:min(240px,100%)}
+.glass-ann{top:calc(12px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow-y:auto}
+.xc-i-amt{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 11. 彩票卡白字白底修复：彩种卡强制深底白字，普通卡强制深字，图标跟随文字色 */
+.l83-layer{color:#232733}
+.l83-game{background:linear-gradient(140deg,#4a3fa3,#2f5fc0) !important;color:#fff !important}
+.l83-game.alt{background:linear-gradient(140deg,#2e3448,#4a3fa3) !important;color:#fff !important}
+.l83-game .nm,.l83-game .spec,.l83-game .pool,.l83-game .pool b,.l83-game .meta,.l83-game .go{color:#fff !important;opacity:1}
+.l83-game .spec,.l83-game .pool{opacity:.88}
+.l83-game svg{color:#fff !important;stroke:currentColor}
+.l83-card{background:rgba(255,255,255,.94) !important;color:#232733 !important}
+.l83-card h3{color:#232733}.l83-card h3 svg{color:#5546b8}
+.l83-sub{color:#5b6178 !important}
+.l83-quick button{background:#fff !important;color:#2e3448 !important}
+.l83-quick button svg{color:#5546b8 !important}
+.l83-head,.l83-tabs{background:rgba(255,255,255,.92) !important;color:#232733}
+.l83-tab{color:#5b6178}.l83-tab.on{color:#3d348b}
+/* 12. 行情刷新无闪烁：图标静止、数字颜色平滑过渡、行不闪 */
+#pageStock .xc-live-ic svg{animation:none !important}
+#pageStock .stk-px116,#pageStock .stk-pc116,#pageStock .stk-num{transition:color .35s ease}
+#pageStock .xc-heat{transition:none}

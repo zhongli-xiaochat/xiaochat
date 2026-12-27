@@ -1,0 +1,306 @@
+/* lottery1183 彩票一体化（仅娱乐模拟 · 非官方彩票）
+   正规庄重：中性灰底 + 液态玻璃卡 + 紫蓝主色，红/蓝球克制饱和，SVG 线条图标 */
+.l83-layer{position:fixed;inset:0;z-index:965;display:flex;flex-direction:column;color:#232733;
+  background:
+    radial-gradient(110% 55% at 88% -8%,rgba(124,92,255,.20),transparent 58%),
+    radial-gradient(95% 50% at 4% 0%,rgba(56,132,255,.16),transparent 55%),
+    radial-gradient(90% 45% at 50% 112%,rgba(99,102,241,.12),transparent 60%),
+    linear-gradient(168deg,#f6f7fa 0%,#eef0f5 52%,#e9ecf3 100%);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;animation:l83in .22s ease both;font-variant-numeric:tabular-nums}
+@keyframes l83in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.l83-layer *{box-sizing:border-box}
+.l83-layer button{font-family:inherit;cursor:pointer}
+.l83-layer button:disabled{opacity:.48;cursor:default}
+.l83-head{flex:none;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55);
+  border-bottom:1px solid rgba(120,128,160,.18);box-shadow:0 4px 18px rgba(35,40,80,.06)}
+.l83-back{width:38px;height:38px;flex:none;border:1px solid rgba(120,128,160,.22);border-radius:50%;
+  background:rgba(255,255,255,.75);color:#3c4257;display:flex;align-items:center;justify-content:center}
+.l83-back:active{background:#e7eaf2}
+.l83-title{font-size:17px;font-weight:750;letter-spacing:.02em;display:flex;align-items:center;gap:8px;min-width:0}
+.l83-sim-badge{font-size:10px;font-weight:650;color:#5b4bc4;border:1px solid rgba(99,84,214,.45);
+  background:rgba(124,92,255,.10);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.l83-head-right{margin-left:auto;text-align:right;min-width:0}
+.l83-head-bal{font-size:15px;font-weight:750;white-space:nowrap}
+.l83-head-bal small{display:block;font-size:10px;color:#8a90a3;font-weight:400}
+.l83-riskbar{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;
+  background:rgba(91,75,196,.08);color:#5546b8;font-size:11px;font-weight:600;letter-spacing:.03em;
+  border-bottom:1px solid rgba(99,84,214,.16);text-align:center}
+.l83-riskbar svg{flex:none}
+.l83-tabs{flex:none;display:flex;background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid rgba(120,128,160,.16);overflow-x:auto;scrollbar-width:none}
+.l83-tabs::-webkit-scrollbar{display:none}
+.l83-tab{flex:1 0 auto;min-width:58px;padding:11px 4px;background:none;border:0;border-bottom:2px solid transparent;
+  color:#7c8296;font-size:14px;white-space:nowrap}
+.l83-tab.on{color:#3d348b;font-weight:750;border-bottom-color:#6d5bd0}
+.l83-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(26px + env(safe-area-inset-bottom))}
+.l83-wrap{max-width:720px;margin:0 auto}
+.l83-card{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45);
+  border:1px solid rgba(255,255,255,.85);outline:1px solid rgba(120,128,160,.14);border-radius:16px;
+  padding:14px;margin-bottom:12px;box-shadow:0 6px 20px rgba(35,40,80,.07),inset 0 1px 0 rgba(255,255,255,.9)}
+.l83-card h3{margin:0 0 10px;font-size:15px;font-weight:750;display:flex;align-items:center;gap:7px}
+.l83-card h3 svg{color:#6d5bd0;flex:none}
+.l83-card h3 .l83-more{margin-left:auto;font-size:12.5px;font-weight:500;color:#6d5bd0;background:none;border:0;padding:4px 2px}
+.l83-sub{font-size:12.5px;color:#8a90a3;line-height:1.65}
+.l83-announce{display:flex;gap:9px;align-items:flex-start}
+.l83-announce svg{color:#6d5bd0;flex:none;margin-top:2px}
+.l83-announce .t{font-size:13.5px;line-height:1.65;color:#3c4257;white-space:pre-wrap;word-break:break-word}
+.l83-announce .t b{color:#232733}
+.l83-blessing{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(124,92,255,.08);
+  border:1px solid rgba(124,92,255,.18);font-size:13px;color:#5546b8;line-height:1.6}
+/* 彩种卡 */
+.l83-games{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:520px){.l83-games{grid-template-columns:1fr}}
+.l83-game{text-align:left;width:100%;padding:15px 14px;border-radius:16px;color:#fff;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(140deg,rgba(88,72,196,.94),rgba(56,92,214,.92) 58%,rgba(38,116,199,.92));
+  box-shadow:0 10px 24px rgba(64,60,170,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.l83-game.alt{background:linear-gradient(140deg,rgba(52,58,78,.96),rgba(72,84,120,.94) 58%,rgba(88,72,196,.92));
+  box-shadow:0 10px 24px rgba(40,46,80,.30),inset 0 1px 0 rgba(255,255,255,.30)}
+.l83-game:active{transform:scale(.99)}
+.l83-game .nm{font-size:17px;font-weight:800;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.l83-game .nm svg{opacity:.9}
+.l83-game .spec{font-size:12px;opacity:.85;margin-top:3px}
+.l83-game .pool{margin-top:11px;font-size:12px;opacity:.85}
+.l83-game .pool b{display:block;font-size:21px;font-weight:800;letter-spacing:.2px;opacity:1}
+.l83-game .meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:9px;font-size:12px;opacity:.92}
+.l83-game .cd{font-weight:750;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:99px;padding:1px 9px}
+.l83-game .go{position:absolute;right:13px;top:14px;font-size:13px;font-weight:700;opacity:.95}
+.l83-game.off{filter:grayscale(.55);opacity:.72}
+/* 快捷入口 */
+.l83-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.l83-quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 10px;
+  border:1px solid rgba(120,128,160,.16);border-radius:13px;background:rgba(255,255,255,.65);
+  color:#3c4257;font-size:12.5px;font-weight:600}
+.l83-quick button svg{color:#6d5bd0}
+.l83-quick button:active{background:#e9ebf6}
+/* 号码球 */
+.l83-balls{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+.l83-ball{width:36px;height:36px;border-radius:50%;border:1.5px solid #d5d9e4;background:rgba(255,255,255,.9);
+  color:#4b5164;font-weight:700;font-size:14px;padding:0;
+  transition:background .15s,color .15s,border-color .15s,transform .15s cubic-bezier(.34,1.4,.64,1)}
+.l83-ball:active{transform:scale(.92)}
+.l83-ball.blue{border-color:#bccbe0;border-style:dashed;background:#eef2f8;color:#46607f}
+.l83-ball.sel{color:#fff;border-style:solid;border-color:rgba(160,52,66,.55);
+  background:linear-gradient(145deg,#d96a76,#b83a48);box-shadow:0 4px 12px rgba(184,58,72,.32),inset 0 1px 2px rgba(255,255,255,.45)}
+.l83-ball.blue.sel{border-color:rgba(56,92,160,.55);
+  background:linear-gradient(145deg,#6d93c9,#3d639e);box-shadow:0 4px 12px rgba(61,99,158,.32),inset 0 1px 2px rgba(255,255,255,.45)}
+.l83-ball.dan.sel{background:linear-gradient(145deg,#8b7ae0,#5f4cc4);border-color:rgba(95,76,196,.6);
+  box-shadow:0 4px 12px rgba(95,76,196,.35),inset 0 1px 2px rgba(255,255,255,.45)}
+.l83-ball.mini{width:27px;height:27px;font-size:12.5px;cursor:default;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.l83-ball.win{color:#fff;border-style:solid;border-color:rgba(160,52,66,.5);
+  background:linear-gradient(145deg,#d96a76,#b83a48);box-shadow:0 3px 9px rgba(184,58,72,.30),inset 0 1px 2px rgba(255,255,255,.5)}
+.l83-ball.win.blue{border-color:rgba(56,92,160,.5);background:linear-gradient(145deg,#6d93c9,#3d639e);
+  box-shadow:0 3px 9px rgba(61,99,158,.30),inset 0 1px 2px rgba(255,255,255,.5)}
+.l83-ball.hit{outline:2px solid #c9a13b;outline-offset:1.5px}
+.l83-ballrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.l83-ballrow .sep{color:#a6abc0;font-size:12px;margin:0 2px}
+.l83-sec-t{font-size:13px;color:#7c8296;margin-top:10px;display:flex;align-items:center;gap:8px}
+.l83-sec-t b{color:#3c4257}
+.l83-sec-t .cnt{margin-left:auto;font-size:12px;color:#6d5bd0;font-weight:700}
+/* 分段 / 芯片 / 按钮 */
+.l83-seg{display:flex;background:rgba(233,235,244,.85);border:1px solid rgba(120,128,160,.16);border-radius:11px;overflow:hidden}
+.l83-seg button{flex:1;padding:9px 2px;background:none;border:0;color:#7c8296;font-size:13.5px;font-weight:600}
+.l83-seg button.on{background:linear-gradient(140deg,#6d5bd0,#4668cf);color:#fff;font-weight:750;
+  box-shadow:0 3px 10px rgba(88,80,200,.30)}
+.l83-chips{display:flex;gap:8px;flex-wrap:wrap}
+.l83-chipbtn{padding:6px 14px;border-radius:999px;border:1px solid rgba(120,128,160,.28);
+  background:rgba(255,255,255,.7);color:#5b6178;font-size:13px;font-weight:600}
+.l83-chipbtn.on{background:#3d348b;border-color:#3d348b;color:#fff}
+.l83-btn{padding:10px 18px;border-radius:11px;border:1px solid rgba(109,91,208,.5);background:rgba(255,255,255,.7);
+  color:#5546b8;font-size:14px;font-weight:700}
+.l83-btn.solid{background:linear-gradient(140deg,#6d5bd0,#4668cf);border-color:transparent;color:#fff;
+  box-shadow:0 5px 14px rgba(88,80,200,.32)}
+.l83-btn.gray{border-color:rgba(120,128,160,.35);color:#5b6178}
+.l83-btn.small{padding:7px 13px;font-size:13px;border-radius:9px}
+.l83-btn.block{width:100%;padding:14px 0;font-size:15.5px;border-radius:13px}
+.l83-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.l83-row .grow{flex:1;min-width:0}
+.l83-stepper{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(120,128,160,.3);
+  border-radius:10px;background:rgba(255,255,255,.8);overflow:hidden}
+.l83-stepper button{width:34px;height:34px;border:0;background:none;font-size:17px;color:#5546b8}
+.l83-stepper b{min-width:52px;text-align:center;font-size:14px}
+.l83-switch{-webkit-appearance:none;appearance:none;width:51px;height:31px;flex:none;border-radius:999px;
+  background:#c9cdd9;position:relative;cursor:pointer;transition:background .2s;outline:0;border:0;margin:0}
+.l83-switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s}
+.l83-switch:checked{background:#34c759}
+.l83-switch:checked::after{left:22px}
+.l83-field{margin-top:11px}
+.l83-field label{display:block;font-size:12px;color:#8a90a3;margin-bottom:6px}
+.l83-input{display:flex;align-items:center;background:rgba(255,255,255,.9);border:1px solid rgba(120,128,160,.3);
+  border-radius:11px;overflow:hidden}
+.l83-input input,.l83-input select,.l83-input textarea{flex:1;min-width:0;background:none;border:0;outline:0;
+  color:#232733;font-size:15px;padding:11px 12px;font-family:inherit}
+.l83-input .unit{padding:0 12px;color:#8a90a3;font-size:12px;white-space:nowrap}
+.l83-input .eye{flex:none;border:0;background:none;color:#8a90a3;padding:0 12px;display:flex;align-items:center}
+.l83-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:11px}
+.l83-kv div{min-width:0}
+.l83-kv label{display:block;font-size:10.5px;color:#9aa0b4;margin-bottom:2px}
+.l83-kv span{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.l83-tag{font-size:11px;font-weight:700;border-radius:4px;padding:1.5px 7px;white-space:nowrap;
+  color:#5546b8;border:1px solid rgba(109,91,208,.45);background:rgba(124,92,255,.08)}
+.l83-tag.won{color:#177245;border-color:rgba(23,114,69,.45);background:rgba(52,199,89,.10)}
+.l83-tag.lost{color:#8a90a3;border-color:rgba(138,144,163,.4);background:rgba(138,144,163,.08)}
+.l83-tag.pend{color:#9a6b12;border-color:rgba(201,161,59,.55);background:rgba(201,161,59,.10)}
+/* 订单/流水/历史行 */
+.l83-item{border:1px solid rgba(120,128,160,.16);border-radius:13px;padding:11px 12px;margin-bottom:9px;
+  background:rgba(255,255,255,.62)}
+.l83-item.pend{border-color:rgba(201,161,59,.5)}
+.l83-item.won{border-color:rgba(23,114,69,.45)}
+.l83-item-head{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8a90a3;margin-bottom:7px}
+.l83-item-head .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l83-winrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px;padding-top:8px;
+  border-top:1px dashed rgba(120,128,160,.25)}
+.l83-winrow .wt{font-size:12px;color:#8a90a3;margin-right:2px}
+.l83-tax{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12.5px;color:#7c8296}
+.l83-tax b{color:#232733}
+.l83-tax .net{color:#177245;font-weight:800}
+.l83-ledger-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(120,128,160,.14)}
+.l83-ledger-row:last-child{border-bottom:0}
+.l83-ledger-row .grow{flex:1;min-width:0}
+.l83-ledger-row .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l83-ledger-row .d{font-size:11.5px;color:#9aa0b4;margin-top:2px;line-height:1.55}
+.l83-ledger-row .amt{font-weight:800;text-align:right;font-size:15px}
+.l83-ledger-row .amt.in{color:#177245}
+.l83-ledger-row .amt.out{color:#3c4257}
+/* 投注栏 */
+.l83-buybar{position:sticky;bottom:0;margin:12px -14px calc(-26px - env(safe-area-inset-bottom));
+  padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.55);backdrop-filter:blur(20px) saturate(1.55);
+  border-top:1px solid rgba(120,128,160,.2);display:flex;align-items:center;gap:12px}
+.l83-buybar .sum{flex:1;min-width:0;font-size:12.5px;color:#7c8296;line-height:1.55}
+.l83-buybar .sum b{color:#b83a48;font-size:17px}
+.l83-cart-item{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid rgba(120,128,160,.14)}
+.l83-cart-item:last-child{border-bottom:0}
+.l83-cart-item .grow{flex:1;min-width:0}
+.l83-cart-item .meta{font-size:11.5px;color:#9aa0b4;margin-top:4px}
+.l83-del{flex:none;border:0;background:none;color:#a6abc0;display:flex;padding:6px}
+/* 刮刮乐 */
+.l83-scratch-types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.l83-scratch-types{grid-template-columns:1fr}}
+.l83-scratch-wrap{position:relative;width:100%;max-width:340px;height:168px;margin:12px auto;border-radius:15px;
+  overflow:hidden;border:1px solid rgba(109,91,208,.35);
+  background:linear-gradient(145deg,#f2f0fb,#e3e8f6);box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(64,60,140,.14)}
+.l83-scratch-result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;text-align:center;padding:10px;color:#3d348b}
+.l83-scratch-result .big{font-size:26px;font-weight:850;letter-spacing:.02em}
+.l83-scratch-result .sm{font-size:12.5px;color:#7c8296;line-height:1.6}
+.l83-scratch-wrap canvas{position:absolute;inset:0;touch-action:none;cursor:pointer}
+.l83-progress{height:7px;border-radius:99px;background:rgba(120,128,160,.2);overflow:hidden;margin-top:10px}
+.l83-progress i{display:block;height:100%;border-radius:99px;width:0;
+  background:linear-gradient(90deg,#6d5bd0,#4668cf);transition:width .25s}
+/* 即开 */
+.l83-instant-stage{text-align:center;padding:8px 0 2px}
+.l83-instant-ball{width:104px;height:104px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:850;color:#fff;border:1px solid rgba(255,255,255,.5);
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),linear-gradient(145deg,#8b7ae0,#4668cf);
+  box-shadow:0 14px 30px rgba(80,72,190,.35),inset 0 -8px 18px rgba(30,30,90,.28)}
+.l83-instant-ball.rolling{animation:l83roll .5s ease-in-out infinite alternate}
+@keyframes l83roll{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
+/* 开奖动画 */
+.l83-draw-mask{position:absolute;inset:0;z-index:30;background:rgba(24,26,44,.62);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25);
+  display:flex;align-items:center;justify-content:center;padding:18px;animation:l83fade .2s ease both}
+@keyframes l83fade{from{opacity:0}to{opacity:1}}
+.l83-draw-card{width:min(430px,96vw);border-radius:22px;padding:22px 18px 17px;text-align:center;color:#eef0fb;
+  background:linear-gradient(160deg,rgba(52,48,96,.94),rgba(28,32,58,.96));
+  border:1px solid rgba(167,155,250,.4);box-shadow:0 24px 60px rgba(10,10,40,.5),inset 0 1px 0 rgba(255,255,255,.16);
+  animation:l83up .3s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes l83up{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.l83-draw-cap{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:1.6px;
+  color:#cfc8fb;background:rgba(124,92,255,.18);border:1px solid rgba(167,155,250,.45);border-radius:99px;padding:4px 13px}
+.l83-draw-game{margin-top:12px;font-size:16.5px;font-weight:800}
+.l83-draw-balls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:17px 0 6px;min-height:46px}
+.l83-dball{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:850;font-size:17px;color:#fff;border:1px solid rgba(255,255,255,.45);
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),transparent 44%),linear-gradient(145deg,#d96a76,#a83240);
+  box-shadow:0 7px 18px rgba(168,50,64,.42),inset 0 -6px 12px rgba(80,10,20,.3)}
+.l83-dball.blue{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),transparent 44%),linear-gradient(145deg,#6d93c9,#33598f);
+  box-shadow:0 7px 18px rgba(51,89,143,.42),inset 0 -6px 12px rgba(10,30,70,.3)}
+.l83-dball.wait{opacity:.28;filter:grayscale(.7)}
+.l83-dball.rolling{animation:l83shake .16s linear infinite}
+@keyframes l83shake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(1.5px,-2px) rotate(4deg)}
+  50%{transform:translate(-1.5px,1px) rotate(-4deg)}75%{transform:translate(1px,2px) rotate(3deg)}100%{transform:translate(0,0)}}
+.l83-dball.settle{animation:l83pop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes l83pop{0%{transform:scale(.4);opacity:.2}60%{transform:scale(1.22)}100%{transform:scale(1);opacity:1}}
+.l83-draw-status{font-size:13px;color:#b9bde0;min-height:20px;margin-top:6px}
+.l83-draw-result{margin-top:10px;font-size:15px;font-weight:750;line-height:1.7}
+.l83-draw-result .amt{font-size:30px;font-weight:900;color:#f3d27a}
+.l83-draw-fine{margin-top:11px;font-size:11px;line-height:1.6;color:#9aa0c4}
+.l83-draw-btns{display:flex;gap:10px;margin-top:16px}
+.l83-draw-btns button{flex:1;padding:12px 0;border-radius:12px;font-size:14.5px;font-weight:750;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#eef0fb}
+.l83-draw-btns button.pri{background:linear-gradient(140deg,#6d5bd0,#4668cf);border-color:transparent}
+/* 弹窗 / toast / 空态 */
+.l83-mask{position:absolute;inset:0;z-index:25;background:rgba(24,26,44,.5);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;animation:l83fade .18s ease both}
+@media(min-width:640px){.l83-mask{align-items:center}}
+.l83-sheet{width:100%;max-width:520px;max-height:90%;overflow-y:auto;border-radius:20px 20px 0 0;
+  background:rgba(250,250,253,.92);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.9);padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -12px 40px rgba(30,34,70,.25);animation:l83up .24s ease both}
+@media(min-width:640px){.l83-sheet{border-radius:20px}}
+.l83-sheet h3{margin:0 0 6px;font-size:17px;font-weight:800}
+.l83-sheet .desc{font-size:13px;color:#8a90a3;line-height:1.65}
+.l83-confirm-kv{margin:10px 0 2px}
+.l83-confirm-kv div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;
+  border-bottom:1px solid rgba(120,128,160,.16);font-size:14px}
+.l83-confirm-kv span{color:#8a90a3;flex:none}
+.l83-confirm-kv b{text-align:right;word-break:break-all}
+.l83-confirm-kv .total b{color:#b83a48;font-size:17px}
+.l83-sheet-actions{display:flex;gap:11px;margin-top:19px}
+.l83-sheet-actions .l83-btn{flex:1;padding:13px 0;font-size:15px}
+.l83-toast{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;
+  max-width:88%;background:rgba(40,44,66,.95);border:1px solid rgba(167,155,250,.4);color:#fff;font-size:14px;
+  padding:11px 18px;border-radius:11px;text-align:center;box-shadow:0 10px 30px rgba(20,22,50,.4);
+  animation:l83fade .18s ease both;pointer-events:none;line-height:1.55}
+.l83-loading{padding:52px 20px;text-align:center;color:#8a90a3;font-size:13.5px}
+.l83-spin{display:inline-block;width:22px;height:22px;border:3px solid rgba(120,128,160,.3);border-top-color:#6d5bd0;
+  border-radius:50%;animation:l83spin .7s linear infinite;vertical-align:-6px;margin-right:8px}
+@keyframes l83spin{to{transform:rotate(360deg)}}
+.l83-empty{padding:44px 22px;text-align:center;color:#8a90a3;font-size:14px;line-height:1.75}
+.l83-empty svg{color:#b9bdd2;margin-bottom:6px}
+.l83-empty button{margin-top:13px;padding:9px 26px;border-radius:10px;border:1px solid #6d5bd0;
+  background:none;color:#5546b8;font-size:14px;font-weight:700}
+.l83-note{font-size:11.5px;color:#9aa0b4;line-height:1.7;margin-top:10px}
+.l83-filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+@media(max-width:380px){.l83-ball{width:33px;height:33px;font-size:13px}.l83-quick{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){.l83-layer *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v1.23.7 彩票主题（5套）+ 彩种卡对比度根治：深底白字 !important 防全局按钮样式冲掉 */
+.l83-themebar{flex:none;display:flex;gap:7px;padding:8px 14px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.45)}
+.l83-themebar::-webkit-scrollbar{display:none}
+.l83-themebar button{flex:none;padding:6px 13px;border-radius:999px;border:1px solid rgba(120,128,160,.35);background:rgba(255,255,255,.75);color:#3c4257;font-size:12.5px;font-weight:650}
+.l83-themebar button.on{background:#232733;color:#fff;border-color:#232733}
+.l83-layer .l83-game{background:linear-gradient(140deg,#1d3a8f,#2456c8 58%,#0f766e)!important;color:#fff!important}
+.l83-layer .l83-game.alt{background:linear-gradient(140deg,#312e81,#6d28d9 58%,#9d174d)!important;color:#fff!important}
+.l83-layer .l83-game .nm,.l83-layer .l83-game .spec,.l83-layer .l83-game .pool,.l83-layer .l83-game .pool b,
+.l83-layer .l83-game .meta,.l83-layer .l83-game .go,.l83-layer .l83-game svg{color:#fff!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.l83-layer .l83-game .spec,.l83-layer .l83-game .pool{opacity:.94!important}
+.l83-theme-green{background:linear-gradient(168deg,#eef6f1,#e2efe7 55%,#d8e9df)}
+.l83-theme-green .l83-game{background:linear-gradient(140deg,#064e3b,#047857 58%,#0f766e)!important}
+.l83-theme-green .l83-game.alt{background:linear-gradient(140deg,#1a2e22,#365314 58%,#854d0e)!important}
+.l83-theme-green .l83-btn.solid,.l83-theme-green .l83-seg button.on{background:linear-gradient(140deg,#047857,#0f766e)}
+.l83-theme-purple{background:linear-gradient(168deg,#f3f0ff,#e9e4fb 55%,#e0e7ff)}
+.l83-theme-purple .l83-game{background:linear-gradient(140deg,#4c1d95,#6d28d9 58%,#2563eb)!important}
+.l83-theme-purple .l83-game.alt{background:linear-gradient(140deg,#701a3d,#9d174d 58%,#6d28d9)!important}
+.l83-theme-white{background:linear-gradient(168deg,#ffffff,#f4f4f5 55%,#ececf0);color:#18181b}
+.l83-theme-white .l83-card{background:#fff;border-color:#e4e4e7;outline-color:#e4e4e7}
+.l83-theme-white .l83-game{background:linear-gradient(140deg,#ffffff,#f8fafc)!important;color:#18181b!important;border-color:#cbd5e1!important}
+.l83-theme-white .l83-game.alt{background:linear-gradient(140deg,#ffffff,#f8fafc)!important;color:#18181b!important;border-color:#cbd5e1!important}
+.l83-theme-white .l83-btn.solid,.l83-theme-white .l83-seg button.on{background:#18181b}
+.l83-theme-gold{background:linear-gradient(168deg,#fff8e6,#f7ecd2 55%,#f1dfba)}
+.l83-theme-gold .l83-game{background:linear-gradient(140deg,#713f12,#a16207 58%,#b45309)!important}
+.l83-theme-gold .l83-game.alt{background:linear-gradient(140deg,#451a03,#92400e 58%,#7f1d1d)!important}
+.l83-theme-gold .l83-btn.solid,.l83-theme-gold .l83-seg button.on{background:linear-gradient(140deg,#a16207,#b45309)}
+.l83-account{border:1.5px solid rgba(109,91,208,.4)}
+
+/* v1.23.33 白色经典深字 */
+.l83-theme-white .l83-game .nm,.l83-theme-white .l83-game .pool b{color:#111827!important}.l83-theme-white .l83-game .spec,.l83-theme-white .l83-game .pool,.l83-theme-white .l83-game .meta{color:#475569!important}.l83-theme-white .l83-game .go{color:#1d4ed8!important}.l83-theme-white .l83-game svg{color:#334155!important}.l83-theme-white .l83-game .cd{background:#e2e8f0!important;color:#111827!important;border-color:#94a3b8!important}

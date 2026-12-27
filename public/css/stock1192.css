@@ -1,0 +1,35 @@
+/* v1.19.2 股票科技交易终端：深色底/等宽数字/红涨绿跌，仅股票页 */
+#pageStock{background:#070b12;color:#e6edf7}
+#pageStock .page-head{background:rgba(7,11,18,.92);border-bottom:1px solid #1b2740;color:#e6edf7;backdrop-filter:blur(10px)}
+#pageStock .page-head h2{letter-spacing:.14em}
+#pageStock .pg-back2,#pageStock .pg-x{background:#0e1626;color:#c7d5ea;border:1px solid #223354}
+#stockMain,#stockDetail{padding:12px 12px 28px}
+#pageStock .board-item,#pageStock .stk-row{background:linear-gradient(160deg,#0e1626,#0a111f) !important;border:1px solid #1d2c4a;border-radius:16px;color:#e6edf7;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#pageStock .b-meta{color:#8494ad}
+#pageStock .stk-sec-t{color:#e6edf7;letter-spacing:.08em}
+#pageStock .stk-sec-t::before{content:"";display:inline-block;width:3px;height:14px;background:#2dd4bf;border-radius:2px;margin-right:8px;vertical-align:-2px}
+#pageStock .stk-idx21{gap:8px}
+#pageStock .stk-idx-card21{background:linear-gradient(165deg,#101c31,#0a111f) !important;border:1px solid #22365c;border-radius:16px;padding:12px 10px;position:relative;overflow:hidden}
+#pageStock .stk-idx-card21::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,transparent)}
+#pageStock .stk-idx-name21{color:#8494ad;font-size:12px;letter-spacing:.1em}
+#pageStock .stk-idx-level21{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+#pageStock .pool-banner{background:#0e1626;border:1px solid #1d2c4a;color:#9fb2cc;border-radius:12px}
+#pageStock input{background:#0a111f;border:1px solid #26395e;color:#e6edf7;border-radius:12px}
+#pageStock .field label{color:#8494ad;font-size:12px}
+#pageStock button.primary{background:linear-gradient(90deg,#0ea5a4,#2563eb);border:0;color:#fff;font-weight:700;border-radius:12px}
+#pageStock button.ghost{background:#0e1626;border:1px solid #26395e;color:#c7d5ea;border-radius:12px}
+#pageStock .stk-vtabs{display:flex;gap:6px;background:#0a111f;border:1px solid #1d2c4a;border-radius:14px;padding:5px;margin:12px 0}
+#pageStock .stk-vtabs button{flex:1;background:transparent;border:0;color:#8494ad;border-radius:10px;padding:9px 0;font-weight:600}
+#pageStock .stk-vtabs button.on{background:linear-gradient(90deg,#123a4a,#173a6e);color:#fff}
+#pageStock .empty-tip{color:#8494ad}
+#pageStock .xc-ticker span{background:#0e1626;border:1px solid #1d2c4a;color:#c7d5ea}
+.stk-open92{padding:16px}
+.stk-open92 h3{margin:0 0 4px;font-size:18px;letter-spacing:.06em}
+.stk-open92 .sub{color:#8494ad;font-size:12.5px;margin-bottom:14px}
+.stk-open92 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stk-open92 .acts{display:flex;gap:10px;margin-top:14px}
+.stk-open92 .acts .primary{flex:1;padding:13px 0}
+.stk-open92 details{margin-top:12px;color:#8494ad;font-size:12.5px;line-height:1.7}
+.stk-open92 summary{cursor:pointer;color:#5eead4}
+.xc-extreme{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);transform:none;z-index:190001;background:rgba(10,17,31,.96);color:#fff;border:1px solid #2dd4bf55;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-width:none;text-align:left;display:flex;gap:8px;align-items:center}
+.stk-open92 .field{min-width:0}.stk-open92 input{width:100%;box-sizing:border-box}

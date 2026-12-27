@@ -1,0 +1,94 @@
+/* nightly1307 2026-12-24 夜间迭代样式层：最后加载，手机/电脑同源 */
+
+/* v1 5.0.6 发现笔记哨兵重试按钮触控 */
+.disc22-sentinel button{min-height:40px;padding:6px 16px;border-radius:999px}
+.disc22-sentinel{padding:14px 10px;text-align:center}
+
+/* v2 5.0.7 通讯录/消息顶栏标题重叠：标题原为绝对居中铺满整行，窄屏与右侧按钮叠字。
+   改为标题只占中间可用区、左右留出按钮位，超长省略；搜索行与工具行不挤压。 */
+.wx-topbar{position:relative}
+.wx-topbar-title{left:56px;right:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatListView .wx-topbar-title{left:16px;right:132px;text-align:left}
+.wx-topbar-actions{flex:none}
+.side-tools{display:flex;flex-direction:column;gap:8px;min-width:0}
+.side-tools input{width:100%;box-sizing:border-box;min-width:0}
+.side-tools .tool-row{display:flex;gap:8px;flex-wrap:wrap}
+.side-tools .tool-row button{flex:1 1 auto;min-height:40px;white-space:nowrap}
+@media (max-width:430px){
+  .wx-topbar-title{right:124px;font-size:16px}
+  .wx-topbar-actions button:not(.xc-viewmode-btn){width:38px;height:38px}
+  .disc22-search input{min-width:0;flex:1}
+}
+@media (max-width:360px){
+  .wx-topbar-title{left:48px;right:118px}
+  #chatListView .wx-topbar-title{left:12px}
+  .side-tools .tool-row button{padding-left:6px;padding-right:6px;font-size:13px}
+}
+
+/* v4 5.0.9 消息空态引导按钮 */
+[data-empty-guide]{padding:36px 16px;line-height:2}
+[data-empty-guide] button{min-height:42px;margin:4px 2px;padding:6px 16px}
+
+/* v5 5.0.10 新消息提示条：悬在消息区底部，不遮输入框 */
+.xc-newmsg-bar{position:sticky;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;
+  min-height:40px;padding:6px 18px;border-radius:999px;border:1px solid var(--border,#ddd);
+  background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 4px 16px rgba(0,0,0,.14);cursor:pointer}
+.xc-newmsg-bar.hidden{display:none}
+
+/* v6 5.0.11 发现页圣诞树/照妖镜显眼双卡 */
+.disc-hero1307{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.disc-hero-card1307{min-height:76px;border:0;border-radius:16px;text-align:left;padding:14px 16px;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;color:#fff;font-family:inherit}
+.disc-hero-card1307 b{font-size:19px}.disc-hero-card1307 span{font-size:13px;opacity:.92}
+.disc-hero-card1307.tree{background:linear-gradient(135deg,#b91c1c,#166534)}
+.disc-hero-card1307.mirror{background:linear-gradient(135deg,#334155,#0f766e)}
+.disc-hero-card1307:active{transform:scale(.985)}
+
+/* v8 5.0.13 支付键盘/按钮响应：按下即时反馈，禁用态明确 */
+button:active{transition:transform .05s}
+button[aria-busy="true"]{opacity:.65;pointer-events:none}
+.pay-pad button,.pin-pad button,[class*="paykey"] button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* v9 5.0.14 图片失败占位：浅底+可点，不空白 */
+img.xc-img-failed{background:var(--panel2,#eef1f5);min-height:64px;min-width:64px;object-fit:contain}
+.shop34-img-retry{min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:8px}
+
+.disc-hero-card1307.chess{background:linear-gradient(135deg,#92400e,#78350f)}
+.disc-hero-card1307.shop{background:linear-gradient(135deg,#9d174d,#6d28d9)}
+
+/* v9补 走查E：圣诞横幅「去看看」不被关闭钮挤压；商城卡片标题行必显 */
+.xt-entry-in{padding-right:52px!important;box-sizing:border-box}
+.xt-entry .xt-go{flex:none;white-space:nowrap;margin-right:0!important;position:relative;z-index:4}
+.xt-entry .xt-close{z-index:5}
+.shop34-name{display:flex!important;min-height:20px;color:var(--text,#111);line-height:1.35;word-break:break-all}
+.shop34-body{display:block!important}
+
+/* v12 5.0.17 行情消闪：数字等宽不跳宽，涨跌只变色不变底，行高固定不整行重绘感 */
+[class*="stock"] [class*="price"],[class*="quote"] [class*="price"],.xc-num{
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+[class*="stock-row"],[class*="quote-row"]{contain:layout style}
+.up,.rise{transition:color .2s}.down,.fall{transition:color .2s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v13 过期登录统一横幅 + 弹窗层级 */
+#xcExpiredBar1307{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:100000;
+  background:#1d1d1f;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;
+  font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+#xcExpiredBar1307 span{flex:1}
+#xcExpiredBar1307 button{min-height:42px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+#xcExpiredGo{background:#07c160;color:#fff;font-weight:600}
+#xcExpiredClose{background:transparent;color:#fff}
+.modal-mask{z-index:9000}
+
+/* v17 5.0.22 触控与无障碍 + 走查B/D：底导标签不被图标压、按钮不竖排、电脑版顶栏不与手机版钮重叠 */
+#wxTabs button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+#wxTabs button span,#wxTabs button{white-space:nowrap}
+#wxTabs svg{flex:none}
+button,.wx-entry,.disc-hot-cell1292{touch-action:manipulation}
+.wx-entry{min-height:52px}
+:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px}
+.side-tools .tool-row button,.tool-row button{white-space:nowrap;word-break:keep-all}
+html.pc-mode .wx-topbar-title{right:190px}
+html.pc-mode #chatListView .wx-topbar-title{right:190px}
+@media (max-width:430px){.wx-entry{padding-top:10px;padding-bottom:10px}}
+img{max-width:100%}

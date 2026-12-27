@@ -1,0 +1,8 @@
+/*172电脑版右侧猫区收起，内容用满；登录简化*/
+@media(min-width:900px){
+ html.pc-mode .xc-mascot-corner,html.pc-mode .xc-empty-mascot{display:none!important}
+ html.pc-mode .scroll-page{padding-left:max(22px,calc((100% - 1180px)/2));padding-right:max(22px,calc((100% - 1180px)/2))}
+ html.pc-mode .app .main{flex:1;width:auto;max-width:none}
+}
+.xc166-switch{max-width:420px;margin-inline:auto}
+[role="button"]{cursor:pointer}

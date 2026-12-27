@@ -1,0 +1,145 @@
+/* fix1300 狂暴5.0前台UI全测：对比度/底导遮挡/窄屏溢出/横屏（只加覆盖层，不动旧规则） */
+
+/* 1) 对比度：浅色/粉色 --muted 原值在底色上仅 2.7–3.2:1（小字看不清），
+      压深到 ≥4.9:1；深色原值 4.6–5.1:1 已达标，不动。 */
+:root{--muted:#5f6678}
+html[data-theme="pink"]{--muted:#8f4f6d}
+html[data-theme="kitty"]{--muted:#96526f}
+
+/* 2) 底导遮挡：z<900 的二级全屏层（装扮/直播/快刷/留言墙/文件中心/转盘/
+      实况/匿名提问/认证/六页浮层等）打开时，底部四标签(z900)会压住其
+      底部按钮。层打开即收起底导（复用进聊天/弹窗同款 translate 收起）。 */
+/* 注意：dm/kq/dress/wall 等层关闭后以 .hidden 常驻 DOM，必须 :not(.hidden)，
+   否则打开过一次底导永久消失（审计实测回归）。policy/egg/lan 用 .open 切换。 */
+body:has(.dm-layer:not(.hidden)) .wx-tabs,
+body:has(.dm-sheet-mask) .wx-tabs,
+body:has(.lv27-layer) .wx-tabs,
+body:has(.vf27-layer) .wx-tabs,
+body:has(.kq-layer:not(.hidden)) .wx-tabs,
+body:has(.kq-sheet-layer:not(.hidden)) .wx-tabs,
+body:has(.lz-layer:not(.hidden)) .wx-tabs,
+body:has(.dress-layer30:not(.hidden)) .wx-tabs,
+body:has(.wall-layer17:not(.hidden)) .wx-tabs,
+body:has(.aq38-layer) .wx-tabs,
+body:has(.cert37-mask) .wx-tabs,
+body:has(#wheelLayer.open) .wx-tabs,
+body:has(#liveViewer24.open) .wx-tabs,
+body:has(#fileCenter25.open) .wx-tabs,
+body:has(#filePreview25.open) .wx-tabs,
+body:has(#xc1170Root.open) .wx-tabs,
+body:has(.player-layer:not(.hidden)) .wx-tabs,
+body:has(.shoot-layer:not(.hidden)) .wx-tabs,
+body:has(.publish-layer:not(.hidden)) .wx-tabs,
+body:has(.sb-mask:not(.hidden)) .wx-tabs,
+body:has(.prof35-layer:not(.hidden)) .wx-tabs,
+body:has(.pub35-layer:not(.hidden)) .wx-tabs,
+body:has(.vplay35-layer:not(.hidden)) .wx-tabs,
+body:has(#wallSheet17) .wx-tabs,
+body:has(#policyLayer.open) .wx-tabs,
+body:has(#eggLayer.open) .wx-tabs,
+body:has(#lanLayer.open) .wx-tabs{
+  transform:translate(-50%,115%);pointer-events:none;
+}
+
+/* 3) 窄屏 360/390/430：入口行长标题+副标题不挤出箭头、不横向溢出 */
+.wx-entry,.wx-entry2{min-width:0}
+.wx-entry .wx-entry-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-entry>i,.wx-entry2>i{flex:none}
+.disc-hot-cell1292{min-width:0;white-space:nowrap;overflow:hidden}
+@media (max-width:380px){
+  .disc-hot1292{gap:6px;margin-left:10px;margin-right:10px}
+  .disc-hot-cell1292{font-size:12px;padding:11px 1px 9px}
+  .guest-grid{grid-template-columns:1fr}
+  .modal{max-width:calc(100vw - 20px)}
+  .ui-sheet{max-width:100vw}
+}
+
+/* 4) 弹窗在二级页立即弹且不被底导/安全区吃掉：贴底抽屉底部留安全区，
+      长弹窗内部滚动（按钮行已有 sticky，见 style.css .m-row） */
+.modal{max-height:min(88dvh,calc(100dvh - 24px));overflow-y:auto;overscroll-behavior:contain}
+.ui-sheet{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+
+/* 5) 横屏矮屏（手机横置高≈360–430）：底导压薄、弹窗居中限高、
+      聊天输入区不被顶栏+底导夹死 */
+@media (orientation:landscape) and (max-height:560px){
+  .wx-tabs{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+  .wx-tabs button{padding:2px 0;font-size:10px}
+  .wx-tabs button span{font-size:18px}
+  body.has-wx-tabs{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
+  .modal-mask,.ui-mask{align-items:center;padding:10px}
+  .modal,.ui-sheet{max-height:94dvh;border-radius:16px}
+  .guest-wrap{padding-bottom:56px}
+  .auth-shell2{max-height:94dvh;overflow-y:auto}
+}
+
+/* 6) 彩票层打开时弹窗/提示被降层（injected1293 body.lz-open 把 modal/ui/pin
+      压到 z560、toast z570，均低于底导 z900，购票弹窗底部按钮被底导压住）。
+      本文件最后加载，同特异性 !important 恢复全局层级栈。 */
+body.lz-open .modal-mask,body.lz-open .ui-mask{z-index:192050!important}
+body.lz-open .pin-mask{z-index:195000!important}
+body.lz-open .toast{z-index:200020!important}
+
+/* 7) 深色气泡/朋友圈/借贷文字：fix1242 [class*=bubble] 与 fix1267
+      .moment-body/[class*=loan] p 把字色 !important 钉死深色，深色底
+      （气泡 #212121/#2f2f2f）上对比仅 1.0–1.2:1，近乎看不见。 */
+html[data-colormode="dark"] [class*=bubble],
+html[data-theme="dark"]:not([data-colormode="light"]) [class*=bubble]{color:#eceef2!important}
+html[data-colormode="dark"] .moment-body,html[data-colormode="dark"] .moment-text,
+html[data-colormode="dark"] .post-text,html[data-colormode="dark"] [class*="loan"] p,
+html[data-colormode="dark"] [class*="loan"] small,html[data-colormode="dark"] [class*="borrow"] p,
+html[data-colormode="dark"] .loan-note,html[data-colormode="dark"] .loan-terms,
+html[data-theme="dark"]:not([data-colormode="light"]) .moment-body,
+html[data-theme="dark"]:not([data-colormode="light"]) .moment-text,
+html[data-theme="dark"]:not([data-colormode="light"]) .post-text,
+html[data-theme="dark"]:not([data-colormode="light"]) [class*="loan"] p,
+html[data-theme="dark"]:not([data-colormode="light"]) [class*="loan"] small,
+html[data-theme="dark"]:not([data-colormode="light"]) [class*="borrow"] p,
+html[data-theme="dark"]:not([data-colormode="light"]) .loan-note,
+html[data-theme="dark"]:not([data-colormode="light"]) .loan-terms{color:#d6dae2!important}
+
+/* 8) 对比度补齐（WCAG 小字 ≥4.5:1，数值见审计报告）：
+      深色 --muted #82868f 在 panel2 #24272f 上仅 4.09 → #9aa0ab（5.68）；
+      主题色 sage/lime/amber 白字 4.12–4.45 → 同色相压深一档（白字 ≥5.1、
+      浅底 ≥4.85；内联变量须 !important 才能覆盖 theme-color.js）；
+      未读红 #E54D42 白字 3.84 → #c93a2e（5.09）；粉色强调 #ff5c9e 白字
+      2.89 → #c2185b（5.87），Kitty #e91e63 白字 4.35 → #d81557（5.04）。 */
+html[data-colormode="dark"],html[data-theme="dark"]:not([data-colormode="light"]){--muted:#9aa0ab}
+html[data-accent="sage"]{--accent:#547468!important;--xc-primary:#547468!important;--brand:#547468!important;--brand-blue:#547468!important;--link:#547468!important;--pb1:#547468!important;--bubble-me:#547468!important}
+html[data-accent="lime"]{--accent:#5f7139!important;--xc-primary:#5f7139!important;--brand:#5f7139!important;--brand-blue:#5f7139!important;--link:#5f7139!important;--pb1:#5f7139!important;--bubble-me:#5f7139!important}
+html[data-accent="amber"]{--accent:#9d5c33!important;--xc-primary:#9d5c33!important;--brand:#9d5c33!important;--brand-blue:#9d5c33!important;--link:#9d5c33!important;--pb1:#9d5c33!important;--bubble-me:#9d5c33!important}
+html[data-accent]{--badge:#c93a2e;--xc-badge:#c93a2e!important}
+html[data-theme="pink"]{--accent:#c2185b;--accent-press:#a3154d;--badge:#c2185b}
+html[data-theme="kitty"]{--accent:#d81557;--badge:#c93a2e}
+/* 小字标签硬编码低对比：橙底白字 2.15、QQ蓝底白字 2.30、绿字浅绿底 2.17、
+   协议行灰字 3.55/链接 3.49、关于页灰字 3.18、副标题 #999 2.85 */
+.dish-flash,.dress-card30 .dc-free,.kq-grid3 .cell .pin{background:#b45309;color:#fff}
+.dress-tabs30 button.on,.dress-card30 .dc-state.on,.dress-layer30 .dress-tabs30 button.on{background:#0369a1;color:#fff}
+.wp-demo{color:#067647}
+.agree-row{color:#5f6678}
+.agree-row a{color:#0369a1}
+.about38-map,.about38-gdate,.about38-foot{color:#5f6678}
+.xc1257-sub{color:#5f6678}
+.lz-chip.lost{color:#5f6678}
+.xc1287-group{color:#5f6678}
+
+/* 9) 触屏输入框字号 ≥16px：iOS Safari 聚焦 <16px 输入框自动放大页面，
+      退出后布局错位（后台 mobile.css 已做，前台补齐）。 */
+@media (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+  textarea,select{font-size:16px!important}
+}
+
+/* 10) 弹窗遮罩安全区：贴底抽屉/居中弹窗底部不被手势条吃掉 */
+.modal-mask{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.ui-sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* 11) 窄屏长词/长数字不撑破：卡片与行内文本允许断词，表格仍横滑 */
+@media (max-width:430px){
+  .card,.wx-entry,.wx-entry2,.list-item{overflow-wrap:anywhere}
+  .modal,.ui-sheet{overflow-wrap:anywhere}
+}
+
+/* 12) 裸 1fr 网格（全站 168 处）子项默认 min-width:auto，长标签/长数字
+      在 360 宽会撑破列宽；常用宫格子项允许收缩+省略。 */
+.disc22-grid>*,.hub34-grid>*,.me-quick17>*,.wp-grid>*,.earn-methods>*,
+.preset-grid>*,.wp-func-row31>*,.xc1257-grid>*{min-width:0}

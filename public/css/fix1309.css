@@ -1,0 +1,92 @@
+/* fix1309 5.0.47 登录页真机遮挡修复（截图：未登录底部四页导航压住协议勾选）
+   根因：pc-mode.css `html.mobile-mode .wx-tabs{display:flex!important}` 特异性
+   (0,2,1) 压过 fix1242 `.wx-tabs.hidden{display:none!important}` (0,2,0)，
+   JS 登录门禁加了 hidden 也照样显示；且 #authView 非滚动层、卡片比视口高时
+   底部协议被底导+视口双重遮挡无法点选。
+   本文件最后加载：未登录/游客/登录层可见时底导强制隐藏（特异性更高），
+   登录层全屏固定可滚动，协议区滚到底完整可点；登录后 authView 隐藏，
+   规则自动失效，底导按原布局恢复。 */
+
+/* 1) 未登录隐藏底部导航：boot 态 + 登录/游客层可见三重判定，
+      覆盖 mobile-mode 的 display:flex!important 与 body padding */
+html[data-xc-boot="auth"] #wxTabs,
+html[data-xc-boot="guest"] #wxTabs,
+html.mobile-mode body:has(#authView:not(.hidden)) #wxTabs,
+html.mobile-mode body:has(#guestView:not(.hidden)) #wxTabs,
+body:has(#authView:not(.hidden)) #wxTabs,
+body:has(#guestView:not(.hidden)) #wxTabs{
+  display:none!important;pointer-events:none!important;
+}
+html[data-xc-boot="auth"] body,
+html[data-xc-boot="guest"] body,
+body:has(#authView:not(.hidden)),
+body:has(#guestView:not(.hidden)){
+  padding-bottom:0!important;
+}
+
+/* 2) 登录页全屏覆盖在导航之上且整页可滚动：卡片高于视口时可滚到底，
+      协议勾选/登录按钮/更多方式全部可达；底部留安全区不贴边 */
+#authView.auth-wrap{
+  position:fixed;inset:0;z-index:920;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  box-sizing:border-box;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));
+}
+#authView .auth-shell2{
+  margin:auto;flex:none;
+  width:min(430px,calc(100vw - 28px));box-sizing:border-box;
+}
+/* 协议行触控区放大，窄屏文字换行不挤压勾选框 */
+#authView .agree-row{display:flex;align-items:flex-start;gap:10px;
+  padding:9px 2px;min-height:44px;box-sizing:border-box;text-align:left}
+#authView .agree-row input[type="checkbox"]{
+  flex:none;width:22px;height:22px;margin:1px 0 0;cursor:pointer}
+#authView .agree-row span{min-width:0;line-height:1.55;word-break:break-word}
+#authView .auth-btn2{position:relative;z-index:1}
+
+/* 3) 360/390/430 窄屏：卡片内边距收紧，吉祥物略缩，给协议区让高 */
+@media (max-width:430px){
+  #authView.auth-wrap{padding-left:10px;padding-right:10px}
+  #authView .auth-shell2{width:calc(100vw - 20px);padding:22px 18px 20px}
+  #authView .auth-penguin{width:92px;height:92px;margin-top:-46px}
+}
+@media (max-width:380px){
+  #authView .auth-shell2{padding:18px 14px 18px;border-radius:22px}
+  #authView .auth-title2{font-size:23px}
+}
+
+/* 5.0.49 协议勾选防遮挡：过期条/重载条不得压住登录页协议区；
+   协议行整行可点、勾选框放大，链接点击不误触勾选切换由 label 语义保证 */
+body:has(#authView:not(.hidden)) #xcExpiredBar1307,
+body:has(#authView:not(.hidden)) #xcReload1253{display:none!important}
+#authView .agree-row{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+#authView .agree-row input[type="checkbox"]{width:24px;height:24px;accent-color:#07c160;pointer-events:auto}
+#authView .agree-row:active{background:rgba(7,193,96,.08);border-radius:10px}
+
+/* 5.0.50 手势放大：允许双指 pinch 缩放页面与图片 */
+html,body{touch-action:pan-x pan-y pinch-zoom}
+img{max-width:100%}
+
+/* 5.0.52 游客页下滑空白修复（真机截图：热门圣诞树标题下大片空白、可一直滑到底部空白）
+   根因：游客页在普通文档流里滚动，文档高度被其它全屏层/底部留白撑高，
+   且热门区加载中/空态无固定高度，下方栏目被推到很远或看起来像空白。
+   修复：游客页改为独立全屏滚动容器（只滚自身内容、滚到底即止），
+   热门区给固定最小高度与可见空态，底部留白收紧，栏目强制可见。 */
+#guestView:not(.hidden){
+  position:fixed;inset:0;z-index:910;
+  height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+#guestView .guest-wrap{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+#guestView .guest-sec{display:block;opacity:1;visibility:visible;content-visibility:visible}
+#guestView .guest-tree-row{min-height:76px;align-items:stretch}
+#guestView .guest-empty{
+  flex:1;display:flex;align-items:center;min-height:64px;
+  background:#fff;border:1px dashed #d8dce3;border-radius:16px;padding:14px 16px;opacity:.85}
+html[data-xc-dark="1"] #guestView .guest-empty{background:#1B1E24;border-color:#262A31}
+#guestView .guest-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+@media (max-width:560px){
+  #guestView .guest-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  #guestView .guest-hero img{height:200px}
+}

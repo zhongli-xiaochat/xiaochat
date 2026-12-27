@@ -1,0 +1,47 @@
+/* v1.19.3 交易主题多套 + 横屏 */
+.stk-themebar{display:flex;gap:8px;align-items:center;padding:10px 12px 2px;flex-wrap:wrap}
+.stk-themebar .lbl{font-size:12px;opacity:.65;margin-right:2px}
+.stk-sw{border:1px solid rgba(128,140,160,.4);background:transparent;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:inherit;display:inline-flex;gap:6px;align-items:center}
+.stk-sw i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18)}
+.stk-sw.on{outline:2px solid #2dd4bf;outline-offset:1px;font-weight:700}
+.stk-land-btn{margin-left:auto}
+/* 白色经典 */
+#pageStock[data-stktheme="white"]{background:#f5f6f8;color:#17202e}
+#pageStock[data-stktheme="white"] .page-head{background:rgba(255,255,255,.95);border-bottom:1px solid #e3e7ee;color:#17202e}
+#pageStock[data-stktheme="white"] .pg-back2,#pageStock[data-stktheme="white"] .pg-x{background:#fff;color:#33415c;border:1px solid #dde3ec}
+#pageStock[data-stktheme="white"] .board-item,#pageStock[data-stktheme="white"] .stk-row{background:#fff !important;border:1px solid #e3e7ee;color:#17202e;box-shadow:0 4px 14px rgba(20,30,50,.06)}
+#pageStock[data-stktheme="white"] .stk-idx-card21{background:#fff !important;border:1px solid #e3e7ee}
+#pageStock[data-stktheme="white"] .stk-sec-t{color:#17202e}
+#pageStock[data-stktheme="white"] .b-meta,#pageStock[data-stktheme="white"] .stk-idx-name21,#pageStock[data-stktheme="white"] .empty-tip{color:#7a8699}
+#pageStock[data-stktheme="white"] input{background:#fff;border:1px solid #d5dce8;color:#17202e}
+#pageStock[data-stktheme="white"] button.ghost{background:#fff;border:1px solid #d5dce8;color:#33415c}
+#pageStock[data-stktheme="white"] .stk-vtabs{background:#eceff4;border-color:#dde3ec}
+#pageStock[data-stktheme="white"] .stk-vtabs button{color:#5b6a82}
+#pageStock[data-stktheme="white"] .stk-vtabs button.on{background:#17202e;color:#fff}
+#pageStock[data-stktheme="white"] .pool-banner{background:#fff;border-color:#e3e7ee;color:#5b6a82}
+#pageStock[data-stktheme="white"] .xc-ticker span{background:#fff;border-color:#e3e7ee;color:#33415c}
+/* 墨绿 */
+#pageStock[data-stktheme="green"]{background:#07120d;color:#e2f2e7}
+#pageStock[data-stktheme="green"] .page-head{background:rgba(7,18,13,.94);border-bottom:1px solid #173a28;color:#e2f2e7}
+#pageStock[data-stktheme="green"] .board-item,#pageStock[data-stktheme="green"] .stk-row,#pageStock[data-stktheme="green"] .stk-idx-card21{background:linear-gradient(160deg,#0d2417,#08170f) !important;border:1px solid #1d4a32;color:#e2f2e7}
+#pageStock[data-stktheme="green"] .stk-sec-t::before{background:#34d399}
+#pageStock[data-stktheme="green"] button.primary{background:linear-gradient(90deg,#059669,#16a34a)}
+#pageStock[data-stktheme="green"] .stk-vtabs button.on{background:linear-gradient(90deg,#064e3b,#166534)}
+/* 紫蓝 */
+#pageStock[data-stktheme="violet"]{background:#0d0a1f;color:#e9e6ff}
+#pageStock[data-stktheme="violet"] .page-head{background:rgba(13,10,31,.94);border-bottom:1px solid #2c2560;color:#e9e6ff}
+#pageStock[data-stktheme="violet"] .board-item,#pageStock[data-stktheme="violet"] .stk-row,#pageStock[data-stktheme="violet"] .stk-idx-card21{background:linear-gradient(160deg,#1a1440,#100c2a) !important;border:1px solid #37306e;color:#e9e6ff}
+#pageStock[data-stktheme="violet"] .stk-sec-t::before{background:#a78bfa}
+#pageStock[data-stktheme="violet"] button.primary{background:linear-gradient(90deg,#7c3aed,#2563eb)}
+#pageStock[data-stktheme="violet"] .stk-vtabs button.on{background:linear-gradient(90deg,#4c1d95,#1d4ed8)}
+/* 横屏多栏：开关开启或实际横屏宽屏自动适配 */
+#pageStock.stk-land #stockMain,#pageStock.stk-land #stockDetail{max-width:none}
+@media (orientation:landscape) and (min-width:640px){
+ #pageStock.stk-land #stockMain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ #pageStock.stk-land #stockDetail{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start}
+ #pageStock.stk-land .stk-idx21{grid-template-columns:repeat(3,1fr)}
+ #pageStock.stk-land canvas{max-width:100%}
+}
+@media (orientation:landscape) and (min-width:1100px){
+ #pageStock.stk-land #stockMain{grid-template-columns:1fr 1fr 1fr}
+}

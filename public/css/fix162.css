@@ -1,0 +1,27 @@
+/* 5.0.162 剩余UI根修层（最后加载） */
+/* 1 AI聊天与居中栏一致：手机模式限560居中（宽屏切手机版也不全宽） */
+html.mobile-mode #aiChat157.ai-chat157{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,560px)!important}
+/* 电脑版内嵌侧栏旁不全屏：left随侧栏宽（76/212/62/50），内容限860居中 */
+html.pc-mode #aiChat157.ai-chat157{left:76px!important;right:0!important;width:auto!important;transform:none!important}
+@media(min-width:1200px){html.pc-mode #aiChat157.ai-chat157{left:212px!important}}
+@media(max-width:900px){html.pc-mode #aiChat157.ai-chat157{left:62px!important}}
+@media(max-width:680px){html.pc-mode #aiChat157.ai-chat157{left:50px!important}}
+html.pc-mode #aiChat157 .ai-msgs157,html.pc-mode #aiChat157 .ai-topics157,html.pc-mode #aiChat157 .ai-inputbar157{max-width:860px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}
+/* 2 通讯录：搜索/任务不吸顶压添加好友；字母头与入口行留滚动边距 */
+#chatListView .side-tools,#retHomeCard{position:relative!important;top:auto!important;flex:none}
+#sideList{scroll-padding-top:10px}
+#sideList .az-head{scroll-margin-top:10px}
+#sideList .wx-centry{scroll-margin-top:10px}
+/* 3 首屏占位同高：任务卡135 + AI行72，真实内容到不跳变 */
+#retHomeCard{min-height:135px;box-sizing:border-box}
+#aiEntryPh162{min-height:72px;box-sizing:border-box;margin:10px 12px 2px;border-radius:21px;background:linear-gradient(135deg,rgba(109,92,255,.14),rgba(0,180,162,.10))}
+.xc-skel-card162{margin:8px 10px 4px;min-height:135px;box-sizing:border-box;border-radius:12px;background:#ECEEF2}
+.xc-skel-ai162{margin:10px 12px 2px;min-height:72px;box-sizing:border-box;border-radius:21px;background:#ECEEF2}
+html[data-xc-dark="1"] .xc-skel-card162,html[data-xc-dark="1"] .xc-skel-ai162{background:#24272F}
+.wx-rail-avatar{background:var(--panel2,#eef0f4)}
+/* 4 底导悬浮不压发现末行：底部留白滚到底末项完整露出 */
+#pageWxdiscover,#pageSettings,#pageDiscover{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+#pageWxdiscover>*:last-child,#pageSettings>*:last-child,#pageDiscover>*:last-child{margin-bottom:12px}
+/* 5 装饰蝴蝶结完全移出头像框，不压边缘 */
+.me-avatar-wrap{margin-top:12px;margin-right:20px}
+.hk-bow{right:-30px!important;top:-22px!important;transform:rotate(14deg)!important;pointer-events:none!important;z-index:1!important}

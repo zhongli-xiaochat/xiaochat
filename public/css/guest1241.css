@@ -1,0 +1,54 @@
+/* v1.23.11 游客先看先玩落地页 + 登录瘦身 + 手机版布局修复 */
+html[data-xc-boot="guest"] #authView,html[data-xc-boot="guest"] #appView{display:none!important}
+html[data-xc-boot="guest"] #guestView{display:block!important}
+html[data-xc-boot="auth"] #guestView,html[data-xc-boot="app"] #guestView{display:none!important}
+#guestView{display:none;min-height:100dvh;background:#F7F8FA;color:#2F3440;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+html[data-xc-dark="1"] #guestView{background:#121418;color:#F2F3F5}
+.guest-wrap{max-width:860px;margin:0 auto;padding:18px 16px 96px}
+.guest-top{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+.guest-top img{width:38px;height:38px;border-radius:50%}
+.guest-top b{font-size:20px}
+.guest-top .sp{flex:1}
+.guest-login-btn{border:1px solid #d8dce3;background:#fff;color:#2F3440;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.guest-reg-btn{border:0;background:#2F3440;color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.guest-hero{border-radius:22px;overflow:hidden;background:#101c3a;color:#fff;box-shadow:0 10px 30px rgba(16,28,58,.25)}
+.guest-hero img{width:100%;height:300px;object-fit:cover;object-position:center 30%;display:block}
+.guest-hero-body{padding:18px 18px 20px}
+.guest-hero-body h1{margin:0 0 6px;font-size:24px;line-height:1.3}
+.guest-hero-body p{margin:0 0 14px;opacity:.85;font-size:14px;line-height:1.6}
+.guest-cta{display:flex;gap:10px;flex-wrap:wrap}
+.guest-cta button{border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.guest-cta .red{background:#e33;color:#fff}
+.guest-cta .white{background:#fff;color:#2F3440}
+.guest-sec{margin-top:22px}
+.guest-sec h2{font-size:17px;margin:0 0 10px}
+.guest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.guest-card{background:#fff;border:1px solid #eceef2;border-radius:16px;padding:16px;text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%}
+html[data-xc-dark="1"] .guest-card{background:#1B1E24;border-color:#262A31}
+.guest-card b{display:block;font-size:15px;margin-bottom:5px}
+.guest-card span{font-size:13px;opacity:.65;line-height:1.55;display:block}
+.guest-card .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#eef6ee;color:#2e7d32;margin-bottom:8px;opacity:1}
+.guest-tree-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.guest-tree-card{flex:0 0 200px;background:#fff;border:1px solid #eceef2;border-radius:16px;padding:14px;cursor:pointer;color:inherit;font:inherit;text-align:left}
+html[data-xc-dark="1"] .guest-tree-card{background:#1B1E24;border-color:#262A31}
+.guest-tree-card b{display:block;font-size:15px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guest-tree-card span{font-size:12.5px;opacity:.65}
+.guest-empty{font-size:13.5px;opacity:.6;padding:8px 2px;line-height:1.6}
+.guest-foot{margin-top:26px;font-size:12.5px;opacity:.55;line-height:1.7;text-align:center}
+.guest-foot a{color:inherit}
+/* 登录瘦身：更多方式 */
+.auth-more1241{margin-top:14px;text-align:center}
+.auth-more-btn{background:none;border:0;color:#0071e3;font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 10px}
+.auth-more-panel{margin-top:4px}
+.auth-more-panel.hidden{display:none}
+/* 手机版修复：toast 不压头像（下移并限宽）、局域网按钮文字不溢出 */
+#toast,.toast{max-width:min(92vw,420px);box-sizing:border-box}
+.lan-entry34{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 14px;text-align:left}
+.lan-entry34-t{flex:none;white-space:nowrap}
+.lan-entry34-s{flex:1;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+@media (max-width:480px){
+  .guest-hero img{height:230px}
+  .guest-hero-body h1{font-size:21px}
+  .guest-wrap{padding:12px 12px 88px}
+  #toast,.toast{top:calc(env(safe-area-inset-top,0px) + 64px)!important}
+}

@@ -1,0 +1,28 @@
+
+/* 5.0.171 复测报告全修 */
+:root{--xc-surface:#fff;--xc-text:#10161f;--xc-border:#e6e8ee;--xc-card:#fff}
+body.dark,html.dark,[data-theme="dark"]{--xc-surface:#1e2128;--xc-text:#eef2f8;--xc-border:#343a45;--xc-card:#262b34}
+body.dark .modal,body.dark .modal-card,body.dark .dialog,body.dark .dialog-card,body.dark .sheet,body.dark .sheet-card,body.dark .panel,body.dark #modalBox,body.dark .xc-modal,html.dark .modal,html.dark #modalBox,[data-theme="dark"] .modal,[data-theme="dark"] #modalBox{background:#1e2128!important;color:#eef2f8!important;border-color:#343a45!important}
+body.dark #modalBox *,body.dark .modal *,html.dark #modalBox *{color:inherit}
+body.dark #modalBox input,body.dark .modal input{background:#262b34!important;color:#eef2f8!important;border-color:#343a45!important}
+body.dark .card,body.dark .list-item,body.dark .wx-centry{background:#262b34!important;color:#eef2f8!important;border:1px solid #3a414e!important}
+body.dark .preview,body.dark small{color:#b8c2d1!important}
+/* 引导固定居中不裁切 */
+#modalBox:has([data-onboard]){position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;z-index:9000!important}
+#modalBox:has([data-onboard])>*{max-height:86vh;overflow:auto;width:min(520px,92vw)}
+/* 发现页残留/空图标/半宽卡 */
+#pageWxdiscover{overflow-x:hidden}
+.tool-grid img,.tool-item img{display:block}
+.icon-fallback{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#e8f0fe;color:#1a56db;font-size:18px;font-weight:700;margin:auto}
+body.dark .icon-fallback{background:#2b3a55;color:#bcd3ff}
+/* 顶栏全宽 */
+.topbar,.page-head,.wx-head{width:100%!important;max-width:none!important}
+/* 内容宽屏利用 */
+@media(min-width:1400px){.page,.wx-page{max-width:1180px;margin-inline:auto}}
+/* 圣诞横幅只消息页 */
+body:not(.xc-page-chats) .christmas-banner,body:not(.xc-page-chats) [class*="tree-banner"]{display:none!important}
+/* 算力横幅深色描边 */
+body.dark [class*="compute"]{border:1px solid #3d5a80!important}
+/* 登录弹窗不超视口 */
+#modalBox{max-height:92dvh;overflow:auto}
+form .pwd-wrap{position:relative}

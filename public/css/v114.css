@@ -1,0 +1,86 @@
+/* (v1.14.0) 同意+权限门 / NFC / 蓝牙：石墨黑深灰、线条 SVG、无 emoji，跟随主题变量 */
+.v114-ic{display:inline-flex;align-items:center;justify-content:center;color:var(--text,#1d1d1f);flex:none}
+.v114-entry-sub{display:block;font-size:12px;color:var(--muted,#8a8f98);margin-top:2px;font-weight:400}
+#xcV114Gate{position:fixed;inset:0;z-index:200000;background:var(--page,#f5f6f8);color:var(--text,#1d1d1f);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;box-sizing:border-box}
+#xcV114Gate *{box-sizing:border-box}
+.v114-gate-logo{width:54px;height:54px;border-radius:15px;background:#2F3440;color:#fff;display:flex;align-items:center;justify-content:center;margin:14px 0 14px}
+.v114-gate-title{font-size:23px;font-weight:700;margin:0 0 8px}
+.v114-gate-sub{font-size:13.5px;color:var(--muted,#6e6e73);line-height:1.75;margin-bottom:16px}
+.v114-gate-card{background:var(--card,#fff);border:1px solid var(--border,#e8e8ed);border-radius:16px;padding:16px;margin-bottom:12px}
+.v114-gate-card h3{margin:0 0 8px;font-size:16px}
+.v114-gate-card p{margin:0 0 8px;font-size:13px;line-height:1.75;color:var(--muted,#555a63)}
+.v114-agree-links{display:flex;gap:10px;margin:10px 0 4px}
+.v114-agree-links button{flex:1;height:40px;border:1px solid var(--border,#dcdfe5);background:var(--card,#fff);color:var(--text,#1d1d1f);border-radius:10px;font-size:14px;font-weight:600}
+.v114-check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;padding:12px 2px;cursor:pointer}
+.v114-check input{width:20px;height:20px;margin:1px 0 0;accent-color:#2F3440;flex:none}
+.v114-check a{color:#0071e3;text-decoration:none;font-weight:600}
+.v114-perm-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border,#eef0f3)}
+.v114-perm-row:last-child{border-bottom:none}
+.v114-perm-ic{width:40px;height:40px;border-radius:11px;background:#2F3440;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.v114-perm-ic .v114-ic{color:#fff}
+.v114-perm-main{flex:1;min-width:0}
+.v114-perm-main b{font-size:15px;display:block}
+.v114-perm-main span{font-size:12px;color:var(--muted,#8a8f98);line-height:1.5;display:block;margin-top:2px}
+.v114-perm-ok{color:#1f9d55;font-size:13px;font-weight:700;flex:none}
+.v114-perm-na{color:var(--muted,#8a8f98);font-size:12px;flex:none;text-align:right;max-width:92px}
+.v114-btn{height:48px;border:none;border-radius:13px;background:#2F3440;color:#fff;font-size:16px;font-weight:700;width:100%}
+.v114-btn:disabled{opacity:.42}
+.v114-btn.ghost{background:none;color:var(--muted,#6e6e73);font-weight:500;font-size:14px;height:42px}
+.v114-btn.small{height:38px;font-size:14px;border-radius:10px;width:auto;padding:0 16px}
+.v114-btn.line{background:var(--card,#fff);color:var(--text,#1d1d1f);border:1px solid var(--border,#dcdfe5)}
+.v114-gate-tip{font-size:12.5px;color:#d92d20;text-align:center;margin:10px 0 4px;line-height:1.6;min-height:18px}
+.v114-gate-foot{font-size:11.5px;color:var(--muted,#9aa0aa);text-align:center;line-height:1.7;margin-top:6px}
+.v114-doc{position:fixed;inset:0;z-index:200010;background:var(--page,#fff);color:var(--text,#1d1d1f);display:flex;flex-direction:column}
+.v114-doc-head{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border,#e8e8ed);font-weight:700;font-size:16px}
+.v114-doc-body{flex:1;overflow-y:auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom));font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+/* NFC / 蓝牙整页 */
+.v114-page{position:fixed;inset:0;z-index:60000;background:var(--page,#f5f6f8);color:var(--text,#1d1d1f);display:flex;flex-direction:column}
+.v114-page *{box-sizing:border-box}
+.v114-head{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card,#fff);border-bottom:1px solid var(--border,#e8e8ed)}
+.v114-head b{font-size:17px;flex:1}
+.v114-back{width:40px;height:40px;border:none;background:none;color:var(--text,#1d1d1f);display:flex;align-items:center;justify-content:center;border-radius:10px}
+.v114-body{flex:1;overflow-y:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+.v114-banner{display:flex;gap:12px;align-items:center;background:#2F3440;color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.v114-banner .v114-ic{color:#fff}
+.v114-banner b{font-size:16px;display:block}
+.v114-banner span{font-size:12.5px;opacity:.82;line-height:1.6;display:block;margin-top:3px}
+.v114-banner.warn{background:#4a3a2a}
+.v114-sec{font-size:13px;font-weight:700;color:var(--muted,#8a8f98);margin:16px 4px 8px}
+.v114-card{background:var(--card,#fff);border:1px solid var(--border,#e8e8ed);border-radius:16px;padding:6px 14px;margin-bottom:12px}
+.v114-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border,#eef0f3);width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;color:inherit;font-size:15px}
+.v114-row:last-child{border-bottom:none}
+.v114-row .v114-ric{width:38px;height:38px;border-radius:11px;background:var(--page,#f0f1f4);display:flex;align-items:center;justify-content:center;flex:none}
+.v114-row-main{flex:1;min-width:0}
+.v114-row-main b{font-size:15px;display:block;font-weight:600}
+.v114-row-main span{font-size:12px;color:var(--muted,#8a8f98);display:block;margin-top:2px;line-height:1.5;word-break:break-all}
+.v114-arr{color:var(--muted,#b6bcc6);font-size:18px;flex:none}
+.v114-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--page,#eef0f3);color:var(--muted,#6e6e73);flex:none}
+.v114-tag.on{background:#e5f6ec;color:#1f9d55;font-weight:700}
+.v114-form{padding:12px 0}
+.v114-form label{font-size:12.5px;color:var(--muted,#8a8f98);display:block;margin:10px 0 6px}
+.v114-form input,.v114-form select,.v114-form textarea{width:100%;height:44px;border:1px solid var(--border,#dcdfe5);border-radius:11px;padding:0 12px;font-size:15px;background:var(--card,#fff);color:var(--text,#1d1d1f)}
+.v114-form textarea{height:auto;min-height:64px;padding:10px 12px}
+.v114-btnrow{display:flex;gap:10px;margin-top:14px}
+.v114-btnrow .v114-btn{flex:1}
+.v114-note{font-size:12.5px;color:var(--muted,#8a8f98);line-height:1.7;padding:10px 2px}
+.v114-status{font-size:13px;line-height:1.7;padding:10px 12px;border-radius:11px;background:var(--page,#f0f1f4);margin:10px 0;word-break:break-all}
+.v114-status.ok{background:#e5f6ec;color:#146c3c}
+.v114-status.err{background:#fdecea;color:#b42318}
+.v114-prog{height:8px;border-radius:99px;background:var(--border,#e4e7ec);overflow:hidden;margin:8px 0}
+.v114-prog i{display:block;height:100%;background:#2F3440;border-radius:99px;transition:width .25s}
+.v114-switch{position:relative;width:50px;height:30px;flex:none}
+.v114-switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.v114-switch i{position:absolute;inset:0;background:#cfd4dc;border-radius:99px;transition:.2s}
+.v114-switch i:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.v114-switch input:checked + i{background:#34c759}
+.v114-switch input:checked + i:after{left:22px}
+.v114-chatlog{display:flex;flex-direction:column;gap:8px;padding:12px 0;max-height:46vh;overflow-y:auto}
+.v114-bubble{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;background:var(--page,#eef0f3);align-self:flex-start;word-break:break-word}
+.v114-bubble.me{background:#2F3440;color:#fff;align-self:flex-end}
+.v114-bubble small{display:block;font-size:10.5px;opacity:.65;margin-top:3px}
+.v114-empty{text-align:center;color:var(--muted,#9aa0aa);font-size:13px;padding:22px 10px;line-height:1.7}
+.v114-sheet-mask{position:fixed;inset:0;z-index:70000;background:rgba(10,12,16,.45);display:flex;align-items:flex-end}
+.v114-sheet{background:var(--card,#fff);color:var(--text,#1d1d1f);width:100%;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+.v114-sheet h3{margin:0 0 8px;font-size:17px}
+.v114-sheet p{font-size:13.5px;color:var(--muted,#555a63);line-height:1.75;margin:0 0 10px}
+@media (min-width:768px){.v114-body{max-width:720px;margin:0 auto;width:100%}#xcV114Gate>*{max-width:560px;margin-left:auto;margin-right:auto;width:100%}}

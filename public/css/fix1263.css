@@ -1,0 +1,99 @@
+/* v1.23.33 彩票五主题对比度根治：底色与字色成对定死，防全局/动态样式冲掉。
+   白色经典=白卡深字；其余=深卡浅字。标题/副文/奖池/倒计时/去选号逐项覆盖。 */
+body .l83-layer{color:#172033!important}
+body .l83-layer .l83-head,body .l83-layer .l83-tabs,body .l83-layer .l83-themebar{
+  background:rgba(255,255,255,.96)!important;color:#172033!important}
+body .l83-layer .l83-title,body .l83-layer .l83-head-bal{color:#111827!important}
+body .l83-layer .l83-head-bal small,body .l83-layer .l83-tab{color:#526078!important}
+body .l83-layer .l83-tab.on{color:#3730a3!important;border-bottom-color:#4f46e5!important}
+body .l83-layer .l83-themebar button{background:#fff!important;color:#334155!important;border-color:#cbd5e1!important}
+body .l83-layer .l83-themebar button.on{background:#172033!important;color:#fff!important;border-color:#172033!important}
+body .l83-layer .l83-card,body .l83-layer .l83-item,body .l83-layer .l83-sheet{
+  background:#fff!important;color:#172033!important;border-color:#dbe2ee!important}
+body .l83-layer .l83-card h3,body .l83-layer .l83-sheet h3{color:#111827!important}
+body .l83-layer .l83-sub,body .l83-layer .l83-note,body .l83-layer .l83-empty,
+body .l83-layer .l83-loading,body .l83-layer .l83-sheet .desc{color:#526078!important}
+body .l83-layer .l83-quick button{background:#fff!important;color:#243047!important;border-color:#dbe2ee!important}
+body .l83-layer .l83-seg{background:#e8edf5!important}
+body .l83-layer .l83-seg button{color:#526078!important}
+body .l83-layer .l83-chipbtn{background:#fff!important;color:#40506b!important;border-color:#cbd5e1!important}
+body .l83-layer .l83-input{background:#fff!important;border-color:#cbd5e1!important}
+body .l83-layer .l83-input input,body .l83-layer .l83-input select,body .l83-layer .l83-input textarea{color:#111827!important}
+body .l83-layer .l83-buybar{background:rgba(255,255,255,.97)!important;color:#40506b!important}
+body .l83-layer .l83-item-head,body .l83-layer .l83-ledger-row .d,body .l83-layer .l83-cart-item .meta{color:#526078!important}
+body .l83-layer .l83-ledger-row .t,body .l83-layer .l83-tax b{color:#172033!important}
+
+/* 彩种卡通用文字层：不依赖继承，逐元素定色 */
+body .l83-layer .l83-game .nm,body .l83-layer .l83-game .spec,body .l83-layer .l83-game .pool,
+body .l83-layer .l83-game .pool b,body .l83-layer .l83-game .meta,body .l83-layer .l83-game .go,
+body .l83-layer .l83-game svg{opacity:1!important;text-shadow:none!important}
+body .l83-layer .l83-game .cd{opacity:1!important;font-weight:800!important}
+
+/* 深蓝科技 */
+body .l83-layer.l83-theme-deepblue{background:linear-gradient(168deg,#eef4ff,#e2ebfb 55%,#dbeafe)!important}
+body .l83-layer.l83-theme-deepblue .l83-game{background:linear-gradient(140deg,#123a7a,#1e40af 58%,#0b5f57)!important;color:#fff!important;border-color:#123a7a!important}
+body .l83-layer.l83-theme-deepblue .l83-game.alt{background:linear-gradient(140deg,#312e81,#6d28d9 58%,#9d174d)!important;color:#fff!important;border-color:#312e81!important}
+body .l83-layer.l83-theme-deepblue .l83-game .nm,body .l83-layer.l83-theme-deepblue .l83-game .pool b,
+body .l83-layer.l83-theme-deepblue .l83-game .go,body .l83-layer.l83-theme-deepblue .l83-game svg{color:#fff!important}
+body .l83-layer.l83-theme-deepblue .l83-game .spec,body .l83-layer.l83-theme-deepblue .l83-game .pool,
+body .l83-layer.l83-theme-deepblue .l83-game .meta{color:#dbeafe!important}
+body .l83-layer.l83-theme-deepblue .l83-game .cd{background:#0b2447!important;color:#fff!important;border-color:#93c5fd!important}
+
+/* 墨绿 */
+body .l83-layer.l83-theme-green{background:linear-gradient(168deg,#eef6f1,#e2efe7 55%,#d8e9df)!important}
+body .l83-layer.l83-theme-green .l83-game{background:linear-gradient(140deg,#064e3b,#047857 58%,#0f766e)!important;color:#fff!important;border-color:#064e3b!important}
+body .l83-layer.l83-theme-green .l83-game.alt{background:linear-gradient(140deg,#1a2e22,#365314 58%,#713f12)!important;color:#fff!important;border-color:#1a2e22!important}
+body .l83-layer.l83-theme-green .l83-game .nm,body .l83-layer.l83-theme-green .l83-game .pool b,
+body .l83-layer.l83-theme-green .l83-game .go,body .l83-layer.l83-theme-green .l83-game svg{color:#fff!important}
+body .l83-layer.l83-theme-green .l83-game .spec,body .l83-layer.l83-theme-green .l83-game .pool,
+body .l83-layer.l83-theme-green .l83-game .meta{color:#d1fae5!important}
+body .l83-layer.l83-theme-green .l83-game .cd{background:#022c22!important;color:#fff!important;border-color:#6ee7b7!important}
+body .l83-layer.l83-theme-green .l83-btn.solid,body .l83-layer.l83-theme-green .l83-seg button.on{background:#047857!important;color:#fff!important}
+
+/* 紫蓝 */
+body .l83-layer.l83-theme-purple{background:linear-gradient(168deg,#f3f0ff,#e9e4fb 55%,#e0e7ff)!important}
+body .l83-layer.l83-theme-purple .l83-game{background:linear-gradient(140deg,#4c1d95,#6d28d9 58%,#1d4ed8)!important;color:#fff!important;border-color:#4c1d95!important}
+body .l83-layer.l83-theme-purple .l83-game.alt{background:linear-gradient(140deg,#701a3d,#9d174d 58%,#6d28d9)!important;color:#fff!important;border-color:#701a3d!important}
+body .l83-layer.l83-theme-purple .l83-game .nm,body .l83-layer.l83-theme-purple .l83-game .pool b,
+body .l83-layer.l83-theme-purple .l83-game .go,body .l83-layer.l83-theme-purple .l83-game svg{color:#fff!important}
+body .l83-layer.l83-theme-purple .l83-game .spec,body .l83-layer.l83-theme-purple .l83-game .pool,
+body .l83-layer.l83-theme-purple .l83-game .meta{color:#ede9fe!important}
+body .l83-layer.l83-theme-purple .l83-game .cd{background:#2e1065!important;color:#fff!important;border-color:#c4b5fd!important}
+body .l83-layer.l83-theme-purple .l83-btn.solid,body .l83-layer.l83-theme-purple .l83-seg button.on{background:#6d28d9!important;color:#fff!important}
+
+/* 白色经典：白卡深字（真机截图白字白底的根治） */
+body .l83-layer.l83-theme-white{background:linear-gradient(168deg,#fff,#f4f4f5 55%,#ececf0)!important;color:#18181b!important}
+body .l83-layer.l83-theme-white .l83-game,body .l83-layer.l83-theme-white .l83-game.alt{
+  background:linear-gradient(140deg,#fff,#f8fafc)!important;color:#18181b!important;
+  border:1px solid #cbd5e1!important;box-shadow:0 8px 22px rgba(15,23,42,.10)!important}
+body .l83-layer.l83-theme-white .l83-game .nm,body .l83-layer.l83-theme-white .l83-game .pool b{color:#111827!important}
+body .l83-layer.l83-theme-white .l83-game .spec,body .l83-layer.l83-theme-white .l83-game .pool,
+body .l83-layer.l83-theme-white .l83-game .meta{color:#475569!important}
+body .l83-layer.l83-theme-white .l83-game .go{color:#1d4ed8!important}
+body .l83-layer.l83-theme-white .l83-game svg{color:#334155!important;stroke:currentColor!important}
+body .l83-layer.l83-theme-white .l83-game .cd{background:#e2e8f0!important;color:#111827!important;border-color:#94a3b8!important}
+body .l83-layer.l83-theme-white .l83-btn.solid,body .l83-layer.l83-theme-white .l83-seg button.on{background:#18181b!important;color:#fff!important}
+body .l83-layer.l83-theme-white .l83-tab.on{color:#111827!important;border-bottom-color:#111827!important}
+
+/* 暖金 */
+body .l83-layer.l83-theme-gold{background:linear-gradient(168deg,#fff8e6,#f7ecd2 55%,#f1dfba)!important}
+body .l83-layer.l83-theme-gold .l83-game{background:linear-gradient(140deg,#713f12,#92400e 58%,#b45309)!important;color:#fff!important;border-color:#713f12!important}
+body .l83-layer.l83-theme-gold .l83-game.alt{background:linear-gradient(140deg,#451a03,#7c2d12 58%,#7f1d1d)!important;color:#fff!important;border-color:#451a03!important}
+body .l83-layer.l83-theme-gold .l83-game .nm,body .l83-layer.l83-theme-gold .l83-game .pool b,
+body .l83-layer.l83-theme-gold .l83-game .go,body .l83-layer.l83-theme-gold .l83-game svg{color:#fff!important}
+body .l83-layer.l83-theme-gold .l83-game .spec,body .l83-layer.l83-theme-gold .l83-game .pool,
+body .l83-layer.l83-theme-gold .l83-game .meta{color:#fef3c7!important}
+body .l83-layer.l83-theme-gold .l83-game .cd{background:#451a03!important;color:#fff!important;border-color:#fcd34d!important}
+body .l83-layer.l83-theme-gold .l83-btn.solid,body .l83-layer.l83-theme-gold .l83-seg button.on{background:#92400e!important;color:#fff!important}
+
+/* 全站同类浅底深字兜底：股票白色经典与通用浅色卡/输入/弹窗 */
+#pageStock[data-stktheme="white"]{background:#f5f6f8!important;color:#17202e!important}
+#pageStock[data-stktheme="white"] .board-item,#pageStock[data-stktheme="white"] .stk-row,
+#pageStock[data-stktheme="white"] .stk-idx-card21,#pageStock[data-stktheme="white"] .pool-banner{
+  background:#fff!important;color:#17202e!important;border-color:#dbe2ee!important}
+#pageStock[data-stktheme="white"] .b-meta,#pageStock[data-stktheme="white"] .stk-idx-name21,
+#pageStock[data-stktheme="white"] .empty-tip{color:#526078!important}
+body .l83-layer .l83-ball{background:#fff!important;color:#334155!important;border-color:#cbd5e1!important}
+body .l83-layer .l83-ball.blue{background:#eff6ff!important;color:#1e40af!important;border-color:#93c5fd!important}
+body .l83-layer .l83-ball.sel,body .l83-layer .l83-ball.win{background:#b83a48!important;color:#fff!important}
+body .l83-layer .l83-ball.blue.sel,body .l83-layer .l83-ball.win.blue{background:#2563eb!important;color:#fff!important}

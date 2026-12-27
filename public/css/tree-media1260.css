@@ -1,0 +1,153 @@
+/* 圣诞树 · 多媒体挂件样式
+   配色严格沿用 tree1238.css 的体系：深蓝夜底 + 金色主色 + 玻璃卡，
+   不引入小聊主站的紫蓝，避免割裂。 */
+
+/* ========== 底部附件抽屉 ========== */
+.tm-sheet-ov{position:fixed;inset:0;z-index:149500;background:rgba(4,8,18,.62);
+  backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
+  opacity:0;transition:opacity .26s cubic-bezier(.32,.72,0,1);display:flex;align-items:flex-end;justify-content:center}
+.tm-sheet-ov.on{opacity:1}
+.tm-sheet{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#12233f 0%,#0a1730 100%);
+  border-top:1px solid rgba(255,255,255,.14);
+  border-radius:22px 22px 0 0;
+  box-shadow:0 -10px 44px rgba(0,0,0,.55);
+  transform:translateY(100%);transition:transform .34s cubic-bezier(.32,.72,0,1)}
+.tm-sheet-ov.on .tm-sheet{transform:translateY(0)}
+@media(min-width:640px){.tm-sheet-ov{align-items:center}.tm-sheet{border-radius:22px;max-height:76vh}}
+
+.tm-head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;flex:0 0 auto}
+.tm-head h3{margin:0;font-size:16.5px;font-weight:700;color:#fff;letter-spacing:.01em}
+.tm-head .tm-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);display:grid;place-items:center;cursor:pointer}
+.tm-head .tm-close:active{background:rgba(255,255,255,.16)}
+
+/* ========== 三个 tab：内置 / 我的 / 音乐 ========== */
+.tm-tabs{display:flex;gap:6px;padding:0 18px 12px;flex:0 0 auto}
+.tm-tab{flex:1;padding:8px 0;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+  background:transparent;color:rgba(255,255,255,.66);font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .2s cubic-bezier(.32,.72,0,1);display:flex;align-items:center;justify-content:center;gap:5px}
+.tm-tab.on{background:rgba(232,180,74,.16);border-color:rgba(232,180,74,.55);color:#ffd98a}
+.tm-tab i{font-style:normal;font-size:11px;opacity:.7;font-weight:500}
+
+/* ========== 挂件网格 ========== */
+.tm-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px}
+.tm-item{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;padding:6px;
+  transition:transform .18s cubic-bezier(.32,.72,0,1),border-color .18s}
+.tm-item:active{transform:scale(.955)}
+.tm-item.on{border-color:rgba(232,180,74,.85);box-shadow:0 0 0 1px rgba(232,180,74,.5),0 6px 18px rgba(217,119,6,.28);
+  background:rgba(232,180,74,.12)}
+/* 统一圆框：图片 / 视频首帧 / 音乐封面都套这个，视觉才一致 */
+.tm-round{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0a1730;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.tm-round img,.tm-round video{width:100%;height:100%;object-fit:cover;display:block}
+.tm-round .tm-play{position:absolute;inset:0;display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.42))}
+.tm-round .tm-play svg{width:20px;height:20px;color:#fff;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}
+.tm-name{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 4px;font-size:10.5px;color:#fff;
+  text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.68));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 上传进度：贴在缩略图底部的一条金线，不额外占位置 */
+.tm-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#e8b44a,#ffd166);
+  width:0;transition:width .25s ease;box-shadow:0 0 8px rgba(232,180,74,.7)}
+.tm-badge{position:absolute;top:5px;right:5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  font-size:10px;font-weight:700;display:grid;place-items:center;color:#fff;line-height:1}
+.tm-badge.err{background:#e63946}
+.tm-badge.wait{background:#d97706}
+.tm-badge.ok{background:#22a06b}
+
+/* 加号格 */
+.tm-add{border-style:dashed!important;border-color:rgba(232,180,74,.42)!important;background:rgba(232,180,74,.05)!important;
+  flex-direction:column;gap:4px}
+.tm-add span{font-size:11px;color:rgba(255,217,138,.9)}
+.tm-add svg{width:20px;height:20px;color:#e8b44a;stroke:#e8b44a}
+
+/* ========== 定时挂上 ========== */
+.tm-sched{margin-top:14px;padding:12px 14px;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.tm-sched .tm-srow{display:flex;align-items:center;gap:10px}
+.tm-sched b{font-size:13px;color:#fff;font-weight:600}
+.tm-sched p{margin:3px 0 0;font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.5}
+.tm-switch{position:relative;width:42px;height:24px;flex:0 0 42px;margin-left:auto}
+.tm-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.tm-switch i{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.18);transition:background .22s}
+.tm-switch i::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:transform .22s cubic-bezier(.32,.72,0,1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tm-switch input:checked + i{background:linear-gradient(135deg,#e8b44a,#d97706)}
+.tm-switch input:checked + i::after{transform:translateX(18px)}
+.tm-dt{width:100%;box-sizing:border-box;margin-top:9px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.1);color:#fff;padding:10px 12px;font-size:13.5px;outline:none;
+  color-scheme:dark;display:none}
+.tm-dt.show{display:block}
+
+/* ========== 树上的多媒体挂件 ========== */
+.tm-orn{position:absolute;width:60px;height:60px;transform:translate(-50%,-50%);cursor:pointer;
+  animation:tm-drop .62s cubic-bezier(.34,1.42,.5,1) both}
+@keyframes tm-drop{0%{transform:translate(-50%,-260%) scale(.55);opacity:0}
+  62%{transform:translate(-50%,-50%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+.tm-orn .ring{position:absolute;inset:-3px;border-radius:50%;
+  background:conic-gradient(from 210deg,rgba(255,217,138,.95),rgba(232,180,74,.35),rgba(255,217,138,.95));
+  opacity:.9;animation:tm-spin 7s linear infinite}
+@keyframes tm-spin{to{transform:rotate(360deg)}}
+.tm-orn .core{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0a1730;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(10,23,48,.9)}
+.tm-orn .core img,.tm-orn .core video{width:100%;height:100%;object-fit:cover;display:block}
+.tm-orn .core .pico{position:absolute;inset:0;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,rgba(232,180,74,.42),rgba(6,13,31,.85))}
+.tm-orn .core .pico svg{width:24px;height:24px;color:#ffd166}
+.tm-orn .core .lbl{position:absolute;left:0;right:0;bottom:0;font-size:9px;text-align:center;color:#fff;
+  padding:8px 2px 2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 定时未到：不上树，只在"待揭晓"区显示 */
+.tm-orn.pending{animation:none;opacity:.92}
+.tm-orn.pending .core img{filter:grayscale(.35) brightness(.85) blur(1.2px)}
+.tm-orn.pending::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:rgba(6,13,31,.28);border:1px dashed rgba(255,217,138,.6)}
+.tm-orn.pending .lbl{background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));color:#ffd98a;font-weight:600}
+
+/* ========== 播放器（点开挂件） ========== */
+.tm-player{position:fixed;inset:0;z-index:149600;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,8,18,.86);backdrop-filter:blur(10px);opacity:0;transition:opacity .22s}
+.tm-player.on{opacity:1}
+.tm-player .box{width:min(88vw,420px);border-radius:18px;overflow:hidden;background:#0a1730;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.tm-player video{width:100%;display:block;background:#000}
+.tm-player .abar{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;font-size:13px}
+.tm-player .abar svg{width:22px;height:22px;color:#ffd166;flex:0 0 22px}
+.tm-player .abar .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-player .abar .x{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);border:0;
+  color:#fff;display:grid;place-items:center;cursor:pointer}
+
+/* ========== 空态 ========== */
+.tm-empty{grid-column:1/-1;padding:26px 10px;text-align:center;color:rgba(255,255,255,.45);font-size:12.5px;line-height:1.7}
+.tm-empty svg{width:32px;height:32px;opacity:.45;margin-bottom:8px}
+/* v1.23.30 融入小聊圣诞树：金色#e8b44a→#d97706 玻璃卡 深蓝底 无主站紫蓝 */
+.xt-media-tabs{display:flex;gap:8px;margin:8px 0}
+.xt-media-tabs button{flex:1;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 6px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.xt-media-tabs button.on{background:linear-gradient(135deg,#e8b44a,#d97706);color:#3a2403;border-color:#e8b44a;font-weight:700}
+.xt-media-tabs svg{width:16px;height:16px}
+.xt-media-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.xt-media-cell{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:15px;color:#fff;padding:8px 4px 6px;cursor:pointer;position:relative;font-size:11px}
+.xt-media-cell.on{border-color:#e8b44a;background:rgba(232,180,74,.16)}
+.xt-orn-frame{width:64px;height:64px;margin:0 auto;position:relative;border-radius:50%;padding:2px}
+.xt-orn-frame:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#e8b44a,#d97706,#ffe9a8,#e8b44a);animation:xtRingSpin 7s linear infinite}
+@keyframes xtRingSpin{to{transform:rotate(360deg)}}
+.xt-orn-frame .core{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#12233f,#0a1730);display:grid;place-items:center;color:#ffd98a;position:relative}
+.xt-orn-frame .core img{width:100%;height:100%;object-fit:cover;display:block}
+.xt-orn-frame .core svg{width:26px;height:26px}
+.xt-orn-frame.pending-reveal{background:none;border:2px dashed #e8b44a;animation:none}
+.xt-orn-frame.pending-reveal .core{filter:blur(2px) brightness(.75)}
+.xt-media-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);border-radius:0 0 15px 15px;overflow:hidden}
+.xt-media-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8b44a,#d97706);transition:width .18s ease}
+.xt-media-status{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#ffe9a8;font-size:10.5px}
+.xt-media-status.ok{color:#b7f0c2}.xt-media-status.reject{color:#ffb3c1}
+.xt-tree-media-orn{width:52px;height:52px}
+.xt-tree-media-orn .xt-orn-frame{width:52px;height:52px}
+.xt-sheet-media{width:100%;max-height:300px;object-fit:contain;border-radius:16px;background:#060d1f;display:block}
+.xt-glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+.xt-scene-photo .xt-sign{right:3.2%;bottom:14.2%;width:23%;min-height:11%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px}
+@media(max-width:430px){.xt-orn-frame{width:56px;height:56px}.xt-tree-media-orn .xt-orn-frame{width:44px;height:44px}}

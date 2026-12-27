@@ -1,0 +1,267 @@
+/* ============================================================
+   motion1303 · UI 动画美术升级（最后加载的覆盖层，只加不删）
+   取向：留白、细线、低饱和；动效 150–300ms，
+   统一缓动 cubic-bezier(0.2,0,0,1)（无回弹、无弹簧过冲）。
+   边界：不改布局尺寸体系、不改主题色——石墨黑默认与
+   「主题只换强调色」仍由 theme-color.js 内联变量决定，
+   本层不重定义 --accent / --xc77-accent，只用中性细线与
+   transform/opacity 动效。二级 .page 维持 compute1284 的
+   animation:none（防 display 切换重播闪烁），仅主 Tab
+   三页（pageChats/pageWxdiscover/pageSettings，与
+   back-stack ROOT_PAGES 同口径）播切换动效。
+   用户动画模式（anim-none/fast/bouncy、lite）与系统
+   prefers-reduced-motion 在文件末尾逐项保真，不被本层吞掉。
+   ============================================================ */
+
+/* ---------- 1. 令牌 ---------- */
+:root {
+  --xc-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --xc-dur-btn: 120ms;    /* 按钮反馈 */
+  --xc-dur-msg: 180ms;    /* 消息气泡 */
+  --xc-dur-modal: 220ms;  /* 弹窗 / 弹层 */
+  --xc-dur-card: 240ms;   /* 发现页卡片 */
+  --xc-dur-tab: 260ms;    /* 主 Tab 切换 */
+  --xc-hairline: rgba(0, 0, 0, 0.08); /* 分割线：1px 细线 */
+}
+/* 深色：黑 8% 在深底上不可见，等效换白 10%（三口径同 v1177/fix1300，
+   显式浅色 data-colormode="light" 恒优先） */
+html[data-xc-dark="1"]:not([data-colormode="light"]),
+html[data-colormode="dark"],
+html[data-theme="dark"]:not([data-colormode="light"]) {
+  --xc-hairline: rgba(255, 255, 255, 0.10);
+}
+
+/* ---------- 2. 关键帧（只动 transform / opacity） ---------- */
+@keyframes xcTabIn {   /* Tab 切换：位移 16px + 淡入 */
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes xcMsgIn {   /* 消息气泡：下方 6px 淡入（去旧 bubbleIn 的 scale） */
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes xcCardIn {  /* 发现页卡片：淡入上移 8px */
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes xcModalIn { /* 居中弹窗：轻微上浮 + 淡入，无过冲 */
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes xcSheetIn { /* 贴底弹层：下方 16px 升起 + 淡入 */
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes xcFadeIn {  /* 纯透明度（遮罩 / reduced-motion 共用） */
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- 3. 主 Tab 切换（260ms） ----------
+   switchNav 以 .hidden(display:none) 切换三页，重新显示即重播；
+   !important 是为压过 compute1284 的 .page{animation:none!important}，
+   anim-none/fast/bouncy/lite 在 §10 逐项恢复。通讯录与消息共用
+   pageChats、同帧摘戴 .hidden 不重播（纯 CSS 无解，不动 JS）。 */
+#pageChats, #pageWxdiscover, #pageSettings {
+  animation: xcTabIn var(--xc-dur-tab) var(--xc-motion-ease) both !important;
+}
+/* 底导选中态只变色重、不跳动；按下 120ms 轻缩 */
+.wx-tabs button, .wx-rail-btn {
+  transition: transform var(--xc-dur-btn) var(--xc-motion-ease),
+              opacity var(--xc-dur-btn) var(--xc-motion-ease),
+              color var(--xc-dur-btn) var(--xc-motion-ease);
+  /* v1177 全局 *{transition-property:transform,opacity!important}
+     会吞掉 color 过渡，这里以更高特异性把 color 补回 */
+  transition-property: transform, opacity, color !important;
+}
+.wx-tabs button:active, .wx-rail-btn:active { transform: scale(0.96); }
+
+/* ---------- 4. 消息气泡（180ms，下方 6px） ---------- */
+.msg-row, .system-line {
+  animation: xcMsgIn var(--xc-dur-msg) var(--xc-motion-ease) both;
+}
+
+/* ---------- 5. 发现页卡片（240ms，淡入上移 8px） ----------
+   八格入口逐格错峰 16ms；分组卡在页动效后 40ms 跟进，
+   避免与 Tab 位移同帧叠满。发现笔记卡随渲染插入即播。 */
+#pageWxdiscover .disc-hot-cell1292,
+#pageWxdiscover .wx-group {
+  animation: xcCardIn var(--xc-dur-card) var(--xc-motion-ease) 40ms both;
+}
+#pageWxdiscover .disc-hot-cell1292:nth-child(2) { animation-delay: 56ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(3) { animation-delay: 72ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(4) { animation-delay: 88ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(5) { animation-delay: 104ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(6) { animation-delay: 120ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(7) { animation-delay: 136ms; }
+#pageWxdiscover .disc-hot-cell1292:nth-child(8) { animation-delay: 152ms; }
+#pageDiscover .note-card {
+  animation: xcCardIn var(--xc-dur-card) var(--xc-motion-ease) both;
+}
+#pageDiscover .note-card:nth-child(2) { animation-delay: 24ms; }
+#pageDiscover .note-card:nth-child(3) { animation-delay: 48ms; }
+#pageDiscover .note-card:nth-child(4) { animation-delay: 72ms; }
+#pageDiscover .note-card:nth-child(5) { animation-delay: 96ms; }
+#pageDiscover .note-card:nth-child(6) { animation-delay: 120ms; }
+
+/* ---------- 6. 弹窗 / 弹层（220ms） ---------- */
+.modal { animation: xcModalIn var(--xc-dur-modal) var(--xc-motion-ease) both; }
+.ui-sheet, .pin-sheet, .emoji-panel {
+  animation: xcSheetIn var(--xc-dur-modal) var(--xc-motion-ease) both;
+}
+.modal-mask, .ui-mask, .pin-mask {
+  animation: xcFadeIn var(--xc-dur-modal) var(--xc-motion-ease) both;
+}
+.toast {
+  transition: opacity var(--xc-dur-msg) var(--xc-motion-ease),
+              transform var(--xc-dur-msg) var(--xc-motion-ease);
+}
+
+/* ---------- 7. 按钮与行反馈（120ms） ---------- */
+button {
+  transition: transform var(--xc-dur-btn) var(--xc-motion-ease),
+              opacity var(--xc-dur-btn) var(--xc-motion-ease),
+              background-color var(--xc-dur-btn) var(--xc-motion-ease),
+              color var(--xc-dur-btn) var(--xc-motion-ease),
+              border-color var(--xc-dur-btn) var(--xc-motion-ease);
+}
+button:active { transform: scale(0.97); }
+/* 常用按钮把底色/字色过渡从 v1177 的全局限制里补回（特异性高于 *）；
+   业务组件自带 transition 的类名按钮不在此列，不被改写 */
+button.primary, button.ghost, .icon-btn, .ui-btn, .nav-btn,
+.tab, .disc-tabs .tab-btn, .disc-hot-cell1292, .pg-back, .pg-x {
+  transition-property: transform, opacity, background-color, color, border-color !important;
+}
+.list-item, .wx-entry, .wx-entry2 {
+  transition: background-color var(--xc-dur-btn) var(--xc-motion-ease),
+              transform var(--xc-dur-btn) var(--xc-motion-ease),
+              opacity var(--xc-dur-btn) var(--xc-motion-ease);
+  transition-property: background-color, transform, opacity !important;
+}
+/* 键盘焦点：细描边跟随强调色，不加光晕阴影 */
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 8. 细线与去阴影堆叠 ----------
+   分割线统一 1px var(--xc-hairline)；卡片靠细线分界、
+   不再叠投影。弹窗只保留一层柔影托起层级（非堆叠）。
+   气泡装扮（body[data-bf]）是用户显式选择，特异性更高、不受影响。 */
+.wx-topbar, .chat-head, .me-bar {
+  border-bottom: 1px solid var(--xc-hairline);
+  box-shadow: none;
+}
+.wx-tabs {
+  border-top: 1px solid var(--xc-hairline);
+  box-shadow: none;
+}
+.wx-rail { border-right: 1px solid var(--xc-hairline); }
+.wx-group, .set-group, .me-card, .me-quick17, .me-wallet-big37, #featureHub,
+.note-card, .moment, .shop-card, .checkin-card, .redeem-card, .card,
+.disc-hot-cell1292, .disc22-search, .composer-main {
+  border: 1px solid var(--xc-hairline);
+  box-shadow: none;
+}
+.wx-group .wx-entry::after, .wx-entry2::after, .wx-row::after {
+  height: 1px;
+  background: var(--xc-hairline);
+}
+.msg-row .bubble {
+  border-color: var(--xc-hairline) !important;
+  box-shadow: none;
+}
+.msg-row.me .bubble { border-color: transparent !important; }
+.modal, .ui-sheet, .pin-sheet {
+  border: 1px solid var(--xc-hairline);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+html[data-xc-dark="1"]:not([data-colormode="light"]) .modal,
+html[data-xc-dark="1"]:not([data-colormode="light"]) .ui-sheet,
+html[data-xc-dark="1"]:not([data-colormode="light"]) .pin-sheet,
+html[data-colormode="dark"] .modal,
+html[data-colormode="dark"] .ui-sheet,
+html[data-colormode="dark"] .pin-sheet,
+html[data-theme="dark"]:not([data-colormode="light"]) .modal,
+html[data-theme="dark"]:not([data-colormode="light"]) .ui-sheet,
+html[data-theme="dark"]:not([data-colormode="light"]) .pin-sheet {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+input, textarea, select { border-color: var(--xc-hairline); }
+
+/* ---------- 9. 留白与低饱和（只动间距节奏，不动结构尺寸） ---------- */
+.wx-group { margin-bottom: 10px; }          /* 分组间多一口气（原 4px） */
+.disc-hot1292 { gap: 10px; margin-bottom: 12px; }
+.wx-glabel { padding-top: 20px; }
+.disc-hot-ic1292 { filter: saturate(0.82); } /* 八格 emoji 降饱和，与细线图标同调 */
+
+/* ---------- 10. 用户动画模式保真（须在本文件最后） ---------- */
+/* anim-none：真关。Tab 的 !important 需以更高特异性逐项收回 */
+body.anim-none #pageChats, body.anim-none #pageWxdiscover,
+body.anim-none #pageSettings, body.anim-none .msg-row,
+body.anim-none .system-line, body.anim-none .modal,
+body.anim-none .ui-sheet, body.anim-none .pin-sheet,
+body.anim-none .emoji-panel, body.anim-none .modal-mask,
+body.anim-none .ui-mask, body.anim-none .pin-mask,
+body.anim-none #pageWxdiscover .disc-hot-cell1292,
+body.anim-none #pageWxdiscover .wx-group,
+body.anim-none #pageDiscover .note-card {
+  animation: none !important;
+}
+/* anim-fast / lite：Tab 时长压回其全局口径（其余元素已被
+   style.css 的 body.anim-fast/lite * !important 规则覆盖） */
+body.anim-fast #pageChats, body.anim-fast #pageWxdiscover,
+body.anim-fast #pageSettings { animation-duration: 80ms !important; }
+body.lite:not(.anim-user) #pageChats,
+body.lite:not(.anim-user) #pageWxdiscover,
+body.lite:not(.anim-user) #pageSettings { animation-duration: 0.12s !important; }
+/* anim-bouncy：用户显式选的弹性手感保留，只换时长/曲线变量 */
+body.anim-bouncy #pageChats, body.anim-bouncy #pageWxdiscover,
+body.anim-bouncy #pageSettings, body.anim-bouncy .msg-row,
+body.anim-bouncy .system-line, body.anim-bouncy .modal,
+body.anim-bouncy .ui-sheet, body.anim-bouncy .pin-sheet,
+body.anim-bouncy #pageWxdiscover .disc-hot-cell1292,
+body.anim-bouncy #pageWxdiscover .wx-group,
+body.anim-bouncy #pageDiscover .note-card {
+  animation-duration: var(--ad) !important;
+  animation-timing-function: var(--ae) !important;
+}
+
+/* ---------- 11. prefers-reduced-motion：只保留透明度 ----------
+   位移/缩放全部撤掉，仅 150ms 淡入；按钮按下不缩放、
+   过渡只走透明度与颜色。特异性高于 fix1268/style 的
+   *{animation-duration:.01ms!important} 全局压制，
+   但不复活本层之外的任何动画。anim-none 仍优先（§10 特异性更高）。 */
+@media (prefers-reduced-motion: reduce) {
+  #pageChats, #pageWxdiscover, #pageSettings,
+  .msg-row, .system-line, .modal, .ui-sheet, .pin-sheet, .emoji-panel,
+  .modal-mask, .ui-mask, .pin-mask,
+  #pageWxdiscover .disc-hot-cell1292, #pageWxdiscover .wx-group,
+  #pageDiscover .note-card {
+    animation-name: xcFadeIn !important;
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    animation-timing-function: linear !important;
+  }
+  /* anim-bouncy 的时长/曲线 !important 特异性更高，reduced 须逐项压回 */
+  body.anim-bouncy #pageChats, body.anim-bouncy #pageWxdiscover,
+  body.anim-bouncy #pageSettings, body.anim-bouncy .msg-row,
+  body.anim-bouncy .system-line, body.anim-bouncy .modal,
+  body.anim-bouncy .ui-sheet, body.anim-bouncy .pin-sheet,
+  body.anim-bouncy #pageWxdiscover .disc-hot-cell1292,
+  body.anim-bouncy #pageWxdiscover .wx-group,
+  body.anim-bouncy #pageDiscover .note-card {
+    animation-name: xcFadeIn !important;
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    animation-timing-function: linear !important;
+  }
+  button, .wx-tabs button, .wx-rail-btn,
+  .list-item, .wx-entry, .wx-entry2, .toast {
+    transition-property: opacity, background-color, color, border-color !important;
+    transition-duration: var(--xc-dur-btn) !important;
+  }
+  button:active, .wx-tabs button:active, .wx-rail-btn:active {
+    transform: none;
+  }
+}

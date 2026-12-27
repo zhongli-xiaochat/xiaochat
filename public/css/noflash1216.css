@@ -1,0 +1,28 @@
+/* v1.21.6 全站消闪：行情/交易/竞速/外汇/理财等列表刷新只静默改数字，
+   不闪底色、不跳动、不脉冲、不颜色过渡。最后加载压过历轮动画。 */
+/* 价格跳动底色闪（交易/竞速/外汇） */
+.t118-tick-up,.t118-tick-down,.a86-tick-up,.a86-tick-down,.f87-tick-up,.f87-tick-down{
+  animation:none!important;background:transparent!important}
+/* 股票状态图标/行脉冲/暴涨闪 */
+#pageStock .xc-live-ic svg,#pageStock .stk-row.xc-pulse-surge,#pageStock .stk-row.xc-pulse-plunge,
+.xc-anim-up svg,.xc-anim-down svg,.xc-anim-flat svg,.xc-anim-surge svg,.xc-anim-plunge svg{
+  animation:none!important}
+#pageStock .stk-row.xc-pulse-up,#pageStock .stk-row.xc-pulse-down{box-shadow:none!important}
+/* 实时圆点脉冲 */
+.a86-live i,.f87-live i,.t118-stab-dot{animation:none!important;opacity:1!important}
+/* 行/价格/涨跌颜色过渡（过渡会造成一闪一闪的观感） */
+.t118-row,.t118-price,.t118-chg,.t118-d-price,.t118-d-chg,
+.a86-row,.f87-row,#pageStock .stk-row,#pageStock .stk-px116,#pageStock .stk-pc116,
+#pageStock .stk-num,.xc-heat,.xc-volbar i{
+  transition:none!important}
+/* 行情页入场动画（整页重绘时反复播=闪）只保留弹窗类 */
+.trade118-layer,.a86-layer,.f87-layer,.w86-layer,.l83-layer,.e20-layer,.eq-layer{animation:none!important}
+/* v1.21.6 聊天窗：快捷短语单行横滑不重叠（旧版 wrap+长短语挤压重叠） */
+.ai27-chips{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  padding:6px 10px 2px;max-height:40px}
+.ai27-chips::-webkit-scrollbar{display:none}
+.ai27-chip{flex:none!important;white-space:nowrap;max-width:72vw;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+/* 输入框下大空白：消息页 84px 底距在聊天窗打开时去掉，composer 只留安全区 */
+#pageChats:has(#chatPanel:not(.hidden)){padding-bottom:0!important}
+#chatPanel .composer{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;margin-bottom:0!important}
+#chatPanel{padding-bottom:0!important}

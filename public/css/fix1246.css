@@ -1,0 +1,82 @@
+/* v1.23.16 设计token（报告05）+ 40条/30条界面修复 */
+:root{
+ --primary-50:#eeeefc;--primary-100:#dcdcf9;--primary-300:#a3a3ee;--primary-500:#5b5bd6;--primary-600:#4a4ac4;--primary-700:#3a3aa3;
+ --gray-0:#fff;--gray-25:#fafafa;--gray-50:#f4f5f7;--gray-100:#eceef1;--gray-200:#e3e5ea;--gray-300:#d0d3da;--gray-400:#a8adb8;
+ --gray-500:#8a8f9a;--gray-600:#5c5c66;--gray-700:#3d3d45;--gray-800:#26262c;--gray-900:#1a1a1e;--gray-950:#0f0f12;
+ --up:#e8453c;--down:#1a9e55;--warning:#f59e0b;--info:#3b82f6;--danger:#dc2626;--gold:#d4a017;--gold-lt:#f5d78a;
+ --text-1:var(--gray-900);--text-2:#5c5c66;--text-3:#8a8a94;--text-4:#a8adb8;
+ --surface:#fff;--bg:var(--gray-50);--bg-card:var(--gray-0);--bg-sunken:var(--gray-100);
+ --fs-11:11px;--fs-13:13px;--fs-15:15px;--fs-17:17px;--fs-20:20px;--fs-24:24px;--fs-32:32px;--fs-44:44px;
+ --lh-tight:1.25;--lh-base:1.5;--lh-loose:1.7;--fw-normal:400;--fw-medium:500;--fw-semi:600;--fw-bold:700;
+ --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
+ --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-full:999px;
+ --sh-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.08);
+ --sh-2:0 4px 12px rgba(16,24,40,.08),0 2px 4px rgba(16,24,40,.04);
+ --sh-3:0 12px 32px rgba(16,24,40,.14),0 4px 8px rgba(16,24,40,.06);
+ --shadow-1:var(--sh-1);
+ --ease-out:cubic-bezier(.22,.61,.36,1);--ease-in:cubic-bezier(.55,.06,.68,.19);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+ --dur-fast:120ms;--dur-base:200ms;--dur-slow:320ms;--dur-drama:600ms;
+ --z-nav:900;--z-mask:1000;--z-sheet:1001;--z-toast:1100;
+}
+[data-theme="dark"],body.dark,.dark-mode{
+ --gray-900:#f2f3f5;--gray-800:#e0e2e7;--gray-700:#c3c6cd;--gray-600:#9a9ea8;--gray-500:#7a7f8a;--gray-400:#5d616b;
+ --gray-300:#3a3d45;--gray-200:rgba(255,255,255,.08);--gray-100:rgba(255,255,255,.05);--gray-50:#141417;--gray-0:#1c1c1e;
+ --surface:#fff;--bg:#0f0f12;--bg-card:#1c1c1e;--bg-sunken:#141417;--text-1:#f2f3f5;--text-2:#9a9ea8;--text-3:#7a7f8a;--text-4:#5d616b;
+ --primary-500:#7878e8;--sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 4px 12px rgba(0,0,0,.5);--sh-3:0 12px 32px rgba(0,0,0,.6);
+}
+/* 深色弹窗跟随（要求37） */
+[data-theme="dark"] .modal,[data-theme="dark"] .sheet,body.dark .modal{background:#1c1c1e!important;color:#f2f3f5!important}
+.num,.price,.amount,.balance,.pct-up,.pct-down{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+button:active,.btn:active{transform:scale(.97);transition:transform var(--dur-fast) var(--ease-out)}
+/* 涨跌纯文字色，只有涨停跌停加底（要求27） */
+.pct-up{color:var(--up)!important;background:transparent!important}
+.pct-down{color:var(--down)!important;background:transparent!important}
+.at-limit-up{background:var(--up)!important;color:#fff!important;border-radius:var(--r-sm);padding:1px 5px}
+.at-limit-down{background:var(--down)!important;color:#fff!important;border-radius:var(--r-sm);padding:1px 5px}
+/* 行情行56px/三列/灰首字标（要求28） */
+.quote-row,.stk-row,.t118-row{min-height:56px!important}
+.quote-avatar{background:#eef0f3!important;color:#5c5c66!important;border-radius:6px!important;width:24px;height:24px;font-size:12px}
+/* 分类pill选中紫蓝（要求30）；tab字号（31） */
+.pill.on,.chip.on,.tab.on,.l83-chipbtn.on{background:var(--primary-500)!important;color:#fff!important}
+.trade-tabs button,.t118-tabs button{font-size:14px!important}
+/* 字段label在外不叠字（要求33） */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:13px;color:var(--text-2);font-weight:500}
+.field-input{height:44px;padding:0 12px;font-size:15px;color:var(--text-1);background:var(--bg-card);border:1px solid var(--gray-200);border-radius:var(--r-md)}
+.field-input::placeholder{color:#b0b3ba}
+/* 主按钮紫蓝，禁绿按钮（要求35） */
+.btn-primary,.primary{background:var(--primary-500);color:#fff}
+#lnGo{background:var(--primary-500)!important;color:#fff!important}
+/* 人脸页标题对比度（要求38/39/40） */
+.page-title{color:var(--text-1)!important;font-size:18px;font-weight:600}
+.card-title{color:var(--text-1)!important;font-size:15px;font-weight:600}
+.card-desc{color:var(--text-2)!important;font-size:13px;line-height:1.6}
+.page-wrap{max-width:880px;margin:0 auto;padding:24px 20px}
+/* 关闭按钮统一44px（要求24） */
+.pg-x,.modal-close{min-width:44px;min-height:44px;color:var(--text-2)}
+/* 骨架屏/图片尺寸防跳动（30条#8/#25） */
+.skeleton{background:linear-gradient(90deg,var(--gray-100),var(--gray-50),var(--gray-100));background-size:200% 100%;animation:sk1246 1.2s infinite;border-radius:var(--r-md);min-height:56px}
+@keyframes sk1246{to{background-position:-200% 0}}
+img{max-width:100%} img[width]{height:auto}
+/* 开奖球落下（30条#1/#29） */
+@keyframes ball-drop1246{0%{transform:translateY(-120px) scale(.6);opacity:0}70%{transform:translateY(4px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1)}}
+.l83-dball.settle{animation:ball-drop1246 480ms var(--ease-spring)}
+.gold-particle1246{position:fixed;inset:0;pointer-events:none;z-index:var(--z-toast);
+ background:radial-gradient(circle at 50% 40%,rgba(212,160,23,.35),transparent 55%)}
+/* 我的页4金刚+分组折叠（要求18） */
+.me-king1246{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.me-king1246 button{display:flex;align-items:center;gap:10px;padding:16px;border:0;border-radius:var(--r-lg);
+ background:var(--bg-card);color:var(--text-1);box-shadow:var(--sh-1);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.me-fin1246{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.me-fin1246 button{padding:12px 4px;border:0;border-radius:var(--r-md);background:var(--bg-card);color:var(--text-1);
+ box-shadow:var(--sh-1);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.me-group-title37{cursor:pointer}
+.set-section.collapsed1246{display:none}
+.sim-note1246{font-size:12px;color:var(--text-2);margin:6px 0}
+.virt-badge1246{position:fixed;right:8px;bottom:72px;z-index:var(--z-nav);font-size:11px;padding:3px 8px;border-radius:999px;
+ background:var(--gray-100);color:var(--text-2);border:0;cursor:pointer}
+.wallet-stack1246{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0;background:var(--gray-100)}
+.wallet-stack1246 i{display:block;height:100%}
+.chan-off1246{opacity:.45}
+.stab-line1246{height:28px;overflow:hidden;display:flex;align-items:center;font-size:13px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,0 +1,7 @@
+/* v1.23.50 前台显示兜底：弹窗不溢出、表格横滚、关闭按钮可见可点、长词不撑破 */
+.modal,.sheet,.dialog,.popup{max-width:min(680px,calc(100vw - 20px))!important;box-sizing:border-box}
+.modal img,.sheet img{max-width:100%;height:auto}
+/* v1.23.56 表格保持 table 布局，横滚由包裹层承担 */
+button[class*="close"],.pc-close,.modal-close{min-width:38px;min-height:38px}
+.accent-dot{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+img{max-width:100%}

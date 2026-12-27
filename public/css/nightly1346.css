@@ -1,0 +1,250 @@
+/* 小聊夜间层 1346（2026-12-27 夜间，5.0.185→5.0.234）
+   借鉴只学思路：Apple Liquid Glass 两层模型/滚动边缘/三无障碍降级；
+   Material3 导航栏标签常显选中胶囊/48dp；Rocket.Chat 五态与错误三段式；液态玻璃配方。
+   内容层克制保可读，控件层玻璃；窄屏360/390/430、低配与 reduced 降级。 */
+:root{--xc-tabbar-h:64px;--xc-glass:rgba(255,255,255,.72);--xc-glass-brd:rgba(255,255,255,.65);
+--xc-card:rgba(255,255,255,.92);--xc-ink:#1c1e24;--xc-sub:#6b7280;--xc-accent:#2f6fed;
+--xc-up:#d92d20;--xc-down:#079455;--xc-radius:18px}
+@media (prefers-color-scheme:dark){:root{--xc-glass:rgba(32,34,42,.72);--xc-glass-brd:rgba(255,255,255,.16);
+--xc-card:rgba(38,40,50,.94);--xc-ink:#f2f3f7;--xc-sub:#a6abb8}}
+html[data-xc-dark="1"]{--xc-glass:rgba(32,34,42,.72);--xc-glass-brd:rgba(255,255,255,.16);
+--xc-card:rgba(38,40,50,.94);--xc-ink:#f2f3f7;--xc-sub:#a6abb8}
+
+/* v200 三态卡：loading/empty/error 区分，错误带下一步 */
+.xc-state{margin:18px 16px;padding:22px 18px;border-radius:var(--xc-radius);background:var(--xc-card);
+border:1px solid var(--xc-glass-brd);text-align:center;color:var(--xc-ink);line-height:1.6}
+.xc-state .xc-state-t{font-size:16px;font-weight:600;margin-bottom:6px}
+.xc-state .xc-state-d{font-size:13px;color:var(--xc-sub)}
+.xc-state[data-kind="error"]{border-color:rgba(217,45,32,.45)}
+.xc-state button{margin-top:14px;min-height:48px;padding:0 22px;border:0;border-radius:999px;
+background:var(--xc-accent);color:#fff;font-size:15px}
+.xc-skeleton{border-radius:14px;background:linear-gradient(100deg,rgba(127,127,127,.14) 40%,rgba(127,127,127,.26) 50%,rgba(127,127,127,.14) 60%);
+background-size:200% 100%;animation:xc-shine 1.4s infinite}
+@keyframes xc-shine{to{background-position:-200% 0}}
+
+/* v201 顶栏滚动边缘：滚动态玻璃加深+底影，未滚透明 */
+header,.topbar,.page-head,.xc-topbar{transition:background .25s,box-shadow .25s}
+html.xc-scrolled header,html.xc-scrolled .topbar,html.xc-scrolled .page-head{
+background:var(--xc-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+box-shadow:0 1px 0 var(--xc-glass-brd),0 8px 24px rgba(0,0,0,.06)}
+
+/* v187/v203 弹窗：玻璃、圆角、安全区、焦点环 */
+.modal,.dialog,.sheet,.popup,[role="dialog"]{border-radius:22px!important}
+.modal-box,.dialog-box,.sheet-body{max-height:calc(100dvh - 48px);overflow:auto;
+padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+[role="dialog"]:focus-visible,.modal button:focus-visible,.dialog button:focus-visible{
+outline:3px solid var(--xc-accent);outline-offset:2px}
+
+/* v204 底导 Material3：标签常显、选中胶囊、48px 触控 */
+.tabbar,.bottom-nav,.tab-bar{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+background:var(--xc-glass)!important;border-top:1px solid var(--xc-glass-brd);
+padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a,.tabbar button,.bottom-nav a,.bottom-nav button{min-height:52px;min-width:56px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabbar .active,.bottom-nav .active,.tabbar [aria-selected="true"]{border-radius:999px;
+background:rgba(47,111,237,.14);color:var(--xc-accent)}
+.tabbar span,.bottom-nav span{font-size:11px;line-height:1.2;white-space:nowrap}
+
+/* v205 底导不遮末行：JS 量高写变量，内容区留白 */
+main,.page,.content,.scroll-area{scroll-padding-bottom:calc(var(--xc-tabbar-h) + 24px)}
+body.xc-has-tabbar main,body.xc-has-tabbar .page{padding-bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 16px)}
+
+/* v206 行情原地改数：等宽数字、只变字色不闪底 */
+.price,.quote,.stock-price,.market-num,[class*="price"]{font-variant-numeric:tabular-nums;
+transition:color .35s}
+.xc-num-up{color:var(--xc-up)!important}.xc-num-down{color:var(--xc-down)!important}
+
+/* v207 聊天新消息胶囊（JS 注入，看历史时不拽底） */
+.xc-newmsg{position:fixed;left:50%;transform:translateX(-50%);z-index:130;
+bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 76px);min-height:44px;padding:0 18px;
+border:1px solid var(--xc-glass-brd);border-radius:999px;background:var(--xc-glass);color:var(--xc-ink);
+-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 28px rgba(0,0,0,.16);font-size:14px}
+
+/* v208 聊天输入栏玻璃+安全区+发送钮 */
+.chat-input,.composer,.input-bar{-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+background:var(--xc-glass)!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.chat-input button,.composer button,.send-btn{min-width:48px;min-height:48px;border-radius:999px}
+.chat-input textarea,.composer textarea,.chat-input input{border-radius:999px;min-height:44px}
+
+/* v209 钱包余额：等宽、更新时间小字 */
+.balance,.wallet-balance,[class*="balance"]{font-variant-numeric:tabular-nums}
+.xc-balance-time{display:block;font-size:11px;color:var(--xc-sub);margin-top:2px;font-weight:400}
+
+/* v210 账单金额正负色（JS 标类） */
+.xc-amt-in{color:var(--xc-down);font-variant-numeric:tabular-nums}
+.xc-amt-out{color:var(--xc-ink);font-variant-numeric:tabular-nums}
+
+/* v211 卡片两层：内容近不透明、控件玻璃、按压回弹 */
+.card,.list-card,.panel-card{background:var(--xc-card);border:1px solid var(--xc-glass-brd);
+border-radius:var(--xc-radius);box-shadow:0 6px 22px rgba(20,24,40,.06)}
+.card:active,.list-card:active{transform:scale(.992)}
+.card,.list-card{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+
+/* v212 搜索框清空钮（JS 注入） */
+.xc-search-wrap{position:relative}
+.xc-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;
+border:0;border-radius:999px;background:transparent;color:var(--xc-sub);font-size:18px}
+.search-empty,.empty-result{text-align:center;color:var(--xc-sub);padding:28px 16px;line-height:1.7}
+
+/* v213 图片查看器：可捏合、关闭钮玻璃44 */
+.img-viewer img,.photo-viewer img,.viewer img{touch-action:pinch-zoom;max-width:100dvw;max-height:100dvh;object-fit:contain}
+.img-viewer .close,.photo-viewer .close,.viewer-close{min-width:44px;min-height:44px;border-radius:999px;
+background:var(--xc-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+/* v214 列表行：内缩分隔、行高、按压态 */
+.list-item,.row-item,.cell{min-height:54px}
+.list-item+.list-item,.cell+.cell{border-top:1px solid rgba(127,127,127,.14)}
+.list-item:active,.cell:active{background:rgba(127,127,127,.08)}
+
+/* v215 空卡隐藏（JS 标类） */
+.xc-empty-card{display:none!important}
+
+/* v216 表单：聚焦环、眼睛钮、必填 */
+input,textarea,select{font-size:16px} /* 防 iOS 聚焦自动放大 */
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(47,111,237,.55);outline-offset:1px}
+.pwd-eye,.eye-btn,[aria-label*="显示密码"],[aria-label*="隐藏密码"]{min-width:44px;min-height:44px}
+.required,.req-star{color:var(--xc-up)}
+
+/* v217 开关不只靠颜色：开有勾、关有横 */
+.switch,.toggle{position:relative;min-width:52px;min-height:44px}
+.switch[aria-checked="true"]::after,.toggle.on::after{content:"✓";position:absolute;right:8px;top:50%;
+transform:translateY(-50%);color:#fff;font-size:13px;font-weight:700}
+.switch[aria-checked="false"]::after,.toggle:not(.on)::after{content:"—";position:absolute;left:9px;top:50%;
+transform:translateY(-50%);color:var(--xc-sub);font-size:13px}
+
+/* v218 深色玻璃二轮 */
+@media (prefers-color-scheme:dark){
+ .card,.list-card,.modal,.dialog,.sheet{box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+ input,textarea,select{background:rgba(255,255,255,.06);color:var(--xc-ink);border-color:rgba(255,255,255,.14)}}
+html[data-xc-dark="1"] .card,html[data-xc-dark="1"] .modal{box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* v219 灵动岛/通知：关闭44、文案两行 */
+#island,.island,.notice-bar{border-radius:999px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#island button,.island button{min-width:44px;min-height:44px}
+
+/* v220 toast 避底导+堆叠 */
+.toast-wrap,.toast-container{bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 18px)!important;z-index:140}
+.toast{border-radius:14px;background:var(--xc-card);color:var(--xc-ink);border:1px solid var(--xc-glass-brd);
+box-shadow:0 12px 32px rgba(0,0,0,.16);max-width:min(92vw,420px)}
+
+/* v221 发现宫格 */
+.grid-item,.discover-item,.entry-item{min-height:76px}
+.grid-item .icon,.discover-item .icon,.entry-icon{border-radius:16px;background:var(--xc-glass);
+border:1px solid var(--xc-glass-brd);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.grid-item span,.discover-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.badge,.dot-badge{font-variant-numeric:tabular-nums}
+
+/* v222 通讯录索引条 */
+.alpha-index,.index-bar a,.letter-index a{min-width:28px;min-height:28px;display:flex;align-items:center;justify-content:center}
+.alpha-index .active,.letter-index .active{background:var(--xc-accent);color:#fff;border-radius:999px}
+
+/* v223 头像占位 */
+.avatar,.avatar-img{border-radius:999px;object-fit:cover;background:linear-gradient(135deg,#dbe7ff,#f3e8ff)}
+img.xc-img-broken{opacity:0}
+
+/* v224 我的页头部不溢出 */
+.profile-name,.my-name,.nickname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+.qr-btn,[aria-label*="二维码"]{min-width:44px;min-height:44px}
+
+/* v224 设置行 */
+.setting-row,.settings .cell{display:flex;align-items:center;gap:10px}
+.setting-value,.cell-value{margin-left:auto;color:var(--xc-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.danger,.danger-text{color:var(--xc-up)}
+
+/* v224 视频卡 */
+.video-card{border-radius:var(--xc-radius);overflow:hidden}
+.video-card .play-btn,.video-play{min-width:56px;min-height:56px;border-radius:999px;background:var(--xc-glass);
+-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.video-duration{font-variant-numeric:tabular-nums;border-radius:8px;padding:2px 7px;background:rgba(0,0,0,.55);color:#fff}
+
+/* v224 音乐播放 */
+.progress-bar,.seek-bar{min-height:28px;display:flex;align-items:center}
+.player-controls button,.music-controls button{min-width:56px;min-height:56px;border-radius:999px}
+.lyric-line{line-height:1.9}
+
+/* v224 云盘文件行 */
+.file-row,.drive-row{min-height:58px}
+.file-name,.drive-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-meta,.drive-meta{font-size:12px;color:var(--xc-sub);font-variant-numeric:tabular-nums}
+
+/* v224 上传进度 */
+.upload-progress,.progress-track{border-radius:999px;overflow:hidden}
+.upload-progress i,.progress-fill{transition:width .3s ease}
+.upload-pct{font-variant-numeric:tabular-nums}
+.upload-fail{color:var(--xc-up)}
+
+/* v224 游戏/象棋窄屏不溢出 */
+.chess-board,.board-wrap{max-width:min(94vw,560px);margin-inline:auto}
+.game-actions,.chess-actions{display:flex;flex-wrap:wrap;gap:10px}
+.game-actions button,.chess-actions button{min-height:48px;border-radius:999px;padding:0 18px}
+
+/* v224 行情表粘性表头+横滑+涨跌符号 */
+.table-wrap,.quote-table-wrap{overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+table th{position:sticky;top:0;background:var(--xc-card);z-index:2}
+.up,.rise{color:var(--xc-up)}.down,.fall{color:var(--xc-down)}
+.up::before,.rise::before{content:"▲ ";font-size:.72em}
+.down::before,.fall::before{content:"▼ ";font-size:.72em}
+
+/* v224 彩票选号球 */
+.ball,.lottery-ball{min-width:44px;min-height:44px;border-radius:999px;font-variant-numeric:tabular-nums}
+.ball.selected,.lottery-ball.selected{border:2px solid var(--xc-accent);box-shadow:0 0 0 3px rgba(47,111,237,.18)}
+
+/* v224 圣诞树 */
+.tree-tag,.ornament-label{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+background:var(--xc-glass);border-radius:999px;padding:3px 10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.countdown,.tree-countdown{font-variant-numeric:tabular-nums}
+
+/* v224 笔记卡防跳 */
+.note-card img,.notes-grid img{aspect-ratio:4/3;object-fit:cover;background:rgba(127,127,127,.12);width:100%}
+.note-card{border-radius:16px;overflow:hidden;background:var(--xc-card)}
+
+/* v224 商城 */
+.goods-price,.shop-price{font-variant-numeric:tabular-nums;font-weight:700}
+.goods-meta,.shop-meta{font-size:12px;color:var(--xc-sub)}
+.buy-btn{position:sticky;bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 10px);min-height:52px;border-radius:999px}
+
+/* v224 人脸取景框（只样式，不改识别） */
+.face-frame,.camera-frame{border-radius:28px;overflow:hidden}
+.face-guide,.camera-guide{line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.face-page button,.camera-page button{min-height:48px;border-radius:999px}
+
+/* v224 重复返回钮隐藏（JS 标类） */
+.xc-dup-back{display:none!important}
+
+/* v224 无障碍：对比/强制色/焦点 */
+@media (prefers-contrast:more){:root{--xc-glass:rgba(255,255,255,.96);--xc-sub:#3f4652}
+ .card,.modal,.tabbar{border-width:2px}}
+@media (forced-colors:active){.card,.modal,.tabbar,.toast{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+:focus-visible{outline:3px solid var(--xc-accent);outline-offset:2px}
+
+/* v224 窄屏 360/390/430 */
+@media (max-width:430px){
+ .grid,.discover-grid,.entry-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+ .modal-box,.dialog-box{width:min(92vw,480px)}
+ header .title,.topbar .title{max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:374px){
+ .grid,.discover-grid,.entry-grid{gap:6px}
+ .tabbar span,.bottom-nav span{font-size:10px}
+ .card,.list-card{border-radius:15px}}
+/* 低配/减少透明与动效降级 */
+@media (prefers-reduced-transparency:reduce){:root{--xc-glass:rgba(255,255,255,.97)}
+ .tabbar,header,.topbar,.chat-input{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){.card,.list-card{transition:none}.xc-skeleton{animation:none}
+ .upload-progress i,.progress-fill{transition:none}}
+@media (max-width:430px) and (prefers-reduced-motion:no-preference){
+ .tabbar,header{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}}
+
+/* v186-v199 走查修复样式（2026-12-27 浏览器走查） */
+.xc-ai-banner-close{float:right;width:44px;height:44px;border:0;background:transparent;font-size:18px;color:inherit}
+.wallet-modal,.wallet-sheet,.wallet-popup{background:var(--xc-card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.wallet-modal .wallet-actions,.wallet-sheet .wallet-actions{display:flex;flex-wrap:wrap;gap:10px}
+.wallet-actions button{writing-mode:horizontal-tb!important;white-space:nowrap;min-height:48px;padding:0 18px;border-radius:999px}
+.wallet-balance,.balance-amount{overflow:visible;text-overflow:clip;word-break:break-all}
+.christmas-page .back-btn,.tree-page .back-btn{min-width:44px;min-height:44px;border-radius:999px;background:var(--xc-glass)}
+.christmas-music,.tree-music{margin-bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 14px)!important}
+.christmas-title,.tree-title{padding-top:56px!important}
+.goods-title,.shop-title{line-height:1.35;position:static!important}
+.drive-page,.cloud-page{padding-bottom:calc(var(--xc-tabbar-h) + env(safe-area-inset-bottom) + 16px)}
+.ticket-page,.support-page,.workorder-page{max-width:100vw;overflow-x:hidden}
+.ticket-page table,.support-page table{display:block;overflow-x:auto;max-width:100%}
+.ticket-page .back-btn,.support-page .back-btn{min-width:44px;min-height:44px;flex:none}
