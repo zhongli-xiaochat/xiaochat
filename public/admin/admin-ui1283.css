@@ -1,0 +1,44 @@
+/* v1.23.50 后台 UI 升级层：全 92 页签统一可见升级，不改结构不砍功能。
+   覆盖侧栏/顶栏/卡片/表格/按钮/输入/标签/空态/移动端，内联样式页也尽量统一。 */
+:root{--xc1283-accent:#2456a6;--xc1283-accent2:#0b7c7b;/* 审计:原#0ea5a4白字仅3.03:1,压深后5.02:1 */--xc1283-bg:#eef2f7;--xc1283-card:#fff;--xc1283-text:#17233b;--xc1283-sub:#5b6b82;--xc1283-line:#dbe4ef;--xc1283-radius:16px;--xc1283-shadow:0 10px 30px rgba(23,35,59,.08)}
+@media (prefers-color-scheme:dark){:root{--xc1283-bg:#0b1220;--xc1283-card:#131c2e;--xc1283-text:#eef3fb;--xc1283-sub:#9fb0c7;--xc1283-line:#26344d;--xc1283-shadow:0 10px 30px rgba(0,0,0,.35)}}
+body{background:var(--xc1283-bg)!important;color:var(--xc1283-text)}
+.side{background:linear-gradient(180deg,#10233f,#173a63)!important;color:#dbeafe;box-shadow:4px 0 24px rgba(16,35,63,.25)}
+.side button{color:#c7d7ee!important;border-radius:12px!important;margin:2px 10px;width:calc(100% - 20px);text-align:left;transition:background .16s,color .16s,transform .16s}
+.side button:hover{background:rgba(255,255,255,.10)!important;color:#fff!important}
+.side button.active{background:linear-gradient(90deg,var(--xc1283-accent),var(--xc1283-accent2))!important;color:#fff!important;box-shadow:0 8px 20px rgba(36,86,166,.35)}
+.topbar{background:color-mix(in srgb,var(--xc1283-card) 86%,transparent)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--xc1283-line)!important;box-shadow:0 6px 24px rgba(23,35,59,.06)}
+.content{padding:22px!important}
+.card,.panel,.box,.stat-card,.kpi{background:var(--xc1283-card)!important;border:1px solid var(--xc1283-line)!important;border-radius:var(--xc1283-radius)!important;box-shadow:var(--xc1283-shadow)!important;padding:18px!important;margin-bottom:16px}
+.card h3,.card h4{letter-spacing:.2px}
+button{border-radius:11px!important;font-weight:600;transition:transform .14s,box-shadow .14s,background .14s}
+button:hover{transform:translateY(-1px)}
+button.primary,.primary{background:linear-gradient(90deg,var(--xc1283-accent),var(--xc1283-accent2))!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(36,86,166,.28)}
+button.ghost,.ghost,button:not(.primary){border:1px solid var(--xc1283-line)}
+button.danger,.danger{border-radius:11px!important}
+input,select,textarea{border:1px solid var(--xc1283-line)!important;border-radius:11px!important;background:var(--xc1283-card)!important;color:var(--xc1283-text)!important;padding:9px 12px!important;box-sizing:border-box;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--xc1283-accent) 45%,transparent);border-color:var(--xc1283-accent)!important}
+.xc1283-tablewrap{overflow-x:auto;border:1px solid var(--xc1283-line);border-radius:14px;background:var(--xc1283-card);box-shadow:var(--xc1283-shadow);margin:12px 0;-webkit-overflow-scrolling:touch}
+.xc1283-tablewrap table{margin:0!important;border:0!important;min-width:640px;width:100%;border-collapse:separate;border-spacing:0}
+table th{position:sticky;top:0;background:color-mix(in srgb,var(--xc1283-accent) 9%,var(--xc1283-card))!important;color:var(--xc1283-text)!important;font-size:12.5px;letter-spacing:.4px;text-align:left;padding:12px!important;z-index:2}
+table td{padding:11px 12px!important;border-top:1px solid var(--xc1283-line)!important;vertical-align:middle;word-break:break-word}
+table tbody tr:nth-child(even){background:color-mix(in srgb,var(--xc1283-accent) 3.5%,transparent)}
+table tbody tr:hover{background:color-mix(in srgb,var(--xc1283-accent) 8%,transparent)!important}
+.tag,.badge,.pill{border-radius:999px!important;padding:3px 10px!important;font-size:12px!important;font-weight:700}
+.empty-tip,.xc-state,.err-card{text-align:center;color:var(--xc1283-sub);padding:34px 18px!important;border:1px dashed var(--xc1283-line);border-radius:var(--xc1283-radius);background:var(--xc1283-card)}
+.modal,.sheet,.drawer{background:var(--xc1283-card)!important;border-radius:20px!important;box-shadow:0 24px 70px rgba(0,0,0,.28)!important;max-width:min(680px,calc(100vw - 24px))!important;box-sizing:border-box}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#b8c6da;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+@media (max-width:760px){.content{padding:14px 12px 16px!important} /* 底部留白只留 .main 一处 */.card,.panel,.box{padding:15px!important;border-radius:15px!important}.xc1283-tablewrap table{min-width:560px}table td,table th{padding:10px!important}h3{font-size:19px!important}}
+/* 审计补齐：窄屏内联 min-width（如注册白名单输入框 style=min-width:380px，
+   admin.js）撑破 360/390 屏——min-width 优先于 max-width，须 !important 压回；
+   工具栏/筛选行允许换行，长词断行不横滚整页（表格仍在容器内横滑）。 */
+@media (max-width:820px){
+  .content input,.content select,.content textarea{min-width:0!important;max-width:100%!important}
+  .toolbar,.filterbar{flex-wrap:wrap}
+  .content{overflow-wrap:anywhere}
+  .modal,.sheet,.drawer{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .modal,.sheet,.drawer{max-height:94dvh}
+  .content{padding-top:10px!important}
+}

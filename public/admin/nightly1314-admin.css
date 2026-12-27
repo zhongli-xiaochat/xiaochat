@@ -1,0 +1,37 @@
+/* nightly1314 后台液态玻璃 5.0.95-5.0.102，与前台同配方 */
+:root{--lg-fill:rgba(255,255,255,.58);--lg-fill-strong:rgba(255,255,255,.84);--lg-line:rgba(255,255,255,.68);--lg-spec:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.28);--lg-shadow:0 18px 44px rgba(31,45,60,.16),0 4px 14px rgba(31,45,60,.08);--lg-blur:blur(24px) saturate(175%);--lg-spring:cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-color-scheme:dark){:root{--lg-fill:rgba(32,34,40,.60);--lg-fill-strong:rgba(32,34,40,.88);--lg-line:rgba(255,255,255,.18);--lg-spec:inset 0 1px 0 rgba(255,255,255,.16)}}
+/* v41 玻璃侧栏 */
+.side{backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);background:var(--lg-fill)!important;border-right:1px solid var(--lg-line);box-shadow:var(--lg-spec)}
+.side a,.side button{border-radius:14px;transition:transform .35s var(--lg-spring),background .2s}
+.side a:hover,.side button:hover{transform:translateX(2px);background:var(--lg-fill-strong)}
+.side .active{background:var(--lg-fill-strong)!important;box-shadow:var(--lg-spec),var(--lg-shadow)}
+/* v42 玻璃顶栏+搜索 */
+.topbar{backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);background:var(--lg-fill)!important;border-bottom:1px solid var(--lg-line);box-shadow:var(--lg-spec);position:sticky;top:0;z-index:50}
+.top-search{border-radius:999px!important;background:var(--lg-fill-strong)!important;border:1px solid var(--lg-line);box-shadow:var(--lg-spec)}
+.topbar .icon-btn,.topbar .avatar{border-radius:999px;box-shadow:var(--lg-spec)}
+/* v43 卡片/表格玻璃 */
+.content .card,.content section,.glass{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:var(--lg-fill)!important;border:1px solid var(--lg-line);border-radius:20px;box-shadow:var(--lg-spec),var(--lg-shadow)}
+.content table{border-radius:16px;overflow:hidden}
+.content th{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--lg-fill-strong)}
+.content tr{transition:background .15s}
+.content tbody tr:hover{background:rgba(127,160,255,.10)}
+/* v44 弹窗抽屉玻璃 */
+.drawer,.login-card{backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);background:var(--lg-fill-strong)!important;border:1px solid var(--lg-line);box-shadow:var(--lg-spec),var(--lg-shadow)}
+.drawer{border-radius:26px 0 0 26px}
+.login-card{border-radius:26px}
+.drawer-mask{backdrop-filter:blur(8px) saturate(140%);-webkit-backdrop-filter:blur(8px) saturate(140%)}
+.xbtn{border-radius:999px;background:var(--lg-fill-strong);box-shadow:var(--lg-spec);min-width:38px;min-height:38px}
+/* v46 胶囊按钮回弹高光 */
+button.primary,.primary{border-radius:999px!important;transition:transform .35s var(--lg-spring),filter .2s;box-shadow:var(--lg-spec),0 8px 22px rgba(31,45,60,.18)}
+button.primary:hover,.primary:hover{transform:translateY(-1px) scale(1.02);filter:brightness(1.05)}
+button:active{transform:scale(.95)}
+input,select,textarea{border-radius:14px;transition:box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(79,124,255,.35),var(--lg-spec)!important}
+:focus-visible{outline:3px solid rgba(79,124,255,.65);outline-offset:2px}
+/* v45 后台手机版 */
+@media (max-width:760px){.content{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.content table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.topbar{gap:8px}.crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{min-height:42px}}
+@media (max-width:390px){.drawer{width:min(92vw,360px);border-radius:24px 0 0 24px}.login-card{border-radius:22px;margin:0 12px}}
+@media (prefers-reduced-transparency:reduce){:root{--lg-fill:rgba(255,255,255,.95);--lg-fill-strong:#fff;--lg-blur:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html.lg-lite{--lg-blur:blur(10px) saturate(130%)}

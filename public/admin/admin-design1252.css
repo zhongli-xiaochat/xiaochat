@@ -1,0 +1,94 @@
+/* v1.23.22 后台 UI 设计规范：令牌/栅格/字阶/骨架/三态/动效/移动端（不重组既有结构） */
+:root{
+  --xc-bg:#F7F8FA; --xc-card:#FFFFFF; --xc-text:#1D1D1F; --xc-sub:#6E6E73; --xc-weak:#8E8E93;
+  --xc-line:#E8E8ED; --xc-accent:#5B5BD6; --xc-accent-soft:rgba(91,91,214,.10);
+  --xc-green:#248A3D; --xc-red:#D70015; --xc-orange:#B25000; --xc-gold:#8A6D00;
+  --xc-radius-card:12px; --xc-radius-btn:10px; --xc-radius-tag:6px;
+  --xc-sidebar-w:232px; /* fix1300 与 index .main margin-left 对齐，防压内容 */ --xc-sidebar-collapsed:64px; --xc-topbar-h:56px; --xc-pagehead-h:64px;
+  --xc-content-max:1440px; --xc-content-pad:24px; --xc-row-h:44px;
+  --xc-font-20:20px; --xc-font-15:15px; --xc-font-14:14px; --xc-font-13:13px; --xc-font-12:12px;
+  --xc-motion-fast:120ms; --xc-motion:180ms; --xc-motion-slow:260ms;
+  --xc-ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --xc-bg:#161618; --xc-card:#1C1C1E; --xc-text:#F2F3F5; --xc-sub:#AEAEB2; --xc-weak:#8E8E93;
+    --xc-line:#2C2C2E; --xc-accent:#7D7DFF; --xc-accent-soft:rgba(125,125,255,.16);
+    --xc-green:#30D158; --xc-red:#FF453A; --xc-orange:#FF9F0A; }
+}
+body{font-size:var(--xc-font-14);color:var(--xc-text)}
+.side{width:var(--xc-sidebar-w);transition:width var(--xc-motion) var(--xc-ease)}
+body.xc-sidebar-collapsed .side{width:var(--xc-sidebar-collapsed);overflow:hidden}
+body.xc-sidebar-collapsed .side button{white-space:nowrap}
+.topbar{height:var(--xc-topbar-h)!important}
+.content{max-width:var(--xc-content-max);padding:var(--xc-content-pad);margin:0 auto;width:100%}
+.card{border-radius:var(--xc-radius-card)}
+button,.primary,.gh{border-radius:var(--xc-radius-btn)}
+.tag{border-radius:var(--xc-radius-tag)}
+h3{font-size:var(--xc-font-20)} h4{font-size:var(--xc-font-15)}
+.muted,.b-meta{font-size:var(--xc-font-12);color:var(--xc-sub)}
+table{font-variant-numeric:tabular-nums}
+table td,table th{height:var(--xc-row-h);font-size:var(--xc-font-13)}
+body.xc-density-compact{--xc-row-h:36px}
+.money,.amount,.n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+/* 出事才用组灰色 */
+.adm-group1251[data-group="安全风控"] .adm-group1251-h,
+.adm-group1251[data-group="系统备份"] .adm-group1251-h{color:var(--xc-weak)}
+/* 列表统一骨架：筛选条→表格→分页→批量条 */
+.xc-filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.xc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:12px 0;font-size:var(--xc-font-13)}
+.xc-batch-bar{position:fixed;left:50%;transform:translate(-50%,120%);bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:900;display:flex;gap:10px;align-items:center;background:var(--xc-text);color:var(--xc-card);
+  padding:10px 16px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);
+  transition:transform var(--xc-motion-slow) var(--xc-ease)}
+.xc-batch-bar.show{transform:translate(-50%,0)}
+.xc-batch-bar .danger{margin-left:auto;color:#FF6961}
+/* 空/加载/错误三态 */
+.xc-state{text-align:center;padding:48px 20px;color:var(--xc-sub)}
+.xc-state img{width:96px;height:96px;object-fit:contain}
+.xc-skeleton{border-radius:var(--xc-radius-card);background:linear-gradient(90deg,var(--xc-line) 25%,var(--xc-bg) 50%,var(--xc-line) 75%);
+  background-size:200% 100%;animation:xcShimmer 1.2s infinite;min-height:88px}
+@keyframes xcShimmer{to{background-position:-200% 0}}
+/* 8 反馈 */
+table tbody tr{transition:background var(--xc-motion-fast)}
+table tbody tr:hover{background:var(--xc-accent-soft)}
+button:active{transform:scale(.97)}
+.card{transition:box-shadow var(--xc-motion),transform var(--xc-motion)}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+:focus-visible{outline:2px solid var(--xc-accent);outline-offset:2px}
+.xc-toast{position:fixed;top:calc(var(--xc-topbar-h) + 12px);right:16px;z-index:1200;background:var(--xc-text);
+  color:var(--xc-card);padding:11px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.22);animation:xcToastIn var(--xc-motion) var(--xc-ease)}
+@keyframes xcToastIn{from{opacity:0;transform:translateY(-6px)}}
+.xc-toast button{background:none;border:0;color:#8E8EFF;cursor:pointer;font-weight:600}
+button[disabled].xc-submitting{opacity:.6;pointer-events:none}
+/* 危险确认红色非默认焦点由 JS 处理；此处样式 */
+.xc-danger{color:var(--xc-red)!important}
+/* 头像32首字哈希6色 */
+.xc-avatar32{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:600;flex:none}
+/* 图表2px线无3D */
+canvas{max-width:100%}
+/* 移动端：抽屉侧栏+表格卡片化+底部5tab安全区（既有 mobile.css 之上补齐） */
+@media (max-width:820px){
+  .content{padding:14px}
+  .side{position:fixed;z-index:1000;left:0;top:0;bottom:0;transform:translateX(-105%);
+    transition:transform var(--xc-motion-slow) var(--xc-ease)}
+  body.xc-drawer-open .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  .xc-batch-bar{left:12px;right:12px;transform:translateY(140%);width:auto}
+  .xc-batch-bar.show{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* v1.23.23 后台顶栏/侧栏修复:按钮横排不竖排不挤压,分组清晰无空组 */
+.topbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.topbar::-webkit-scrollbar{display:none}
+.topbar button,.topbar .gh,#xcDesignTools1252,#xcDesignTools1252 button{flex:none!important;white-space:nowrap!important;word-break:keep-all!important;writing-mode:horizontal-tb!important}
+.topbar .crumb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .top-search{flex:0 1 240px;min-width:90px}
+.side button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.adm-group1251{margin-bottom:2px}
+.adm-group1251-h{font-size:12px;font-weight:600;color:var(--xc-sub);padding:14px 8px 5px;letter-spacing:.4px}
+.adm-nav1251-clone{height:36px!important;font-size:13px}
+@media (max-width:820px){.topbar{gap:6px;padding:0 10px}.topbar .top-search{display:none}}

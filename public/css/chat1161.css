@@ -1,0 +1,34 @@
+/* (v1.16.1·聊天) 会话/单聊/语音/图片专项：石墨黑深灰、线条图标、无廉价 emoji。
+   只含本专项新增样式，不改全局主题变量。 */
+/* 单聊虚拟化-lite：屏外行跳过渲染/布局，长历史滚动不全量重排；
+   contain-intrinsic-size 给估算高度，滚动条不乱跳（auto 记住真实高度）。 */
+#msgList { overflow-anchor: none; } /* 历史 prepend 手动补偿滚动，关浏览器锚定防跳 */
+#msgList .msg-row { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+#msgList .msg-row .bubble { position: relative; }
+/* 图片占位：缩略图未到时石墨灰块占位，减少布局抖动 */
+#msgList img.chat-img { background: var(--panel2, #e9ebef); min-width: 120px; min-height: 90px; object-fit: cover; }
+#msgList img.chat-img.xc-img-loaded { min-width: 0; min-height: 0; object-fit: contain; background: transparent; }
+/* 媒体本地先显：进度条 + 取消/重发（石墨黑半透明底，白字线条图标） */
+.xc-media-ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(47, 52, 64, .55); border-radius: 14px; color: #f2f3f5; font-size: 12.5px; z-index: 2; }
+.xc-media-ov .xc-media-bar { width: 72%; height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.xc-media-ov .xc-media-bar i { display: block; height: 100%; width: 0; background: #f2f3f5; border-radius: 2px; transition: width .18s ease; }
+.xc-media-ov .xc-media-btns { display: flex; gap: 8px; }
+.xc-media-ov button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.45);
+  background: rgba(28, 31, 38, .72); color: #f2f3f5; border-radius: 999px; padding: 5px 13px; font-size: 12.5px; cursor: pointer; }
+.xc-media-ov button:active { background: rgba(28, 31, 38, .95); }
+/* 语音预览条（松开后先听/删/重录/发送）：深灰石墨条，线条 SVG 图标 */
+.xc-voice-prev { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 140;
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px;
+  background: #2f3440; color: #f2f3f5; box-shadow: 0 12px 32px rgba(15, 17, 22, .35); }
+.xc-voice-prev .xc-vp-play { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+  background: transparent; color: #f2f3f5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.xc-voice-prev .xc-vp-main { flex: 1; min-width: 0; }
+.xc-voice-prev .xc-vp-title { font-size: 14px; font-weight: 600; }
+.xc-voice-prev .xc-vp-sub { font-size: 12px; color: #b9bec9; margin-top: 2px; }
+.xc-voice-prev .xc-vp-btns { display: flex; gap: 7px; flex: none; }
+.xc-voice-prev .xc-vp-btns button { border: 1px solid rgba(255,255,255,.35); background: transparent; color: #f2f3f5;
+  border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer; }
+.xc-voice-prev .xc-vp-btns button.xc-vp-send { background: #f2f3f5; color: #23262e; border-color: #f2f3f5; font-weight: 600; }
+/* 会话列表行回收复用时避免头像闪烁：已解码头像保持占位底色 */
+#sideList .list-item .avatar { background: var(--panel2, #e9ebef); }

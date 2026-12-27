@@ -1,0 +1,4 @@
+/* v1.23.13 刮刮乐结果卡实底不叠字 + 资金抽屉 */
+.scratch-face,[class*=scratch-face]{background:#fff!important;isolation:isolate;}
+.scratch-face .note{opacity:.65;font-size:12px;margin-top:8px;position:static!important;}
+#stockFundBtn1243{box-shadow:0 2px 10px rgba(0,0,0,.18);}

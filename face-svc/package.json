@@ -1,0 +1,1 @@
+{"dependencies":{"canvas":"^3.2.3","face-api.js":"^0.22.2"},"description":"小聊人脸子服务（同机独立进程）：人脸质量检测 / 关键点度量 / 特征提取 / 1:1 比对 / 1:N 检索。仅监听回环地址，主服务经 HMAC 签名 + 一次性 nonce 内网调用，公网不暴露。","engines":{"node":">=18"},"main":"server.js","name":"xiao-chat-face-svc","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

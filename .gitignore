@@ -1,0 +1,47 @@
+# 密钥与环境
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key
+id_rsa*
+
+# 数据与用户文件（绝不提交）
+data/
+uploads/
+backup/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# 依赖与构建产物
+node_modules/
+face-svc/node_modules/
+android-app/node_modules/
+android-app/android/
+dist/
+*.apk
+*.aab
+*.gz
+*.br
+
+# 日志与运行时
+*.log
+*.pid
+logs/
+tmp/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# 发布签名私钥（绝不提交；公钥除外）
+.keys/
+*signing-private*
+!keys/release-signing-public.pem

@@ -1,0 +1,12 @@
+/* nightly1307 后台夜间迭代样式 2026-12-24 */
+
+/* v14 5.0.19 后台手机版：宫格入口不挤压、浮钮不遮挡内容、表格横滑 */
+@media (max-width:768px){
+  .toolbar{flex-wrap:wrap;gap:8px}
+  .toolbar input,.toolbar select{max-width:100%;box-sizing:border-box}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  button,.btn{min-height:42px}
+  [class*="float"],[class*="fab"]{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  body{padding-bottom:env(safe-area-inset-bottom,0px)}
+  h2{font-size:19px;line-height:1.35;word-break:break-all}
+}

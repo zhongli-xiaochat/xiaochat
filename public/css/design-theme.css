@@ -1,0 +1,35 @@
+/* (R1) 设计规范主题：按设计文档包 02-UI 设计系统令牌落地——主色 #4A7DFF、页面背景 #F7F8FA、
+   卡片白、圆角 8/12/16、间距 8 的倍数。作为可切换主题存在（设置里开/关），不覆盖原有主题。
+   仅当 html[data-design="1"] 时生效。 */
+html[data-design="1"] {
+  --bg: #F7F8FA;
+  --panel: #ffffff;
+  --panel2: #eef1f6;
+  --panel3: #e2e7f0;
+  --accent: #4A7DFF;
+  --accent-press: #3568e8;
+  --accent-soft: #e8efff;
+  --brand: #4A7DFF;
+  --brand-blue: #4A7DFF;
+  --link: #4A7DFF;
+  --bubble-me: #d9e6ff;
+  --bubble-me-text: #16233f;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 16px;
+}
+html[data-design="1"] body {
+  background: #F7F8FA;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-design="1"] .card,
+html[data-design="1"] .panel {
+  border-radius: 12px;
+}
+html[data-design="1"] button.primary {
+  background: #4A7DFF;
+  border-color: #4A7DFF;
+}
+/* 本地二维码 canvas 统一白底 */
+canvas.xc-local-qr { background: #fff; }

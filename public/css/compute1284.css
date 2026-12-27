@@ -1,0 +1,34 @@
+.xc1284-layer{position:fixed;inset:0;z-index:149800;background:rgba(2,8,20,.72);overflow-y:auto;padding:18px 12px calc(110px + env(safe-area-inset-bottom))}
+.xc1284-card{position:relative;max-width:640px;margin:0 auto;background:linear-gradient(160deg,#07182c,#0d2338);color:#eef6ff;border:1px solid rgba(56,189,248,.45);border-radius:20px;padding:20px}
+.xc1284-x{position:absolute;right:12px;top:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:20px}
+.xc1284-dim{color:#a9c3da;line-height:1.6}.xc1284-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.xc1284-grid div{background:rgba(255,255,255,.07);border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:12px;text-align:center}
+.xc1284-grid b{display:block;font-size:20px}.xc1284-grid span{font-size:12px;color:#a9c3da}
+.xc1284-consent{background:rgba(255,255,255,.06);border-radius:14px;padding:14px;line-height:1.7}
+.xc1284-check{display:flex;gap:8px;align-items:flex-start;margin-top:10px}
+.xc1284-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.xc1284-row button{border-radius:999px;padding:11px 18px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff}
+.xc1284-row .xc1284-primary{background:linear-gradient(135deg,#0284c7,#22d3ee);border:none;font-weight:700}
+/* v1.23.51 圣诞树底部卡片不被导航遮挡 */
+.xt-wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+.xt-card:last-child{margin-bottom:calc(36px + env(safe-area-inset-bottom));scroll-margin-bottom:150px}
+/* v1.23.52 激励层 */
+.xc1284-hero{background:linear-gradient(135deg,rgba(2,132,199,.45),rgba(34,211,238,.18));border:1px solid rgba(56,189,248,.5);border-radius:16px;padding:16px;margin:12px 0}.xc1284-hero b{display:block;font-size:20px}.xc1284-hero span{color:#bae6fd;font-size:13px}
+.xc1284-rewards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.xc1284-reward{background:rgba(255,255,255,.07);border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}.xc1284-reward span{color:#a9c3da;font-size:12px;flex:1}.xc1284-reward button,.xc1284-task button{border:none;border-radius:999px;padding:8px 12px;background:linear-gradient(135deg,#0284c7,#22d3ee);color:#fff;font-weight:700}.xc1284-reward button:disabled{opacity:.45}.xc1284-task{color:#dbeafe;line-height:1.7;margin:6px 0}
+@media(max-width:520px){.xc1284-rewards{grid-template-columns:1fr}.xc1284-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* v1.23.53 页内入口不浮动遮挡 */
+.xc1284-entry-inline{display:block;width:calc(100% - 32px);margin:12px 16px;padding:14px 16px;border:1px solid rgba(255,255,255,.75);background:linear-gradient(145deg,rgba(109,92,255,.16),rgba(0,180,162,.13)),rgba(255,255,255,.72);color:var(--text,#17202b);border-radius:18px;font-size:15px;font-weight:700;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 18px rgba(25,45,90,.10);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)} /* fix182 算力条改同色系液态玻璃，不再深蓝黑条风格断裂 */
+details.xc1284-consent summary{cursor:pointer;font-weight:700;padding:4px 0}
+
+/* v1.23.59 全场景闪烁根治（最后加载，压过旧规则）：
+   ①页面切换不再播 fadeSlide（display 切换重播=点进去闪一下）；
+   ②可见入口/卡片/行不再 content-visibility 跳过首帧；
+   ③滚动类不翻转任何视觉属性。 */
+.page{animation:none!important}
+.wx-entry,.wx-entry2,.board-item,.list-item,.conv-item,.set-line,.tools-grid button,.af-row,.stk-tile{content-visibility:visible!important;contain-intrinsic-size:none!important}
+
+/* v1.23.59 发现页首屏八格显眼入口 */
+.disc-hot1292{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px;width:100%;box-sizing:border-box}
+.disc-hot-cell1292{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 2px 11px;border:1px solid var(--border);border-radius:16px;background:#fff;color:#17202b;font-size:13px;font-weight:600;cursor:pointer}
+.disc-hot-cell1292:active{transform:scale(.97)}
+.disc-hot-ic1292{font-size:22px;line-height:1}

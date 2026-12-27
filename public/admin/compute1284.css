@@ -1,0 +1,11 @@
+.xc1284-admin-entry{display:none!important;position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:149200;border:1px solid rgba(56,189,248,.6);background:#07182c;color:#e0f2fe;border-radius:999px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.xc1284-admin{position:fixed;inset:0;z-index:149800;background:rgba(2,8,20,.75);overflow-y:auto;padding:18px 12px calc(110px + env(safe-area-inset-bottom))}
+.xc1284-admin-card{position:relative;max-width:980px;margin:0 auto;background:linear-gradient(160deg,#07182c,#0d2338);color:#eef6ff;border:1px solid rgba(56,189,248,.45);border-radius:20px;padding:20px}
+.xc1284-admin .xc1284-x{position:absolute;right:12px;top:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:20px}
+.xc1284-admin .xc1284-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.xc1284-admin .xc1284-grid div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px;text-align:center}
+.xc1284-admin .xc1284-grid b{display:block;font-size:22px}.xc1284-admin .xc1284-grid span{font-size:12px;color:#a9c3da}
+.xc1284-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:14px}
+.xc1284-form input,.xc1284-form select,.xc1284-form textarea{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px}
+.xc1284-form textarea{flex:1 1 100%}.xc1284-primary{background:linear-gradient(135deg,#0284c7,#22d3ee)!important;border:none!important;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700}
+.xc1284-tablewrap{overflow-x:auto}.xc1284-admin table{width:100%;border-collapse:collapse}.xc1284-admin th,.xc1284-admin td{padding:8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;white-space:nowrap}

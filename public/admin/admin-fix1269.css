@@ -1,0 +1,17 @@
+/* v1.23.38 后台整理：批量黑条只在真批量选择时出现且不遮手机底导；卡片/按钮/列表统一 token；分组搜索收藏清晰 */
+:root{--adm-brand:#2456a6;--adm-radius:14px}
+#adm1255Batch{bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:95!important;max-width:calc(100vw - 24px)}
+.xc-batch-bar{display:none!important}/* 旧重复批量条彻底关掉，只留一条 */
+.xc-toast{z-index:1300!important;max-width:calc(100vw - 32px)}
+#tabContent .card,#tabContent .metric{border-radius:var(--adm-radius)}
+#tabContent button{border-radius:10px}
+#tabContent button.primary,#tabContent .primary{background:var(--adm-brand);border-color:var(--adm-brand);color:#fff}
+#tabContent input,#tabContent select,#tabContent textarea{border-radius:10px}
+.side .nav-group,.side [class*="group"]{margin-top:10px}
+#topSearch{min-height:40px;border-radius:999px}
+@media(max-width:767px){
+  .mnav{z-index:100!important}
+  #adm1255Batch{left:12px;right:12px;transform:none;bottom:calc(68px + env(safe-area-inset-bottom))!important;justify-content:space-between}
+  .main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  .mmore-grid button{border-radius:12px}
+}

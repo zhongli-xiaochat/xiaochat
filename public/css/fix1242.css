@@ -1,0 +1,25 @@
+/* v1.23.12 融合整改补丁（fix-p0 + chat-fix 审查后并入，无外联） */
+:root{--xc-surface:#fff;--xc-surface-dark:#16181d;--xc-line:#e8e8ec;--xc-tab-h:56px;--xc-card-w:264px;--xc-text:#1f2328}
+.modal{background:var(--xc-surface)!important;backdrop-filter:none!important;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.18)}
+html.dark .modal,body.dark .modal,html[data-theme=dark] .modal{background:var(--xc-surface-dark)!important;color:#e8eaef}
+.modal-mask,.modal-backdrop,[class*=modal][class*=mask]{background:rgba(0,0,0,.55)!important;z-index:192050!important}
+.modal{z-index:192100!important}
+.wx-tabs{background:var(--xc-surface)!important;backdrop-filter:none!important;border-top:1px solid var(--xc-line);box-shadow:0 -6px 20px rgba(0,0,0,.06);z-index:900!important;pointer-events:auto!important}
+html.dark .wx-tabs,body.dark .wx-tabs{background:var(--xc-surface-dark)!important}
+.wx-tabs.hidden{display:none!important}
+[class*=price],[class*=Price],[class*=quote],[class*=Quote]{white-space:nowrap!important;font-variant-numeric:tabular-nums}
+.rp-card,[class*=redpacket],[class*=transfer-card],[class*=gift-card],[class*=card-msg]{width:var(--xc-card-w)!important;min-width:min(var(--xc-card-w),78vw)!important;max-width:var(--xc-card-w)!important;flex-direction:row!important;white-space:normal!important;overflow:hidden;border-radius:12px}
+.rp-bless{white-space:normal!important;word-break:break-word}
+.rp-amount1242{font-size:20px;font-weight:800;color:#fff;white-space:nowrap}
+[class*=bubble]{color:var(--xc-text)!important;line-height:22px}
+.chat-head,.chat-head *{min-width:0!important}
+.chat-head [class*=title]{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.scrolled35,#chatMsgs,[class*=msg-list]{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+.xc1170-plus-item{white-space:nowrap!important;min-width:72px!important;writing-mode:horizontal-tb!important}
+[class*=quick],[class*=phrase],[class*=shortcut]{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+[class*=emoji-panel],[class*=emojibox],[class*=emoji-picker]{max-height:42vh!important;overflow-y:auto!important;overscroll-behavior:contain}
+input[type=file].xc-file1242{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.xc-file-btn1242{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#eef2ff;color:#2f3b8f;border:1px solid #c7d2fe;cursor:pointer;font-size:13px}
+.agree-row1242{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:12.5px;line-height:1.6;margin:6px 0;color:var(--muted,#666)}
+.empty-actions1242{display:none!important} /* v1.23.45 空态双按钮下线 */
+.conn1242{font-size:12px;padding:2px 8px;border-radius:99px;background:#eef2ff;color:#334}

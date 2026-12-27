@@ -1,0 +1,11 @@
+{
+  "appId": "com.xiaochat.app",
+  "appName": "小聊",
+  "server": {
+    "url": "https://你的域名",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

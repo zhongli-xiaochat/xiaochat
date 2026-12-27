@@ -1,0 +1,35 @@
+{
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "socket.io": "^4.7.5",
+    "web-push": "^4.0.0"
+  },
+  "description": "小聊 XiaoChat - 轻量即时通讯与社区（Node.js + Express + Socket.IO + SQLite，单机部署）",
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "src/server.js",
+  "name": "xiao-chat",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node scripts/smoke-check.js",
+    "smoke": "node scripts/smoke-check.js"
+  },
+  "version": "5.0.236",
+  "author": "钟李",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhongli-xiaochat/xiaochat.git"
+  },
+  "license": "AGPL-3.0-only"
+}

@@ -1,0 +1,44 @@
+# v1.23 独立服务（按需 profile 启动，不用不启动；2核2G 只建议 valkey+coturn）
+services:
+  valkey:
+    image: valkey/valkey:8-alpine
+    profiles: ["cache"]
+    ports: ["6379:6379"]
+    command: ["valkey-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+  coturn:
+    image: coturn/coturn:latest
+    profiles: ["turn"]
+    network_mode: host
+    command: ["-n", "--listening-port=3478", "--realm=example.com", "--user=xiaochat:CHANGE_ME", "--lt-cred-mech"]
+    restart: unless-stopped
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    profiles: ["storage"]
+    ports: ["9333:9333", "8080:8080"]
+    command: ["server", "-dir=/data"]
+    volumes: ["seaweed-data:/data"]
+    restart: unless-stopped
+  wukongim:
+    image: wukongim/wukongim:latest
+    profiles: ["im"]
+    ports: ["5100:5100", "5200:5200"]
+    restart: unless-stopped
+  openim:
+    image: openim/openim-server:latest
+    profiles: ["im"]
+    ports: ["10001:10001", "10002:10002"]
+    restart: unless-stopped
+  vllm:
+    image: vllm/vllm-openai:latest
+    profiles: ["ai"]
+    ports: ["8000:8000"]
+    command: ["--model", "CHANGE_ME_MODEL", "--max-model-len", "4096"]
+    restart: unless-stopped
+  pikafish:
+    image: debian:bookworm-slim
+    profiles: ["chess"]
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+volumes:
+  seaweed-data:
