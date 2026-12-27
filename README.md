@@ -35,7 +35,7 @@ bash deploy/install.sh --dry-run   # 可选：只检查环境，不改系统
 bash deploy/install.sh             # 正式安装，会询问域名并自动配 HTTPS
 ```
 
-脚本自动完成：装 Node.js 22 → 同步代码到 `/opt/xiaochat` → 生成随机密钥 → 装依赖 → systemd 开机自启 → Nginx 反代 + 免费 HTTPS 证书 → 健康检查。装完打开前台注册账号，再按脚本输出的命令把自己提升为站长即可。更新、备份、卸载、Docker 方式都在 `deploy/` 里：`update.sh`、`backup.sh`、`uninstall.sh`、`docker-compose.yml`。
+脚本自动完成：装 Node.js 22 → 同步代码到 `/opt/xiaochat` → 生成随机密钥 → 装依赖 → systemd 开机自启 → 自动安装并启用人脸服务 face-svc（模型已随包附带，装失败自动降级为密码验证、不影响主站）→ Nginx 反代 + 免费 HTTPS 证书 → 健康检查。装完打开前台注册账号，再按脚本输出的命令把自己提升为站长即可。更新、备份、卸载、Docker 方式都在 `deploy/` 里：`update.sh`、`backup.sh`、`uninstall.sh`、`docker-compose.yml`。
 
 > 开源范围：仅小聊软件自有代码全部开源（前台、后台、服务端、APK 工程、脚本与文档）。项目所有者的**博客网站不在开源范围内**，未包含在本仓库中。真实密钥、数据库、用户数据、签名私钥、专有第三方代码与未确认权利的素材也不在仓库内；第三方开源组件保留各自许可证（见 `THIRD_PARTY.md`）。
 
@@ -60,7 +60,7 @@ bash deploy/install.sh             # 正式安装，会询问域名并自动配 
 - **安全**：支付密码（平台数字键盘）、人脸验证（可选，账号密码永远可用）、TOTP 二次验证、限流与风控、违规词拦截、审计日志、数据备份与恢复。
 - **管理后台**（`/admin`）：数据总览、用户/群组/内容管理、权限管控、发版（上传 APK）、AI 与邮件配置、网站数据统计。
 
-功能很多、历史迭代密集，部分入口依赖部署者自行配置的外部服务（AI、邮件、人脸模型、音乐服务等），未配置时应如实显示不可用，而不是假装可用。
+功能很多、历史迭代密集，部分入口依赖部署者自行配置的外部服务（AI、邮件、音乐服务等），未配置时应如实显示不可用，而不是假装可用。人脸识别模型已随包附带，一键部署会自动启用。
 
 ## 环境要求
 
@@ -101,7 +101,7 @@ npm run smoke -- --base https://你的域名
 | `PORT` | 否 | 默认 3000 |
 | `SITE_URL` | 对外时 | 站点公开地址，如 `https://chat.example.com`；邮件链接、Socket.IO 跨源白名单用它 |
 | `FACE_ENC_KEY` / `AI_ENC_KEY` | 否 | 独立加密密钥；不设则由 JWT_SECRET 派生，设置后不要再改 |
-| `FACE_SVC_*` | 否 | 人脸服务 face-svc（同机独立进程，默认仅监听 127.0.0.1:3101） |
+| `FACE_SVC_*` | 否 | 人脸服务 face-svc（同机独立进程，默认仅监听 127.0.0.1:3101；一键部署自动生成并启用，手动部署不填也能由 JWT_SECRET 派生签名密钥） |
 | `XC_APK_CERT_SHA256` | 发版时 | 你自己 APK 签名证书的 SHA-256 指纹；未配置时后台 APK 上传校验拒绝通过（fail-closed） |
 | `USER_QUOTA_BYTES` | 否 | 单用户存储配额，默认 1GB |
 
@@ -113,7 +113,7 @@ AI 模型、邮件（SMTP/Resend）、支付相关参数都在**管理后台**�
 - 手动部署推荐：Node 22 + PM2（`pm2 start ecosystem.config.js`）或 Docker Compose（`deploy/docker-compose.yml`），前面加 Nginx/Caddy 反代并开启 HTTPS 与 WebSocket；请求体上限调到 110M 以上（视频上传）。
 - 单实例运行：在线状态与房间在内存中，不要多开进程；3000 端口只给本机反代，公网只放行 80/443/SSH。
 - 备份：`node scripts/backup.js`（一致性备份）；升级前先备份 `data/`，覆盖代码时不要覆盖 `data/`、`uploads/`、`.env`。
-- 人脸服务是可选独立进程（`face-svc/`，需单独 `npm install` 与模型文件）；不装则人脸功能降级为密码验证。本开源包未附带人脸模型权重与部分图片/音视频素材，相关入口会显示缺失/不可用，部署者需自行准备有权使用的素材与模型。
+- 人脸服务是同机独立进程（`face-svc/`），模型权重已随包附带在 `public/face-models/`（face-api.js，MIT，见 THIRD_PARTY.md），一键部署会自动安装依赖、生成配置并启用；手动部署需在 `face-svc/` 单独 `npm install --omit=dev` 并启动该进程。不装或装失败时人脸功能自动降级为密码验证，不影响聊天本体。本开源包未附带部分图片/音视频素材，相关入口会显示缺失/不可用，部署者需自行准备有权使用的素材。
 
 ## 构建 Android APK
 
@@ -124,7 +124,7 @@ AI 模型、邮件（SMTP/Resend）、支付相关参数都在**管理后台**�
 ```
 src/            服务端（Express 路由、Socket.IO、工具库）
 public/         前台与后台静态资源（原生 JS/CSS）
-face-svc/       人脸服务（可选独立进程）
+face-svc/       人脸服务（同机独立进程，模型权重在 public/face-models/，一键部署自动启用）
 android/        Android 原生桥源码
 android-app/    Capacitor 打包说明与配置
 third_party/    第三方开源组件（见 THIRD_PARTY.md 与各目录 LICENSE）

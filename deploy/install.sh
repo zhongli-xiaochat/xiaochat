@@ -27,6 +27,8 @@ CERT_EMAIL=""
 DRY_RUN=0
 ASSUME_YES=0
 WITH_FFMPEG=0
+WITH_FACE=1
+FACE_PORT="3101"
 SOURCE_DIR=""
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -47,6 +49,8 @@ usage() {
   --dir 目录             安装目录，默认 /opt/xiaochat
   --source 目录          源码目录，默认是本脚本所在仓库根目录
   --with-ffmpeg          同时安装 ffmpeg（视频转码需要，体积较大）
+  --no-face              不安装人脸服务 face-svc（人脸功能降级为密码验证）
+  --face-port 端口       人脸服务本机端口，默认 3101（只监听 127.0.0.1，不对公网开放）
   --yes                  不询问，直接按参数执行
   -h, --help             显示帮助
 
@@ -66,6 +70,8 @@ while [ $# -gt 0 ]; do
     --dir) INSTALL_DIR="${2:-}"; shift 2 ;;
     --source) SOURCE_DIR="${2:-}"; shift 2 ;;
     --with-ffmpeg) WITH_FFMPEG=1; shift ;;
+    --no-face) WITH_FACE=0; shift ;;
+    --face-port) FACE_PORT="${2:-}"; shift 2 ;;
     --yes|-y) ASSUME_YES=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "❌ 不认识的参数：$1"; usage; exit 2 ;;
@@ -87,6 +93,7 @@ on_error() {
 排查建议：
   1. 先看上面最后几行报错，常见原因是网络、软件源、端口占用、域名还没解析到本机。
   2. 查看服务日志：sudo journalctl -u xiaochat -n 100 --no-pager
+     人脸服务日志：sudo journalctl -u xiaochat-face -n 100 --no-pager（人脸装失败只会降级为密码验证，不影响主站）
   3. 查看 Nginx 配置：sudo nginx -t
   4. 已有 data/、uploads/、.env 不会被本脚本删除；重复运行前仍建议先备份：
      bash deploy/backup.sh
@@ -102,6 +109,12 @@ case "$APP_PORT" in
 esac
 if [ "$APP_PORT" -lt 1 ] || [ "$APP_PORT" -gt 65535 ]; then
   fail "端口范围应为 1-65535：$APP_PORT"; exit 2
+fi
+case "$FACE_PORT" in
+  ''|*[!0-9]*) fail "人脸服务端口必须是数字：$FACE_PORT"; exit 2 ;;
+esac
+if [ "$FACE_PORT" -lt 1 ] || [ "$FACE_PORT" -gt 65535 ] || [ "$FACE_PORT" = "$APP_PORT" ]; then
+  fail "人脸服务端口不合法或与主站端口冲突：$FACE_PORT"; exit 2
 fi
 if [ -n "$DOMAIN" ]; then
   DOMAIN="$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]' | sed 's#^https\?://##; s#/$##')"
@@ -150,6 +163,11 @@ print_checks() {
   echo "源码目录：$SOURCE_DIR"
   echo "安装目录：$INSTALL_DIR"
   echo "本机端口：$APP_PORT"
+  if [ "$WITH_FACE" -eq 1 ]; then
+    echo "人脸服务：自动安装 face-svc（127.0.0.1:$FACE_PORT，只监听本机；模型权重已随包附带；装失败自动降级为密码验证）"
+  else
+    echo "人脸服务：已用 --no-face 关闭（人脸功能降级为密码验证）"
+  fi
   if [ -n "$DOMAIN" ]; then echo "域名：$DOMAIN（将配置 Nginx，并尝试 HTTPS）"; else echo "域名：未填写（将用 服务器IP:$APP_PORT 访问，正式运营强烈建议绑域名 + HTTPS）"; fi
 
   if [ -f "$SOURCE_DIR/package.json" ] && [ -f "$SOURCE_DIR/src/server.js" ]; then
@@ -157,11 +175,16 @@ print_checks() {
   else
     warn "源码目录里没找到 package.json 或 src/server.js，请确认是在小聊仓库里运行本脚本"
   fi
+  if [ -f "$SOURCE_DIR/public/face-models/tiny_face_detector_model-weights_manifest.json" ] && [ -f "$SOURCE_DIR/public/face-models/face_recognition_model-shard1" ]; then
+    ok "人脸模型权重完整：public/face-models/（face-api.js，MIT）"
+  elif [ "$WITH_FACE" -eq 1 ]; then
+    warn "没找到人脸模型权重（public/face-models/），人脸服务将无法启用并自动降级为密码验证"
+  fi
   if command -v node >/dev/null 2>&1; then echo "Node.js：$(node -v)"; else echo "Node.js：未安装（正式安装时会自动装 Node.js 22）"; fi
   if command -v npm >/dev/null 2>&1; then echo "npm：$(npm -v)"; else echo "npm：未安装"; fi
   if command -v nginx >/dev/null 2>&1; then echo "Nginx：已安装"; else echo "Nginx：未安装（填域名时会自动安装）"; fi
   if command -v systemctl >/dev/null 2>&1; then echo "systemd：可用"; else echo "systemd：不可用（正式安装需要 systemd 管理服务）"; fi
-  for p in 22 80 443 "$APP_PORT"; do
+  for p in 22 80 443 "$APP_PORT" "$FACE_PORT"; do
     if port_in_use "$p"; then echo "端口 $p：已被占用"; else echo "端口 $p：未发现占用"; fi
   done
   if [ "$OS_ID" != "ubuntu" ] && [ "$OS_ID" != "debian" ]; then
@@ -185,16 +208,21 @@ if [ "$DRY_RUN" -eq 1 ]; then
   2. Node.js 不足 22 时，通过 NodeSource 安装 Node.js 22
   3. 把源码同步到 $INSTALL_DIR（排除 .git、data、uploads、node_modules、.env）
   4. 若已有旧安装，先把 data/、uploads/、.env 备份到 $BACKUP_ROOT/时间戳/
-  5. 生成或保留 .env（随机密钥、权限 600、不回显）
+  5. 生成或保留 .env（随机密钥、权限 600、不回显；含人脸服务 FACE_SVC_* 配置）
   6. 在 $INSTALL_DIR 执行 npm install --omit=dev
-  7. 创建 systemd 服务 xiaochat 并开机自启
 EOF
-  if [ -n "$DOMAIN" ]; then
-    echo "  8. 配置 Nginx 反代到 127.0.0.1:$APP_PORT，并用 Certbot 尝试申请 HTTPS 证书"
+  if [ "$WITH_FACE" -eq 1 ]; then
+    echo "  7. 安装人脸服务 face-svc 依赖（canvas/face-api.js），创建 systemd 服务 xiaochat-face（127.0.0.1:$FACE_PORT，开机自启），健康检查模型就绪；装失败只降级为密码验证，不中断主站"
   else
-    echo "  8. 未填域名：不配 Nginx/HTTPS，装完用 http://服务器IP:$APP_PORT 访问"
+    echo "  7. 人脸服务：--no-face 已关闭，跳过（人脸功能降级为密码验证）"
   fi
-  echo "  9. 健康检查 http://127.0.0.1:$APP_PORT/ 与 /api/version/current"
+  echo "  8. 创建 systemd 服务 xiaochat 并开机自启"
+  if [ -n "$DOMAIN" ]; then
+    echo "  9. 配置 Nginx 反代到 127.0.0.1:$APP_PORT，并用 Certbot 尝试申请 HTTPS 证书"
+  else
+    echo "  9. 未填域名：不配 Nginx/HTTPS，装完用 http://服务器IP:$APP_PORT 访问"
+  fi
+  echo " 10. 健康检查 http://127.0.0.1:$APP_PORT/ 与 /api/version/current"
   ok "dry-run 完成：没有修改任何文件、没有安装软件、没有启动服务。"
   exit 0
 fi
@@ -340,6 +368,22 @@ fi
 if [ -n "$DOMAIN" ]; then
   set_env SITE_URL "https://$DOMAIN"
 fi
+# 人脸服务配置：补齐缺失项（已有值保留）。FACE_SVC_SECRET 为空时随机生成，
+# 主服务与 face-svc 读同一份 .env，签名自动一致；不回显任何密钥。
+# 注意：已有安装不补 FACE_ENC_KEY——存量人脸模板可能由 JWT_SECRET 派生加密，
+# 突然新增独立密钥会让旧模板解不开；新装时上面已生成。
+ensure_env() {
+  local key="$1" value="$2"
+  if [ -z "$(get_env "$key")" ]; then set_env "$key" "$value"; fi
+}
+if [ "$WITH_FACE" -eq 1 ]; then
+  ensure_env FACE_SVC_SECRET "$(random_secret)"
+  set_env FACE_SVC_URL "http://127.0.0.1:$FACE_PORT"
+  set_env FACE_SVC_HOST "127.0.0.1"
+  set_env FACE_SVC_PORT "$FACE_PORT"
+  ensure_env FACE_SVC_MAX_CONC "2"
+  ensure_env FACE_MODELS_DIR "$INSTALL_DIR/public/face-models"
+fi
 $SUDO chown "$APP_USER:$APP_USER" "$ENV_FILE"
 $SUDO chmod 600 "$ENV_FILE"
 
@@ -347,6 +391,89 @@ info "安装 Node 依赖（npm install --omit=dev）"
 cd "$INSTALL_DIR"
 $SUDO npm install --omit=dev --no-audit --no-fund
 $SUDO chown -R "$APP_USER:$APP_USER" "$INSTALL_DIR"
+
+# ---------- 人脸服务 face-svc（失败只降级，不中断主站） ----------
+FACE_OK=0
+face_health_ready() {
+  # 带 HMAC 签名探活 /internal/health；密钥只在进程内读取，不回显
+  $SUDO -u "$APP_USER" env FACE_HEALTH_ENV="$ENV_FILE" FACE_HEALTH_PORT="$FACE_PORT" "$(command -v node)" <<'NODE'
+const fs = require('fs'), crypto = require('crypto');
+const env = {};
+for (const line of fs.readFileSync(process.env.FACE_HEALTH_ENV, 'utf8').split(/\r?\n/)) {
+  const i = line.indexOf('='); if (i > 0) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+}
+const secret = env.FACE_SVC_SECRET || crypto.createHash('sha256').update('face-svc:' + (env.JWT_SECRET || '')).digest('hex');
+const raw = Buffer.from('{}'), ts = String(Date.now()), nonce = crypto.randomBytes(12).toString('hex');
+const sig = crypto.createHmac('sha256', secret)
+  .update(ts + '.' + nonce + '.' + crypto.createHash('sha256').update(raw).digest('hex')).digest('hex');
+fetch('http://127.0.0.1:' + process.env.FACE_HEALTH_PORT + '/internal/health', {
+  method: 'POST', body: raw,
+  headers: { 'Content-Type': 'application/json', 'x-face-ts': ts, 'x-face-nonce': nonce, 'x-face-sig': sig },
+  signal: AbortSignal.timeout(3000),
+}).then(async r => { const d = await r.json().catch(() => ({})); process.exit(d.ready ? 0 : 2); })
+  .catch(() => process.exit(1));
+NODE
+}
+install_face_svc() {
+  [ -f "$INSTALL_DIR/face-svc/package.json" ] || { warn "没找到 face-svc/package.json，跳过人脸服务。"; return 1; }
+  [ -f "$INSTALL_DIR/public/face-models/tiny_face_detector_model-weights_manifest.json" ] || { warn "没找到人脸模型权重 public/face-models/，跳过人脸服务。"; return 1; }
+  info "安装人脸服务 face-svc 依赖（canvas / face-api.js，模型权重已随包附带）"
+  if ! (cd "$INSTALL_DIR/face-svc" && $SUDO npm install --omit=dev --no-audit --no-fund); then
+    warn "人脸依赖首次安装失败，正在补装 canvas 编译所需的系统库后重试（小服务器可能需要几分钟）…"
+    $SUDO apt-get install -y build-essential python3 pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev || return 1
+    (cd "$INSTALL_DIR/face-svc" && $SUDO npm install --omit=dev --no-audit --no-fund) || return 1
+  fi
+  $SUDO chown -R "$APP_USER:$APP_USER" "$INSTALL_DIR/face-svc" || return 1
+  info "创建 systemd 服务 xiaochat-face（开机自启，只监听 127.0.0.1:$FACE_PORT）"
+  $SUDO tee /etc/systemd/system/xiaochat-face.service >/dev/null <<EOF
+[Unit]
+Description=XiaoChat face service (face-svc)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$APP_USER
+Group=$APP_USER
+WorkingDirectory=$INSTALL_DIR/face-svc
+EnvironmentFile=$ENV_FILE
+Environment=NODE_ENV=production
+ExecStart=$(command -v node) server.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  $SUDO systemctl daemon-reload || return 1
+  $SUDO systemctl enable xiaochat-face >/dev/null 2>&1 || return 1
+  $SUDO systemctl restart xiaochat-face || return 1
+  info "人脸服务健康检查（等模型加载，127.0.0.1:$FACE_PORT）"
+  local i
+  for i in $(seq 1 30); do
+    if face_health_ready; then
+      ok "人脸服务已启用：模型加载完成（127.0.0.1:$FACE_PORT，仅本机可达）"
+      return 0
+    fi
+    sleep 2
+  done
+  warn "人脸服务 60 秒内未就绪。查看日志：sudo journalctl -u xiaochat-face -n 100 --no-pager"
+  return 1
+}
+if [ "$WITH_FACE" -eq 1 ]; then
+  if install_face_svc; then
+    FACE_OK=1
+  else
+    warn "人脸服务没装成功：主站照常使用，人脸验证自动降级为账号密码验证。"
+    warn "排查：sudo journalctl -u xiaochat-face -n 100 --no-pager；修好后重跑 bash deploy/install.sh 即可补装。"
+  fi
+else
+  warn "已用 --no-face 关闭人脸服务：人脸验证降级为账号密码验证。"
+fi
 
 # ---------- systemd ----------
 info "创建 systemd 服务 xiaochat（开机自启、崩溃自动重启）"
@@ -477,6 +604,13 @@ PUBLIC_IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || hostnam
 echo
 echo "============================================================"
 ok "小聊安装完成"
+if [ "$FACE_OK" -eq 1 ]; then
+  echo "人脸服务：已启用（xiaochat-face，127.0.0.1:$FACE_PORT，仅本机可达，公网不要放行此端口）"
+elif [ "$WITH_FACE" -eq 1 ]; then
+  echo "人脸服务：未启用（安装失败已降级为密码验证，见上方日志排查提示）"
+else
+  echo "人脸服务：已关闭（--no-face，降级为密码验证）"
+fi
 if [ -n "$DOMAIN" ] && [ "$HTTPS_OK" -eq 1 ]; then
   echo "前台地址：https://$DOMAIN"
   echo "后台地址：https://$DOMAIN/admin"
@@ -505,6 +639,7 @@ cat <<EOF
   查看状态：sudo systemctl status xiaochat
   查看日志：sudo journalctl -u xiaochat -n 100 --no-pager
   重启服务：sudo systemctl restart xiaochat
+  人脸服务：sudo systemctl status xiaochat-face（日志把 xiaochat 换成 xiaochat-face）
   立即备份：bash deploy/backup.sh
   更新代码：bash deploy/update.sh
 ============================================================

@@ -23,7 +23,21 @@
 
 `third_party/batch1/` 保留 2048（MIT，含其 ClearSans 字体文件，随 2048 上游分发）、lottie-android（Apache-2.0）、silero-vad（MIT）、echarts/flame 的 LICENSE 与说明文件；本体未打包的在各自 README 中如实标注。
 
-npm 依赖（express、socket.io、jsonwebtoken、bcryptjs、multer、cors、compression、dotenv、web-push 等）由 `package.json`/`package-lock.json` 声明，安装时从 npm 获取，各自遵循其许可证（以 MIT 为主）。`face-svc/` 依赖 canvas 与 face-api.js（MIT），模型权重未附带。
+npm 依赖（express、socket.io、jsonwebtoken、bcryptjs、multer、cors、compression、dotenv、web-push 等）由 `package.json`/`package-lock.json` 声明，安装时从 npm 获取，各自遵循其许可证（以 MIT 为主）。`face-svc/` 依赖 canvas 与 face-api.js（MIT），人脸模型权重已随包附带，见下。
+
+### 人脸识别：face-api.js 与模型权重（MIT）
+
+- 库：[face-api.js](https://github.com/justadudewhohacks/face-api.js) 0.22.2，作者 Vincent Mühler，MIT 许可证。`face-svc/package.json` 声明依赖，安装时从 npm 获取；前端构建文件 `public/js/vendor/face-api.min.js` 保留其版权声明。
+- 模型权重位于 `public/face-models/`，来自 face-api.js 项目的 weights，随本包一并分发（MIT）：
+
+  | 文件 | 用途 | 大小 |
+  |---|---|---|
+  | `tiny_face_detector_model-*` | 人脸检测（Tiny Face Detector） | 约 193KB |
+  | `face_landmark_68_model-*` | 68 点人脸关键点 | 约 357KB |
+  | `face_recognition_model-*` | 人脸特征提取（128 维描述子） | 约 6.4MB |
+
+- 识别模型的网络结构与权重源于 dlib 作者 Davis King 训练的 ResNet 人脸识别模型（`dlib_face_recognition_resnet_model_v1`），经 face-api.js 移植为 TensorFlow.js 格式。小聊自研的是模型外围代码：活体动作判定、质量检测、多帧融合、模板加密与降级兜底，属小聊自有代码。
+- 部署者无需再单独下载模型：一键部署脚本会自动安装 face-svc 并启用人脸服务（见 `deploy/README.md`）。
 
 ## 二、仅适配层/登记、无本体代码的组件
 
@@ -38,7 +52,6 @@ npm 依赖（express、socket.io、jsonwebtoken、bcryptjs、multer、cors、com
 - 哈苏相机相关说明与原包引用（专有应用与他人商标，未附带任何 APK）。
 - 吉祥物/奶蛙/Hello Kitty 风格图片与笑声音频（他人 IP/个人素材）：`public/img/mascot*`、`public/audio/`。
 - 装扮商城图片、车辆图片、圣诞树图片、种子短视频：`public/assets/`、`public/img/shop-vehicles/`、`public/img/tree1240/`、`public/video/`（生成/来源权利未逐项确认）。
-- 人脸模型权重：`public/face-models/`（部署者自行按模型来源许可证获取）。
 - 第三方上游源码大包清单与编译二进制：`third_party/batch*-full/`、`third_party/compiled1291/upstream/`、`bin/`、`oss1291.jar`（许可证文件不齐全且含二进制，不适合直接再分发）。
 - 生产运维文档、内部测试脚本与历史发布说明（含生产环境信息）。
 

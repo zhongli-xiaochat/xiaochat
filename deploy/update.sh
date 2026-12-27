@@ -66,6 +66,10 @@ fi
 
 echo "▶ 第 4 步：重启服务并健康检查"
 $SUDO systemctl restart xiaochat
+# 人脸服务装过就一并重启（没装/已关闭时跳过，不影响主站）
+if $SUDO systemctl cat xiaochat-face >/dev/null 2>&1; then
+  $SUDO systemctl restart xiaochat-face || echo "⚠️  人脸服务重启失败，已降级为密码验证；日志：sudo journalctl -u xiaochat-face -n 100 --no-pager"
+fi
 PORT="$(sed -n 's/^PORT=//p' "$INSTALL_DIR/.env" 2>/dev/null | head -n 1)"
 PORT="${PORT:-3000}"
 for i in $(seq 1 30); do

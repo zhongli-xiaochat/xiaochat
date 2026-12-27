@@ -39,8 +39,10 @@ fi
 if command -v systemctl >/dev/null 2>&1; then
   $SUDO systemctl stop xiaochat 2>/dev/null || true
   $SUDO systemctl disable xiaochat 2>/dev/null || true
+  $SUDO systemctl stop xiaochat-face 2>/dev/null || true
+  $SUDO systemctl disable xiaochat-face 2>/dev/null || true
 fi
-$SUDO rm -f /etc/systemd/system/xiaochat.service
+$SUDO rm -f /etc/systemd/system/xiaochat.service /etc/systemd/system/xiaochat-face.service
 command -v systemctl >/dev/null 2>&1 && $SUDO systemctl daemon-reload || true
 
 if [ -e /etc/nginx/sites-enabled/xiaochat ] || [ -e /etc/nginx/sites-available/xiaochat ]; then

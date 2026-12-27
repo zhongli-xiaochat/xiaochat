@@ -158,7 +158,7 @@ bash deploy/install.sh
 # 或者：bash deploy/install.sh --domain chat.example.com --email you@example.com
 ```
 
-脚本会自动完成：装基础依赖 → 装 Node.js 22 → 同步代码到 `/opt/xiaochat` → 生成随机密钥 `.env`（权限 600）→ 装依赖 → 建 systemd 服务并开机自启 → （有域名时）配 Nginx 反代并申请 HTTPS → 健康检查。
+脚本会自动完成：装基础依赖 → 装 Node.js 22 → 同步代码到 `/opt/xiaochat` → 生成随机密钥 `.env`（权限 600）→ 装依赖 → 建 systemd 服务并开机自启 → **自动安装并启用人脸服务 face-svc**（模型权重已随包附带，见第 9.5 节；装失败只降级为密码验证，不中断主站）→ （有域名时）配 Nginx 反代并申请 HTTPS → 健康检查。
 
 重复运行脚本是安全的：会先备份旧的 `data/`、`uploads/`、`.env`，同步代码时不覆盖这三项，密钥不会被重置。
 
@@ -169,6 +169,7 @@ bash deploy/install.sh --dry-run          # 只检查
 bash deploy/install.sh --domain 域名       # 绑域名 + HTTPS
 bash deploy/install.sh --port 3000         # 改本机端口
 bash deploy/install.sh --with-ffmpeg       # 同时装 ffmpeg（视频转码）
+bash deploy/install.sh --no-face           # 不装人脸服务（降级为密码验证）
 bash deploy/install.sh --yes               # 不询问，直接装
 ```
 
@@ -237,6 +238,24 @@ docker compose -f deploy/docker-compose.yml logs -f # 看日志
 - 数据在仓库目录的 `data/`、`uploads/`、`backup/`（挂载卷），删容器不删数据；**删这三个文件夹等于删站**。
 - 正式运营同样要在前面加 Nginx/Caddy 反代 + HTTPS，并把 compose 里的端口改成只绑本机 `127.0.0.1:3000:3000`。
 - 仓库根目录也有一份基础版 `Dockerfile` / `docker-compose.yml`；`deploy/` 里的是带健康检查、日志轮转、非 root 运行的完整版，推荐用 `deploy/` 这份。
+- Docker 方式同样自动启用人脸：compose 会多起一个 `face-svc` 容器（模型在镜像里），只在容器内部网络监听 3101、不映射公网端口；关人脸：`docker compose -f deploy/docker-compose.yml stop face-svc`。
+
+---
+
+## 9.5 人脸服务 face-svc（自动启用，不用手动装）
+
+人脸登录/支付验证由同机独立进程 `face-svc` 提供，模型权重已随包附带在 `public/face-models/`（face-api.js，MIT 许可证；识别模型源于 dlib，来源见仓库 `THIRD_PARTY.md`），**一键部署会自动装好并启用，不需要你再下载模型或填 Key**。
+
+- **怎么启用**：`deploy/install.sh` 自动完成装依赖（canvas/face-api.js）→ 在 `.env` 补齐 `FACE_SVC_*` 配置（签名密钥随机生成、不回显）→ 建 systemd 服务 `xiaochat-face` 开机自启 → 健康检查模型就绪。Docker 方式自动多起一个 `face-svc` 容器。
+- **装失败会怎样**：只降级，不中断主站。人脸入口自动回落账号密码验证，聊天、钱包、后台照常。修好后重跑 `bash deploy/install.sh` 即可补装。
+- **资源占用**：纯 JS 推理，常驻内存约 200–500MB，识别时短时吃 CPU；2 核 2GB 能跑，人多时识别会排队变慢（默认并发 2、短队列等待）。服务器只有 1GB 内存时建议 `--no-face` 关闭，先保聊天流畅。
+- **端口安全**：face-svc 只监听 `127.0.0.1:3101`（Docker 为容器内部网络），**不要在云安全组放行 3101**，公网不需要、也不应该能访问它；主站通过 HMAC 签名调用，防重放。
+- **数据边界**：人脸原图只在内存处理，不落盘、不进日志；存库的是加密后的特征模板。`FACE_ENC_KEY`/`JWT_SECRET` 改了旧模板会解不开，不要乱改 `.env` 里的密钥。
+- **关闭方法**（任选其一）：
+  - 安装时不装：`bash deploy/install.sh --no-face`
+  - 已装后停用：`sudo systemctl disable --now xiaochat-face`（人脸自动降级为密码验证；想恢复：`sudo systemctl enable --now xiaochat-face`）
+  - Docker：`docker compose -f deploy/docker-compose.yml stop face-svc`
+- **常用命令**：`sudo systemctl status xiaochat-face` 看状态；`sudo journalctl -u xiaochat-face -n 100 --no-pager` 看日志（日志不含人脸图片与特征）。
 
 ---
 
@@ -249,6 +268,7 @@ sudo systemctl stop xiaochat          # 停服
 sudo journalctl -u xiaochat -n 100 --no-pager   # 最近 100 行日志
 sudo journalctl -u xiaochat -f        # 实时日志（Ctrl+C 退出）
 curl http://127.0.0.1:3000/api/version/current  # 版本接口探活
+sudo systemctl status xiaochat-face   # 人脸服务状态（日志：journalctl -u xiaochat-face）
 sudo nginx -t                         # 检查 Nginx 配置
 df -h                                 # 看磁盘还剩多少
 free -h                               # 看内存
@@ -351,6 +371,8 @@ bash deploy/uninstall.sh --purge-data # 彻底删除 /opt/xiaochat（要手动�
 | 内存不够、很卡 | 配置太低或用户太多 | 升到 2 核 2GB 起；关掉不用的可选服务 |
 | 后台 APK 上传被拒绝 | 没填证书指纹 | `.env` 填 `XC_APK_CERT_SHA256` 后重启（见第 7 节） |
 | 提升站长显示更新 0 个 | 账号名写错 | 确认前台注册的账号名，大小写也要对 |
+| 人脸验证用不了/提示降级 | face-svc 没起来或模型未就绪 | `systemctl status xiaochat-face`、`journalctl -u xiaochat-face -n 100`；确认 `public/face-models/` 权重齐全；修好重跑 `bash deploy/install.sh`。降级期间密码验证照常可用 |
+| 人脸识别很慢 | 纯 JS 推理吃 CPU、并发排队 | 2 核 2GB 是下限；人多升配置，或 `--no-face` 关闭人脸保聊天流畅 |
 
 排查时**不要把 `.env`、数据库、完整日志里的密钥贴到网上求助**；描述问题时打码 IP、域名、账号即可。
 

@@ -1,6 +1,6 @@
 # Copyright (C) 2026 钟李 (XiaoChat)
 # SPDX-License-Identifier: AGPL-3.0-only
-# 小聊 Docker 一键部署
+# 小聊 Docker 一键部署（含人脸服务 face-svc，模型权重已随包附带，自动启用）
 #
 # 用法（在仓库根目录）：
 #   cp .env.example .env   # 填 JWT_SECRET（随机长字符串）和 SITE_URL
@@ -8,6 +8,8 @@
 #   打开 http://服务器IP:3000 ，后台 http://服务器IP:3000/admin
 #
 # 数据在仓库根目录的 data/ 与 uploads/（挂载卷），删容器不会删数据。
+# 人脸服务只在容器内部网络监听 3101，不映射公网端口；装失败/停掉时
+# 人脸验证自动降级为密码验证，不影响主站。想关人脸：docker compose -f deploy/docker-compose.yml stop face-svc
 # 正式运营请在前面加 Nginx/Caddy 反代 + HTTPS，见 deploy/README.md。
 
 services:
@@ -15,9 +17,12 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      target: app
     image: xiaochat:5.0.236
     container_name: xiaochat
     restart: unless-stopped
+    depends_on:
+      - face-svc
     ports:
       # 只想本机反代访问时改成 "127.0.0.1:3000:3000"，公网只放行 80/443
       - "3000:3000"
@@ -26,6 +31,9 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
+      # 人脸服务地址（compose 内部网络）；签名密钥读 ../.env 的 FACE_SVC_SECRET，
+      # 没填时主站与 face-svc 都由 JWT_SECRET 派生，两边自动一致
+      FACE_SVC_URL: http://face-svc:3101
       # JWT_SECRET 必须在 ../.env 里设置；没设置时 compose 直接报错，禁止写死在这里
       JWT_SECRET: ${JWT_SECRET:?请先在仓库根目录 .env 里设置至少32字符的随机 JWT_SECRET}
     volumes:
@@ -39,6 +47,35 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  face-svc:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: face
+    image: xiaochat-face:5.0.236
+    container_name: xiaochat-face
+    restart: unless-stopped
+    # 不映射端口：只供主站容器在内部网络调用，公网访问不到
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      FACE_SVC_HOST: 0.0.0.0
+      FACE_SVC_PORT: "3101"
+      FACE_MODELS_DIR: /app/public/face-models
+    mem_limit: 500m
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(3101,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
       retries: 3
     logging:
       driver: json-file
