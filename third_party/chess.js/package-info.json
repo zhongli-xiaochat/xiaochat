@@ -1,0 +1,9 @@
+{
+ "name": "chess.js",
+ "version": "1.4.0",
+ "license": "BSD-2-Clause",
+ "repo": "git+https://github.com/jhlywa/chess.js.git",
+ "homepage": "https://github.com/jhlywa/chess.js",
+ "file": "package/dist/cjs/chess.js",
+ "bytes": 107331
+}

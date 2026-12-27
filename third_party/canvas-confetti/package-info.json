@@ -1,0 +1,9 @@
+{
+ "name": "canvas-confetti",
+ "version": "1.9.4",
+ "license": "ISC",
+ "repo": "git+https://github.com/catdad/canvas-confetti.git",
+ "homepage": "https://github.com/catdad/canvas-confetti#readme",
+ "file": "package/dist/confetti.browser.js",
+ "bytes": 24914
+}

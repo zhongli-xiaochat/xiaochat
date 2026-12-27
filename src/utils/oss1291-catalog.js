@@ -1,0 +1,66 @@
+/* Copyright (C) 2026 钟李 (XiaoChat)
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * 小聊 XiaoChat 开源项目 · 原作者：钟李。保留本声明是许可证与 NOTICE 的要求；
+ * “小聊/XiaoChat”名称与 Logo 商标不随代码许可证授权，见 TRADEMARK.md。 */
+'use strict';
+/* v1.23.58 三批原包 54 项目真运行分类（诚实口径）：
+   compiled=上游源码已真编译为二进制/jar 并接入工坊试运行；js=上游 JS 真运行；
+   service=独立服务需站长部署后填地址；adapter=本地等价/适配层（本体未编译）；
+   android=需安卓原生工程/NDK/Flutter 才能真跑；gpl=GPL/AGPL 协议风险服务器可选不进 APK 分发。 */
+const ROWS = [
+[1,'lottie-android','Kotlin/Android','Apache-2.0','android','需安卓原生工程编译，工坊现为动画 JSON 解析'],
+[1,'silero-vad','Python','MIT','service','需 Python+模型服务，工坊现为能量 VAD 等价'],
+[1,'echarts','JavaScript','Apache-2.0','js','上游 dist 真运行，服务端 SSR 出 SVG'],
+[1,'2048','JavaScript','MIT','js','上游核心逻辑真运行，工坊真玩'],
+[1,'flame','Dart/Flutter','MIT','android','需 Flutter 工程，工坊现为五子棋等价'],
+[2,'tinode/chat','Go','GPL-3.0','gpl','GPL 独立 IM 服务，服务器可选不进 APK'],
+[2,'open-im-server','Go','Apache-2.0','service','Go 独立 IM 服务需部署+数据库'],
+[2,'synapse','Python','AGPL-3.0','gpl','AGPL Matrix 服务，服务器可选'],
+[2,'ffmpeg-kit','C/Java','LGPL-3.0','service','服务端 ffmpeg 真转码等价，本体需 NDK'],
+[2,'ncnn','C++','BSD-3-Clause','android','需 NDK+模型文件，工坊为桥接适配'],
+[2,'casbin','Go','Apache-2.0','adapter','Go 本体未编译，RBAC enforce 本地等价真跑'],
+[2,'kotlinx.coroutines','Kotlin','Apache-2.0','android','需 Kotlin 原生工程'],
+[2,'libphonenumber','Java','Apache-2.0','compiled','javac 真编译进 jar 并 dex 进 APK，号码校验真跑'],
+[3,'coturn','C','BSD-3-Clause','service','TURN 独立服务需部署填地址'],
+[3,'libsignal','Rust/Java','AGPL-3.0','gpl','AGPL 服务器可选不进 APK 分发'],
+[3,'webrtc(pion)','Go','MIT','adapter','Go 本体未编译，SDP/ICE 本地解析真跑'],
+[3,'PhotoView','Java/Android','Apache-2.0','android','需安卓原生工程'],
+[3,'CLIP','Python','MIT','service','需 Python+模型权重服务，AI 双层开关'],
+[3,'facenet','Python','MIT','service','需 Python+模型权重服务，AI 双层开关'],
+[3,'mtcnn','Python','MIT','service','需 Python+模型服务，AI 双层开关'],
+[3,'stb','C','MIT/Public Domain','compiled','gcc 真编译 stb_image 解析图片真跑'],
+[3,'Fairy-Stockfish','C++','GPL-3.0','gpl','GPL 引擎服务器可选进程'],
+[3,'Pikafish','C++','GPL-3.0','gpl','GPL 象棋引擎服务器可选进程'],
+[3,'Stockfish','C++','GPL-3.0','gpl','GPL 引擎服务器可选进程'],
+[3,'Android-Scanner-Compat-Library','Java/Android','BSD-3-Clause','android','需安卓原生工程'],
+[3,'connectivity-samples','Kotlin/Android','Apache-2.0','android','需安卓原生工程'],
+[3,'zxing-cpp','C++','Apache-2.0','adapter','本体可编译但本轮未编，条码校验本地等价真跑'],
+[3,'asynq','Go','MIT','adapter','Go 本体未编译，持久队列本地等价真跑'],
+[3,'cobra','Go','Apache-2.0','adapter','Go 本体未编译，CLI 解析本地等价'],
+[3,'commons-io','Java','Apache-2.0','compiled','javac 真编译进 jar 并 dex 进 APK'],
+[3,'commons-lang','Java','Apache-2.0','compiled','javac 真编译进 jar 并 dex 进 APK'],
+[3,'echo','Go','MIT','adapter','Go 本体未编译，路由匹配本地等价'],
+[3,'gin','Go','MIT','adapter','Go 本体未编译，路由匹配本地等价'],
+[3,'go-redis','Go','BSD-2-Clause','adapter','Go 本体未编译，本地 KV 等价真跑'],
+[3,'googletest','C++','BSD-3-Clause','adapter','测试框架本体未编入产品，断言等价'],
+[3,'golang-jwt','Go','MIT','adapter','Go 本体未编译，jsonwebtoken 真签发验签'],
+[3,'golang-migrate','Go','MIT','adapter','Go 本体未编译，迁移计划本地等价'],
+[3,'go-sql-driver/mysql','Go','MPL-2.0','adapter','Go 本体未编译，DSN/SQL 转义适配'],
+[3,'nats-server','Go','Apache-2.0','service','独立消息服务需部署，本地总线降级'],
+[3,'opentelemetry-go','Go','Apache-2.0','adapter','Go 本体未编译，span 本地记录真跑'],
+[3,'sqlx','Go','MIT','adapter','Go 本体未编译，命名参数展开本地等价'],
+[3,'valkey','C','BSD-3-Clause','service','独立缓存服务需部署，本地 KV 降级'],
+[3,'xid','Go','MIT','adapter','Go 本体未编译，唯一 ID 本地生成真跑'],
+[3,'zap','Go','MIT','adapter','Go 本体未编译，结构化日志本地真生成'],
+[3,'zstd','C','BSD-3-Clause','compiled','gcc 真编译 libzstd 压缩解压真跑'],
+[3,'libsodium','C','ISC','adapter','本体未编译，tweetnacl 签名等价真跑'],
+[3,'vizzu-lib','C++/JS','Apache-2.0','adapter','本体未编译，动画图表数据变换本地等价'],
+[3,'NumCpp','C++','MIT','compiled','g++ 真编译统计计算真跑'],
+[3,'EventBus','Java/Android','Apache-2.0','android','需安卓原生工程，工坊发布订阅等价'],
+[3,'accompanist','Kotlin/Android','Apache-2.0','android','需 Compose 原生工程'],
+[3,'gson','Java','Apache-2.0','compiled','javac 真编译进 jar 并 dex 进 APK'],
+[3,'moshi','Kotlin/Java','Apache-2.0','android','需 Kotlin 原生工程'],
+[3,'okhttp','Kotlin/Java','Apache-2.0','android','需安卓原生工程'],
+[3,'okio','Kotlin/Java','Apache-2.0','android','需 Kotlin 原生工程'],
+];
+module.exports = ROWS.map(r => ({ batch: r[0], name: r[1], lang: r[2], license: r[3], mode: r[4], note: r[5] }));
