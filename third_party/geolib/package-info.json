@@ -1,0 +1,9 @@
+{
+ "name": "geolib",
+ "version": "4.0.2",
+ "license": "MIT",
+ "repo": "git+https://github.com/manuelbieh/geolib.git",
+ "homepage": "https://manuelbieh.github.io/geolib/",
+ "file": "package/dist/geolib.iife.js",
+ "bytes": 9739
+}

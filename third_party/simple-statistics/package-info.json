@@ -1,0 +1,9 @@
+{
+ "name": "simple-statistics",
+ "version": "8.0.0",
+ "license": "ISC",
+ "repo": "git://github.com/simple-statistics/simple-statistics.git",
+ "homepage": "",
+ "file": "package/dist/simple-statistics.min.js",
+ "bytes": 28923
+}

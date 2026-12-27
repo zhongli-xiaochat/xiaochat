@@ -1,0 +1,25 @@
+{
+ "built_at": 1797641930,
+ "items": {
+  "echarts": {
+   "bytes": 1121883
+  },
+  "stb": {
+   "bytes": 110536,
+   "compiled": true
+  },
+  "numcpp": {
+   "bytes": 36928,
+   "compiled": true
+  },
+  "zstd": {
+   "bytes": 635576,
+   "compiled": true
+  },
+  "java": {
+   "bytes": 1837463,
+   "compiled": true,
+   "sources": 668
+  }
+ }
+}

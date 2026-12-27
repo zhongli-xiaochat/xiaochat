@@ -1,0 +1,9 @@
+{
+ "name": "howler",
+ "version": "2.2.4",
+ "license": "MIT",
+ "repo": "git://github.com/goldfire/howler.js.git",
+ "homepage": "https://howlerjs.com",
+ "file": "package/dist/howler.min.js",
+ "bytes": 36173
+}

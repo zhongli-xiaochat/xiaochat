@@ -1,0 +1,6 @@
+{
+ "name": "croner",
+ "version": "11.1.0",
+ "license": "MIT",
+ "repo": "git+https://github.com/Hexagon/croner.git"
+}

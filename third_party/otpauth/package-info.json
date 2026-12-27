@@ -1,0 +1,9 @@
+{
+ "name": "otpauth",
+ "version": "9.6.0",
+ "license": "MIT",
+ "repo": "git+https://github.com/hectorm/otpauth.git",
+ "homepage": "https://github.com/hectorm/otpauth",
+ "file": "package/dist/otpauth.umd.min.js",
+ "bytes": 28188
+}

@@ -1,0 +1,9 @@
+{
+ "name": "fflate",
+ "version": "0.8.4",
+ "license": "MIT",
+ "repo": "git+https://github.com/101arrowz/fflate.git",
+ "homepage": "https://101arrowz.github.io/fflate",
+ "file": "package/umd/index.js",
+ "bytes": 34293
+}

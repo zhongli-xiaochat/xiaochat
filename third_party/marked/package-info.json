@@ -1,0 +1,9 @@
+{
+ "name": "marked",
+ "version": "18.4.2",
+ "license": "MIT",
+ "repo": "git+https://github.com/markedjs/marked.git",
+ "homepage": "https://marked.js.org",
+ "file": "package/lib/marked.umd.js",
+ "bytes": 62916
+}

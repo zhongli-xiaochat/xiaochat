@@ -1,0 +1,9 @@
+{
+ "name": "matter-js",
+ "version": "0.20.0",
+ "license": "MIT",
+ "repo": "git+https://github.com/liabru/matter-js.git",
+ "homepage": "http://brm.io/matter-js/",
+ "file": "package/build/matter.min.js",
+ "bytes": 83476
+}

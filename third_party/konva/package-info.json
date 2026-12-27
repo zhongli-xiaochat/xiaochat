@@ -1,0 +1,9 @@
+{
+ "name": "konva",
+ "version": "10.14.0",
+ "license": "MIT",
+ "repo": "git://github.com/konvajs/konva.git",
+ "homepage": "https://konvajs.org/",
+ "file": "package/konva.min.js",
+ "bytes": 197225
+}

@@ -1,0 +1,9 @@
+{
+ "name": "highlight.js",
+ "version": "11.13.0",
+ "license": "BSD-3-Clause",
+ "repo": "git://github.com/highlightjs/highlight.js.git",
+ "homepage": "https://highlightjs.org/",
+ "file": "package/lib/core.js",
+ "bytes": 76547
+}

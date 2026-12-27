@@ -1,0 +1,9 @@
+{
+ "name": "tweetnacl",
+ "version": "1.0.3",
+ "license": "Unlicense",
+ "repo": "git+https://github.com/dchest/tweetnacl-js.git",
+ "homepage": "https://tweetnacl.js.org",
+ "file": "package/nacl.min.js",
+ "bytes": 18456
+}

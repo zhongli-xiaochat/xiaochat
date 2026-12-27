@@ -1,0 +1,9 @@
+{
+ "name": "sortablejs",
+ "version": "1.15.7",
+ "license": "MIT",
+ "repo": "git://github.com/SortableJS/Sortable.git",
+ "homepage": "https://github.com/SortableJS/Sortable#readme",
+ "file": "package/Sortable.min.js",
+ "bytes": 45478
+}

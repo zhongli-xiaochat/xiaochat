@@ -1,0 +1,9 @@
+{
+ "name": "cropperjs",
+ "version": "2.3.1",
+ "license": "MIT",
+ "repo": "git+https://github.com/fengyuanchen/cropperjs.git",
+ "homepage": "https://github.com/fengyuanchen/cropperjs/tree/main/packages/cropperjs/#readme",
+ "file": "package/dist/cropper.min.js",
+ "bytes": 50904
+}

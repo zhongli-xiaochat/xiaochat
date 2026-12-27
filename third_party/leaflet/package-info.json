@@ -1,0 +1,9 @@
+{
+ "name": "leaflet",
+ "version": "1.9.4",
+ "license": "BSD-2-Clause",
+ "repo": "git://github.com/Leaflet/Leaflet.git",
+ "homepage": "https://leafletjs.com/",
+ "file": "package/dist/leaflet.js",
+ "bytes": 147552
+}

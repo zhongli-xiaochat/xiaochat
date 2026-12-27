@@ -1,0 +1,9 @@
+{
+ "name": "pako",
+ "version": "3.0.3",
+ "license": "(MIT AND Zlib)",
+ "repo": "git+https://github.com/nodeca/pako.git",
+ "homepage": "https://github.com/nodeca/pako#readme",
+ "file": "package/dist/browser/pako.umd.min.js",
+ "bytes": 45847
+}

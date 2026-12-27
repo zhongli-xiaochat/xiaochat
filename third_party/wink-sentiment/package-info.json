@@ -1,0 +1,6 @@
+{
+ "name": "wink-sentiment",
+ "version": "5.0.2",
+ "license": "MIT",
+ "repo": "git+https://github.com/winkjs/wink-sentiment.git"
+}

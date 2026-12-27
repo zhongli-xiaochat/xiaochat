@@ -1,0 +1,9 @@
+{
+ "name": "lunr",
+ "version": "2.3.9",
+ "license": "MIT",
+ "repo": "git+https://github.com/olivernn/lunr.js.git",
+ "homepage": "https://lunrjs.com",
+ "file": "package/lunr.min.js",
+ "bytes": 29510
+}

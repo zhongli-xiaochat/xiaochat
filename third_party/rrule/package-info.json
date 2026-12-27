@@ -1,0 +1,9 @@
+{
+ "name": "rrule",
+ "version": "2.8.1",
+ "license": "BSD-3-Clause",
+ "repo": "git://github.com/jakubroztocil/rrule.git",
+ "homepage": "http://jakubroztocil.github.io/rrule/",
+ "file": "package/dist/es5/rrule.min.js",
+ "bytes": 46464
+}

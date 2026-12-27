@@ -1,0 +1,9 @@
+{
+ "name": "localforage",
+ "version": "1.10.0",
+ "license": "Apache-2.0",
+ "repo": "git://github.com/localForage/localForage.git",
+ "homepage": "https://github.com/localForage/localForage",
+ "file": "package/dist/localforage.min.js",
+ "bytes": 29703
+}

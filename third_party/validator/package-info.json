@@ -1,0 +1,9 @@
+{
+ "name": "validator",
+ "version": "13.15.35",
+ "license": "MIT",
+ "repo": "git+https://github.com/validatorjs/validator.js.git",
+ "homepage": "https://github.com/validatorjs/validator.js",
+ "file": "package/validator.min.js",
+ "bytes": 94793
+}

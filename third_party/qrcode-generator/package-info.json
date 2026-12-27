@@ -1,0 +1,9 @@
+{
+ "name": "qrcode-generator",
+ "version": "2.0.4",
+ "license": "MIT",
+ "repo": "git+https://github.com/kazuhikoarase/qrcode-generator.git",
+ "homepage": "https://github.com/kazuhikoarase/qrcode-generator#readme",
+ "file": "package/dist/qrcode.js",
+ "bytes": 56694
+}

@@ -1,0 +1,9 @@
+{
+ "name": "dompurify",
+ "version": "3.5.1",
+ "license": "(MPL-2.0 OR Apache-2.0)",
+ "repo": "git://github.com/cure53/DOMPurify.git",
+ "homepage": "https://github.com/cure53/DOMPurify",
+ "file": "package/dist/purify.min.js",
+ "bytes": 31296
+}
