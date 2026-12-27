@@ -25,7 +25,7 @@
     "test": "node scripts/smoke-check.js",
     "smoke": "node scripts/smoke-check.js"
   },
-  "version": "5.0.237",
+  "version": "5.0.238",
   "author": "钟李",
   "repository": {
     "type": "git",

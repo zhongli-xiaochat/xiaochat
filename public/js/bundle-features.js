@@ -2636,7 +2636,7 @@ try {
     || location.hostname === 'appassets.androidplatform.net');
   window.__xcIsNativeApp = isNativeApp13;
   if (!isNativeApp13() && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js?v=1349').catch(() => {}); /* v1.23.56 全站唯一注册入口 */
+    navigator.serviceWorker.register('/sw.js?v=1350').catch(() => {}); /* v1.23.56 全站唯一注册入口 */
   }
   const webPushSupported = () => !isNativeApp13()
     && 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
@@ -28068,7 +28068,7 @@ try {
     if (!jsqrPromise) {
       jsqrPromise = new Promise(resolve => {
         const sc = document.createElement('script');
-        sc.src = '/js/jsqr.js?v=1349';
+        sc.src = '/js/jsqr.js?v=1350';
         sc.onload = () => resolve(!!window.jsQR);
         sc.onerror = () => resolve(false);
         document.head.appendChild(sc);

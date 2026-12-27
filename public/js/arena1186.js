@@ -302,7 +302,7 @@ try { localStorage.setItem(DISMISS_KEY, JSON.stringify(list.slice(-200)));} catc
 function ensureCss() {
 if (document.querySelector('link[href*="arena1186.css"]')) return;
 const l = document.createElement('link');
-l.rel = 'stylesheet'; l.href = '/css/arena1186.css?v=1349';
+l.rel = 'stylesheet'; l.href = '/css/arena1186.css?v=1350';
 document.head.appendChild(l);
 }
 function openArena1186() {

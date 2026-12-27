@@ -127,9 +127,9 @@ function ornName(k) { var o = ORNAMENTS.find(function (x) { return x[0] === k; }
 var XT_ASSET = '/img/tree1240/';
 function ornImg(key, cls) {
   var k = ORNAMENTS.some(function (x) { return x[0] === key; }) ? key : 'cat';
-  return '<img class="' + (cls || 'xt-orn-photo') + '" src="' + XT_ASSET + 'orn/' + k + '.webp?v=1349" alt="' + ornName(k) + '" draggable="false">';
+  return '<img class="' + (cls || 'xt-orn-photo') + '" src="' + XT_ASSET + 'orn/' + k + '.webp?v=1350" alt="' + ornName(k) + '" draggable="false">';
 }
-function heroImg(cls) { return '<img class="' + (cls || 'xt-hero-img') + '" src="' + XT_ASSET + 'hero.webp?v=1349" alt="圣诞树雪景" draggable="false">'; }
+function heroImg(cls) { return '<img class="' + (cls || 'xt-hero-img') + '" src="' + XT_ASSET + 'hero.webp?v=1350" alt="圣诞树雪景" draggable="false">'; }
 function face(x, y, s) {
   s = s || 1;
   return '<circle cx="' + (x - 6 * s) + '" cy="' + y + '" r="' + (1.9 * s) + '" fill="#333"/><circle cx="' + (x + 6 * s) + '" cy="' + y + '" r="' + (1.9 * s) + '" fill="#333"/>' +
@@ -247,7 +247,7 @@ function navHtml(active) {
   var items = [['home', '首页'], ['copy', '热门文案'], ['wall', '跨年留言'], ['tree', '圣诞树'], ['mine', '我的']];
   return '<nav class="xt-nav">' + items.map(function (x) {
     return '<button data-nav="' + x[0] + '"' + (active === x[0] ? ' class="on"' : '') + '>' +
-      (x[0] === 'tree' ? '<span class="xt-nav-tree"><img src="' + XT_ASSET + 'hero-sm.webp?v=1349" alt=""></span>'
+      (x[0] === 'tree' ? '<span class="xt-nav-tree"><img src="' + XT_ASSET + 'hero-sm.webp?v=1350" alt=""></span>'
         : '<span class="xt-nav-ico">' + (window.XCIcon?XCIcon(icons[x[0]],22):'') + '</span>') + x[1] + '</button>';
   }).join('') + '</nav>';
 }
@@ -344,7 +344,7 @@ function ensureQrLib() {
   if (_qrLibPromise) return _qrLibPromise;
   _qrLibPromise = new Promise(function (resolve) {
     var s = document.createElement('script');
-    s.src = '/js/qrcode-gen.js?v=1349';
+    s.src = '/js/qrcode-gen.js?v=1350';
     s.onload = function () { resolve(typeof window.qrcode === 'function'); };
     s.onerror = function () { _qrLibPromise = null; resolve(false); };
     document.head.appendChild(s);
@@ -366,7 +366,7 @@ function drawPoster(d, cb) {
     function fin(ok) { if (!done) { done = true; heroOk = ok; resolve(ok); } }
     hero.onload = function () { fin(true); };
     hero.onerror = function () { fin(false); };
-    hero.src = XT_ASSET + 'hero.webp?v=1349';
+    hero.src = XT_ASSET + 'hero.webp?v=1350';
     setTimeout(function () { fin(false); }, 3000);
   });
   Promise.all([heroP, ensureQrLib()]).then(function () { finishPoster(); });
@@ -533,7 +533,7 @@ function closeSheet() { var o = $('xtSheetOv'); if (o) o.remove(); }
 function treeCards(list) {
   if (!list || !list.length) return '<div class="xt-empty">还没有树，来种第一棵吧</div>';
   return '<div class="xt-hall-grid">' + list.map(function (t) {
-    return '<div class="xt-hall-card" data-code="' + esc(t.code) + '"><img class="xt-hall-img" src="' + XT_ASSET + 'hero-sm.webp?v=1349" alt="圣诞树">' +
+    return '<div class="xt-hall-card" data-code="' + esc(t.code) + '"><img class="xt-hall-img" src="' + XT_ASSET + 'hero-sm.webp?v=1350" alt="圣诞树">' +
       '<b>' + esc(t.title) + '</b><span>' + esc(t.owner_name) + ' · 收到 ' + t.msg_count + ' 个</span></div>';
   }).join('') + '</div>';
 }
@@ -751,7 +751,7 @@ function openMinePage() {
   }).catch(function (e) { toast(e.message); });
 }
 function musicHtml() {
-  return '<div class="xt-music"><img class="xt-music-cover" src="' + XT_ASSET + 'music-cover.webp?v=1349" alt="圣诞音乐封面">' +
+  return '<div class="xt-music"><img class="xt-music-cover" src="' + XT_ASSET + 'music-cover.webp?v=1350" alt="圣诞音乐封面">' +
     '<span style="flex:1;min-width:0"><b id="xtMusicName">' + esc(musicName()) + '</b>' +
     '<span class="xt-music-sub">点播放才播 · 可在设置换歌/上传自己的音乐</span>' +
     '<span class="xt-music-track"><i id="xtMusicBar"></i></span></span>' +
@@ -1404,7 +1404,7 @@ function goRegister(code) {
 var entryState = { enabled: true, unread: 0, festival: 'christmas', epoch: 2 }; /* v1.23.31 默认可见，不等接口 */
 function entryHtml() {
   var fest = entryState.festival === 'newyear' ? '新年' : '圣诞';
-  return '<img class="xt-entry-bg" src="' + XT_ASSET + 'hero-sm.webp?v=1349" alt=""><div class="xt-entry-in">' +
+  return '<img class="xt-entry-bg" src="' + XT_ASSET + 'hero-sm.webp?v=1350" alt=""><div class="xt-entry-in">' +
     '<div><h3>' + fest + '树挂祝福</h3><p>种一棵自己的树，朋友来挂祝福，平安夜一起拆开</p></div>' +
     '<button class="xt-go">去看看</button></div>' +
     (entryState.unread ? '<span class="xt-dot">' + (entryState.unread > 99 ? '99+' : entryState.unread) + '</span>' : '') +

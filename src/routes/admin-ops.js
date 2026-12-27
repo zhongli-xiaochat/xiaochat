@@ -300,16 +300,16 @@ router.post('/backup', adminAuth, needSystem, (req, res) => {
 router.post('/backups/download', adminAuth, needSystem, (req, res) => {
   const name = path.basename(String((req.body || {}).name || ''));
   if (!/^chat-[\d-]+\.db$/.test(name)) return res.status(400).json({ code: 400, msg: '文件名不合法' });
-  const file = path.join(root, 'backup', name);
-  if (!fs.existsSync(file)) return res.status(404).json({ code: 404, msg: '备份不存在' });
+  const file = require('../utils/backup').resolveBackupFile(name); // fix238 有效目录优先，兼容回退 data/backups 的备份
+  if (!file) return res.status(404).json({ code: 404, msg: '备份不存在' });
   writeLog(req.admin.id, 'download_backup', 'system', 0, { file: name }, req.ip);
   res.download(file, name);
 });
 router.post('/backups/delete', adminAuth, needSystem, (req, res) => {
   const name = path.basename(String((req.body || {}).name || ''));
   if (!/^chat-[\d-]+\.db$/.test(name)) return res.status(400).json({ code: 400, msg: '文件名不合法' });
-  const file = path.join(root, 'backup', name);
-  if (fs.existsSync(file)) fs.unlinkSync(file);
+  const file = require('../utils/backup').resolveBackupFile(name); // fix238 同上
+  if (file) { try { fs.unlinkSync(file); } catch (e) { return res.status(500).json({ code: 500, msg: '删除备份失败：文件所在目录不可写，请检查服务器目录权限后重试（' + (e.code || e.message) + '）' }); } }
   writeLog(req.admin.id, 'delete_backup', 'system', 0, { file: name }, req.ip);
   const { listBackups } = require('../utils/backup');
   ok(res, { backups: listBackups().slice(0, 30) });
@@ -458,11 +458,12 @@ router.post('/cleanup', adminAuth, needSystem, (req, res) => {
   const done = [];
   const run = (label, fn) => { try { done.push({ label, count: fn() }); } catch (e) { done.push({ label, count: 0, error: e.message }); } };
   run('旧备份', () => {
-    const { listBackups, backupDir } = require('../utils/backup');
+    const { listBackups, resolveBackupFile } = require('../utils/backup'); // fix238 按有效目录定位，删不掉的跳过计数
     const keep = Math.max(1, Number(getSetting('auto_backup_keep', '14')) || 14);
     const olds = listBackups().slice(keep);
-    olds.forEach(b => fs.unlinkSync(path.join(backupDir, b.name)));
-    return olds.length;
+    let removed = 0;
+    olds.forEach(b => { const f = resolveBackupFile(b.name); if (f) { try { fs.unlinkSync(f); removed++; } catch {} } });
+    return removed;
   });
   run('过期登录日志', () => db.prepare('DELETE FROM login_logs WHERE created_at<?').run(now - 180 * 86400000).changes);
   run('过期操作日志', () => db.prepare('DELETE FROM admin_logs WHERE created_at<?').run(now - 365 * 86400000).changes);
