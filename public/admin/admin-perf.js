@@ -27,19 +27,19 @@
      且不再在 MODULES 里重复加载 perm-util/perms。侧栏按钮由各页注入，
      未就绪时 switchTab 未知页路径等 loadModules 后重放。 */
   var MODULES = [
-    '/admin/perms.js?v=1349', '/admin/virus115.js?v=1349', '/js/perm116.js?v=1349',
-    '/admin/perm116-admin.js?v=1349', '/admin/latency1172.js?v=1349',
-    '/admin/trade118-admin.js?v=1349', '/admin/lottery1183-admin.js?v=1349',
-    '/admin/wealth1186-admin.js?v=1349', '/admin/arena1186-admin.js?v=1349',
-    '/admin/fx1187-admin.js?v=1349', '/admin/econ120-admin.js?v=1349', '/admin/v121-admin.js?v=1349', '/admin/album-privacy-admin.js?v=1349', '/admin/tax1232-admin.js?v=1349', '/admin/owner-inbox-admin.js?v=1349', '/admin/tree1238-admin.js?v=1349', '/admin/oss122-admin.js?v=1349', '/admin/equity-admin.js?v=1349',
-    '/admin/vpay-admin.js?v=1349', '/admin/chess-admin.js?v=1349',
-    '/admin/stock27.js?v=1349', '/admin/maple237-admin.js?v=1349', '/admin/island.js?v=1349', '/admin/float.js?v=1349',
-    '/admin/face28.js?v=1349', '/admin/ai34.js?v=1349', '/admin/ai36.js?v=1349',
-    '/admin/aichat37.js?v=1349', '/admin/rbac37.js?v=1349', '/admin/ai38.js?v=1349',
-    '/js/app-update.js?v=1349',
-    '/admin/ops.js?v=1349', '/admin/ops2.js?v=1349', '/admin/ops3.js?v=1349',
-    '/admin/ops4.js?v=1349', '/admin/dressup.js?v=1349', '/admin/mascot.js?v=1349',
-    '/admin/backup.js?v=1349', '/admin/v113.js?v=1349', '/admin/v114.js?v=1349', '/admin/mobile.js?v=1349', '/js/qrcode-gen.js?v=1349'
+    '/admin/perms.js?v=1350', '/admin/virus115.js?v=1350', '/js/perm116.js?v=1350',
+    '/admin/perm116-admin.js?v=1350', '/admin/latency1172.js?v=1350',
+    '/admin/trade118-admin.js?v=1350', '/admin/lottery1183-admin.js?v=1350',
+    '/admin/wealth1186-admin.js?v=1350', '/admin/arena1186-admin.js?v=1350',
+    '/admin/fx1187-admin.js?v=1350', '/admin/econ120-admin.js?v=1350', '/admin/v121-admin.js?v=1350', '/admin/album-privacy-admin.js?v=1350', '/admin/tax1232-admin.js?v=1350', '/admin/owner-inbox-admin.js?v=1350', '/admin/tree1238-admin.js?v=1350', '/admin/oss122-admin.js?v=1350', '/admin/equity-admin.js?v=1350',
+    '/admin/vpay-admin.js?v=1350', '/admin/chess-admin.js?v=1350',
+    '/admin/stock27.js?v=1350', '/admin/maple237-admin.js?v=1350', '/admin/island.js?v=1350', '/admin/float.js?v=1350',
+    '/admin/face28.js?v=1350', '/admin/ai34.js?v=1350', '/admin/ai36.js?v=1350',
+    '/admin/aichat37.js?v=1350', '/admin/rbac37.js?v=1350', '/admin/ai38.js?v=1350',
+    '/js/app-update.js?v=1350',
+    '/admin/ops.js?v=1350', '/admin/ops2.js?v=1350', '/admin/ops3.js?v=1350',
+    '/admin/ops4.js?v=1350', '/admin/dressup.js?v=1350', '/admin/mascot.js?v=1350',
+    '/admin/backup.js?v=1350', '/admin/v113.js?v=1350', '/admin/v114.js?v=1350', '/admin/mobile.js?v=1350', '/js/qrcode-gen.js?v=1350'
   ];
   var ready = false, loading = null, failed = false;
   function loadAll() {

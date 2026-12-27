@@ -4,7 +4,7 @@
  * “小聊/XiaoChat”名称与 Logo 商标不随代码许可证授权，见 TRADEMARK.md。 */
 /* v1.23.22 后台 PWA shell 缓存：只缓存后台静态壳，API 永不缓存 */
 const CACHE = 'xc-admin-shell-1303';
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/admin/', '/admin/admin-fix1252.js?v=1349'])).catch(() => {})); self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/admin/', '/admin/admin-fix1252.js?v=1350'])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('xc-admin-shell-') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

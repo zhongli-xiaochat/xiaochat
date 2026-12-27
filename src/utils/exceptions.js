@@ -57,11 +57,11 @@ function tryRestartFaceSvc() {
 /* 磁盘空间不足时自动清理旧备份（只留最新 3 份），返回处理说明 */
 function autoCleanOldBackups() {
   try {
-    const { listBackups, backupDir } = require('./backup');
+    const { listBackups, resolveBackupFile } = require('./backup'); // fix238 有效目录定位，删不掉跳过不抛
     const list = listBackups();
     if (list.length <= 3) return '旧备份仅 ' + list.length + ' 份，无可清理，请手动扩容或清理上传文件';
     let freed = 0;
-    for (const b of list.slice(3)) { fs.unlinkSync(path.join(backupDir, b.name)); freed += b.size; }
+    for (const b of list.slice(3)) { const f = resolveBackupFile(b.name); if (f) { try { fs.unlinkSync(f); freed += b.size; } catch {} } }
     return '已自动清理 ' + (list.length - 3) + ' 份旧备份，释放 ' + (freed / 1048576).toFixed(1) + ' MB（保留最新 3 份）';
   } catch (e) { return '自动清理旧备份失败：' + e.message; }
 }

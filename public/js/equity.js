@@ -101,7 +101,7 @@ const post = (path, body) => api(B + path, { method: 'POST', body});
 function ensureCss() {
 if (document.querySelector('link[href*="equity.css"]')) return;
 const l = document.createElement('link');
-l.rel = 'stylesheet'; l.href = '/css/equity.css?v=1349';
+l.rel = 'stylesheet'; l.href = '/css/equity.css?v=1350';
 document.head.appendChild(l);
 }
 function openEquity() {

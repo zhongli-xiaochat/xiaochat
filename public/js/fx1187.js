@@ -425,7 +425,7 @@ try { localStorage.setItem(DISMISS_KEY, JSON.stringify(list.slice(-200)));} catc
 function ensureCss() {
 if (document.querySelector('link[href*="fx1187.css"]')) return;
 const l = document.createElement('link');
-l.rel = 'stylesheet'; l.href = '/css/fx1187.css?v=1349';
+l.rel = 'stylesheet'; l.href = '/css/fx1187.css?v=1350';
 document.head.appendChild(l);
 }
 function openFx1187() {

@@ -247,7 +247,7 @@
   function ensureCss() {
     if (document.querySelector('link[href*="lottery1183.css"]')) return;
     const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = '/css/lottery1183.css?v=1349';
+    l.rel = 'stylesheet'; l.href = '/css/lottery1183.css?v=1350';
     document.head.appendChild(l);
   }
   function openLottery1183() {

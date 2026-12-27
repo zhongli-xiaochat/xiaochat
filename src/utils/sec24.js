@@ -362,6 +362,7 @@ function sensitivePathHit(p) {
   const lower = String(p || '').toLowerCase();
   /* v1.23.22 合法备份下载放行：后台鉴权+站长门在路由层校验，WAF 不再误杀自家 .db 下载 */
   if (/^\/admin\/api\/backups\/[^/]+\/download$/.test(lower)) return null;
+  if (/^\/admin\/api\/backups\/chat-[\d-]+\.db$/.test(lower)) return null; // fix238 备份删除（DELETE /backups/:name，路由层 adminAuth+ownerOnly）同下载豁免，防 .db 后缀误杀
   if (/^\/admin\/api\/ops\/backups\/download$/.test(lower)) return null;
   // 路径穿越：../ 及编码变形（%2e%2e、..%2f、%252e 双重编码）
   let decoded = lower;

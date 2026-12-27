@@ -29,6 +29,21 @@ const pageOf = req => {
 };
 // (R17) LIKE 通配符转义：搜 %/_ 不再匹配全部；配合 ESCAPE '\' 使用
 const likeKw = kw => '%' + String(kw || '').slice(0, 50).replace(/[\\%_]/g, c => '\\' + c) + '%';
+/* fix238 历史软删号（status='deleted' 或 deleted_at>0）默认从用户列表/总数/导出消失，
+   显式 status=deleted 查询才可见；deleted_at 列由 fix1252 后补，探测到才拼进 SQL，
+   探测不到时每次重试（列补上后自动生效，不缓存否定结果）。 */
+let _usersHasDeletedAt = false;
+function usersHasDeletedAt() {
+  if (_usersHasDeletedAt) return true;
+  try { _usersHasDeletedAt = db.prepare('PRAGMA table_info(users)').all().some(r => r.name === 'deleted_at'); } catch {}
+  return _usersHasDeletedAt;
+}
+function usersNotDeletedSql() {
+  return "COALESCE(status,'')<>'deleted'" + (usersHasDeletedAt() ? ' AND COALESCE(deleted_at,0)=0' : '');
+}
+function usersDeletedSql() {
+  return usersHasDeletedAt() ? "(status='deleted' OR COALESCE(deleted_at,0)>0)" : "status='deleted'";
+}
 
 // ---------- 登录 ----------
 // 后台登录账号级失败锁定：与用户端同一口径（同账号连续失败 5 次 → 锁定 10 分钟，锁定期内正确密码也拒）。
@@ -167,8 +182,8 @@ function dirSize(dir) {
 }
 router.get('/stats/overview', adminAuth, (req, res) => {
   const todayStart = new Date().setHours(0, 0, 0, 0);
-  const totalUsers = db.prepare('SELECT COUNT(*) c FROM users').get().c;
-  const todayNew = db.prepare('SELECT COUNT(*) c FROM users WHERE created_at>=?').get(todayStart).c;
+  const totalUsers = db.prepare(`SELECT COUNT(*) c FROM users WHERE ${usersNotDeletedSql()}`).get().c; // fix238 软删号不计总数
+  const todayNew = db.prepare(`SELECT COUNT(*) c FROM users WHERE created_at>=? AND ${usersNotDeletedSql()}`).get(todayStart).c;
   const totalMsg = db.prepare('SELECT COUNT(*) c FROM messages').get().c + db.prepare('SELECT COUNT(*) c FROM messages_group').get().c;
   const todayMsg = db.prepare('SELECT COUNT(*) c FROM messages WHERE created_at>=?').get(todayStart).c
     + db.prepare('SELECT COUNT(*) c FROM messages_group WHERE created_at>=?').get(todayStart).c;
@@ -182,7 +197,7 @@ router.get('/stats/overview', adminAuth, (req, res) => {
     avatar: dirSize(path.join(root, 'avatar')),
   };
   const pendingReports = db.prepare("SELECT COUNT(*) c FROM reports WHERE status='pending'").get().c;
-  const bannedUsers = db.prepare("SELECT COUNT(*) c FROM users WHERE status='banned'").get().c;
+  const bannedUsers = db.prepare(`SELECT COUNT(*) c FROM users WHERE status='banned' AND ${usersNotDeletedSql()}`).get().c;
   ok(res, { totalUsers, todayNew, onlineCount: onlineMap.size, totalMsg, todayMsg, totalGroups, todayCheckins, storage, pendingReports, bannedUsers });
 });
 router.get('/stats/messages', adminAuth, (req, res) => {
@@ -210,7 +225,9 @@ router.get('/users', adminAuth, (req, res) => {
   const offset = (page - 1) * size;
   const where = [], params = [];
   if (req.query.keyword) { where.push("(account LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\')"); params.push(likeKw(req.query.keyword), likeKw(req.query.keyword)); }
-  if (req.query.status) { where.push('status=?'); params.push(req.query.status); }
+  if (req.query.status === 'deleted') { where.push(usersDeletedSql()); } // fix238 显式查已删除才可见
+  else if (req.query.status) { where.push('status=?'); params.push(req.query.status); where.push(usersNotDeletedSql()); }
+  else where.push(usersNotDeletedSql()); // fix238 默认排除历史软删号
   if (req.query.role) { where.push('role=?'); params.push(req.query.role); }
   const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const list = db.prepare(`
@@ -234,7 +251,7 @@ router.get('/users/banned-expire', adminAuth, (req, res) => {
 router.get('/users/export.csv', adminAuth, (req, res) => {
   /* (28) ⑨ 批量导出人脸核验（口径同资金修改） */
   { const g = require('./face').adminFaceGate(req); if (g.required && !g.ok) return res.status(403).json({ code: 'FACE_REQUIRED', msg: '批量导出需先完成管理员人脸核验' }); }
-  const rows = db.prepare('SELECT id, account, username, role, status, vip_level, created_at FROM users ORDER BY id').all();
+  const rows = db.prepare(`SELECT id, account, username, role, status, vip_level, created_at FROM users WHERE ${req.query.status === 'deleted' ? usersDeletedSql() : usersNotDeletedSql()} ORDER BY id`).all(); // fix238 导出默认排除软删号
   const cell = v => '"' + String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
   const csv = '﻿' + ['id,账号,昵称,角色,状态,VIP等级,注册时间'].join(',') + '\n' +
     rows.map(r => [r.id, cell(r.account), cell(r.username), r.role, r.status, r.vip_level, new Date(r.created_at).toISOString()].join(',')).join('\n');
@@ -475,7 +492,7 @@ function sendCsv(res, filename, header, rows) {
 }
 router.get('/export/users.csv', adminAuth, (req, res) => {
   { const g = require('./face').adminFaceGate(req); if (g.required && !g.ok) return res.status(403).json({ code: 'FACE_REQUIRED', msg: '批量导出需先完成管理员人脸核验' }); }
-  const rows = db.prepare('SELECT id, account, username, role, status, created_at FROM users ORDER BY id').all();
+  const rows = db.prepare(`SELECT id, account, username, role, status, created_at FROM users WHERE ${req.query.status === 'deleted' ? usersDeletedSql() : usersNotDeletedSql()} ORDER BY id`).all(); // fix238 导出默认排除软删号
   writeLog(req.admin.id, 'export_data', 'user', 0, { type: 'users' }, req.ip);
   sendCsv(res, 'users.csv', ['id', '账号', '昵称', '角色', '状态', '注册时间'],
     rows.map(r => [r.id, r.account, r.username, r.role, r.status, new Date(r.created_at).toLocaleString('zh-CN')]));
@@ -1835,8 +1852,70 @@ router.get('/stats/registrations', adminAuth, (req, res) => {
     FROM users WHERE created_at>=? GROUP BY day ORDER BY day`).all(since);
   res.json(rows);
 });
+/* fix238 批量删除改真硬删除：旧版只软删（deleted_at/status='deleted'），列表与总数又不过滤，
+   删完总数不变、账号还在。现事务内遍历 schema 清理所有引用被删用户 id 的关联行
+   （按表按列 IN 批量删，逐表 try，单表失败不拖垮整批），最后 DELETE FROM users。
+   审计类表（admin_logs 等 *_log/*_audit/*_history）保留不删，审计 writeLog 照常含 ids。
+   群主被删：群里还有其他成员则转让群主给最早加入的剩余成员；空群才删群并清 group_id 关联行。 */
+const HARD_DELETE_USER_COLS = new Set([
+  'user_id', 'sender_id', 'receiver_id', 'from_id', 'to_id', 'owner_id', 'author_id',
+  'creator_id', 'friend_id', 'target_id', 'admin_id', 'peer_id', 'seller_id', 'buyer_id',
+  'host_id', 'blocked_id', 'follower_id', 'followee_id', 'actor_id', 'uploader_id',
+  'reporter_id', 'from_user_id', 'to_user_id', 'member_id', 'inviter_id', 'invitee_id',
+  'payer_id', 'payee_id', 'winner_id', 'proposer_id', 'partner_id', 'created_by',
+  'uid', 'target_uid', 'create_uid', 'pay_uid', 'receive_uid', 'apply_uid', 'a_id', 'b_id',
+]);
+const HARD_DELETE_KEEP_TABLE = /(^|_)(log|logs|audit|audits|history)(_|$)/;
+function hardDeleteUsers(ids) {
+  const ph = ids.map(() => '?').join(',');
+  const idSet = new Set(ids.map(Number));
+  let cleaned = 0;
+  const run = (sql, ...args) => { try { cleaned += db.prepare(sql).run(...args).changes || 0; } catch { /* 逐表 try：虚拟表/无此列/约束冲突跳过 */ } };
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    // 群主处理须在通用清理前：通用清理会按 owner_id 直接删群，误伤其他成员
+    try {
+      const owned = db.prepare(`SELECT id FROM groups WHERE owner_id IN (${ph})`).all(...ids);
+      for (const g of owned) {
+        const heir = db.prepare('SELECT user_id FROM group_members WHERE group_id=? ORDER BY joined_at ASC, user_id ASC').all(g.id)
+          .find(m => !idSet.has(Number(m.user_id)));
+        if (heir) {
+          db.prepare('UPDATE groups SET owner_id=? WHERE id=?').run(heir.user_id, g.id);
+          try { db.prepare("UPDATE group_members SET role='owner' WHERE group_id=? AND user_id=?").run(g.id, heir.user_id); } catch {}
+        } else {
+          // 空群（成员全在删除名单内）：清所有 group_id 关联行后删群本身
+          for (const t of db.prepare("SELECT name, sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL").all()) {
+            if (t.name === 'groups' || HARD_DELETE_KEEP_TABLE.test(t.name)) continue;
+            let cols = [];
+            try { cols = db.prepare(`PRAGMA table_info("${t.name.replace(/"/g, '')}")`).all().map(r => r.name); } catch { continue; }
+            if (cols.includes('group_id')) run(`DELETE FROM "${t.name.replace(/"/g, '')}" WHERE group_id=?`, g.id);
+          }
+          run('DELETE FROM groups WHERE id=?', g.id);
+        }
+      }
+    } catch { /* groups 表结构异常不阻断删号主流程 */ }
+    // 通用关联清理：遍历 schema，含用户引用列的表逐列删（审计表与 users 本身除外；
+    // sql 为空的是 FTS 虚拟表影子表，直删会损坏索引，跳过；groups.owner_id 已在上面处理）
+    for (const t of db.prepare("SELECT name, sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL").all()) {
+      if (t.name === 'users' || HARD_DELETE_KEEP_TABLE.test(t.name)) continue;
+      let cols = [];
+      try { cols = db.prepare(`PRAGMA table_info("${t.name.replace(/"/g, '')}")`).all().map(r => r.name); } catch { continue; }
+      for (const col of cols) {
+        if (!HARD_DELETE_USER_COLS.has(col)) continue;
+        if (t.name === 'groups' && col === 'owner_id') continue;
+        run(`DELETE FROM "${t.name.replace(/"/g, '')}" WHERE "${col}" IN (${ph})`, ...ids);
+      }
+    }
+    const r = db.prepare(`DELETE FROM users WHERE id IN (${ph})`).run(...ids);
+    db.exec('COMMIT');
+    return { deleted: r.changes || 0, cleaned };
+  } catch (e) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw e;
+  }
+}
 router.post('/users/batch', adminAuth, async (req, res) => {
-  const ids = [...new Set((Array.isArray((req.body || {}).ids) ? req.body.ids : []).map(Number).filter(Boolean))].slice(0, 100);
+  const ids = [...new Set((Array.isArray((req.body || {}).ids) ? req.body.ids : []).map(Number).filter(Boolean))].slice(0, 500); // fix238 上限 100→500，僵尸号一次删完
   const action = (req.body || {}).action;
   if (!ids.length) return res.status(400).json({ msg: '未选择用户' });
   if (!['ban','unban','delete'].includes(action)) return res.status(400).json({ msg: '操作不合法' });
@@ -1846,7 +1925,8 @@ router.post('/users/batch', adminAuth, async (req, res) => {
   const activityId = typeof (req.body || {}).activityId === 'string' ? req.body.activityId : '';
   const actRow = activityId ? act.get(activityId) : null;
   const label = action === 'ban' ? '批量封禁' : action === 'unban' ? '批量解封' : '批量删除';
-  let n = 0, canceled = false;
+  let n = 0, skipped = 0, canceled = false;
+  const deletable = [], skippedIds = [];
   for (let i = 0; i < ids.length; i++) {
     if (actRow) {
       const cur = act.get(activityId);
@@ -1856,15 +1936,32 @@ router.post('/users/batch', adminAuth, async (req, res) => {
     }
     const id = ids[i];
     const t = db.prepare('SELECT * FROM users WHERE id=?').get(id);
-    if (!t || isOwner(t) || !canActOnUser(req.admin, t)) continue;
+    if (action === 'delete') {
+      // fix238 硬删护栏：站长/管理员/自己一律不删（canActOnUser 对站长本人全放行，须再叠 role 检查），跳过计数
+      if (!t || Number(id) === Number(req.admin.id) || isOwner(t) || isAdminUser(t) || !canActOnUser(req.admin, t)) { skipped++; skippedIds.push(id); continue; }
+      deletable.push(id); // 先收集，事务内一次性硬删（事务中不能 await 让出，否则其他请求会并入同一事务）
+      continue;
+    }
+    if (!t || isOwner(t) || !canActOnUser(req.admin, t)) { skipped++; skippedIds.push(id); continue; }
     if (action === 'ban') { db.prepare("UPDATE users SET status='banned', banned_reason=? WHERE id=?").run(String(req.body.reason || '批量封禁'), id); n++; }
-    else if (action === 'unban') { const r = db.prepare("UPDATE users SET status='active' WHERE id=? AND status='banned'").run(id); if (r.changes) n++; }
-    else if (action === 'delete') { /* v1.23.22 软删除进回收站，7天内可恢复，过期巡检清除 */ db.prepare("UPDATE users SET deleted_at=?, status='deleted', token_version=COALESCE(token_version,0)+1 WHERE id=?").run(Date.now(), id); n++; }
+    else if (action === 'unban') { const r = db.prepare("UPDATE users SET status='active' WHERE id=? AND status='banned'").run(id); if (r.changes) n++; else { skipped++; skippedIds.push(id); } }
+  }
+  let cleaned = 0;
+  if (action === 'delete' && deletable.length && !canceled) {
+    try {
+      const out = hardDeleteUsers(deletable);
+      n = out.deleted; cleaned = out.cleaned;
+      if (n < deletable.length) { skipped += deletable.length - n; }
+    } catch (e) {
+      if (actRow) { try { act.resolve(activityId, 'failed'); } catch {} }
+      writeLog(req.admin.id, 'batch_delete', 'user', 0, { count: 0, skipped, canceled, error: String(e && e.message || e).slice(0, 200), ids: ids.slice(0, 500) }, req.ip);
+      return res.status(500).json({ ok: false, msg: '批量删除失败，已整体回滚没有删掉任何账号：' + (e && e.message ? e.message : e), count: 0, skipped, canceled, label });
+    }
   }
   if (actRow && !canceled) act.update(activityId, { subtitle: `已处理 ${n} / ${ids.length}`, progress: 100 });
   if (actRow && !canceled) act.resolve(activityId, 'success');
-  writeLog(req.admin.id, 'batch_' + action, 'user', 0, { count: n, canceled, ids: ids.slice(0, 100) }, req.ip); /* v1.23.20 审计带目标id清单 */
-  res.json({ ok: true, count: n, canceled, label });
+  writeLog(req.admin.id, 'batch_' + action, 'user', 0, { count: n, skipped, cleaned, canceled, ids: ids.slice(0, 500), deleted_ids: deletable.slice(0, 500), skipped_ids: skippedIds.slice(0, 500) }, req.ip); /* v1.23.20 审计带目标id清单，fix238 扩到 500 并带跳过清单 */
+  res.json({ ok: true, count: n, skipped, cleaned, canceled, label, deleted_ids: deletable, skipped_ids: skippedIds });
 });
 /* ---------- 运营增强：广播 / 登录日志 / 解散群 / 动态管理 ---------- */
 router.post('/broadcast', adminAuth, (req, res) => {
@@ -2067,13 +2164,16 @@ router.delete('/ip-bans/:id', adminAuth, (req, res) => {
 /* ---------- 运维保障：系统状态 / 备份 / 孤儿文件清理 ---------- */
 const fsA = require('fs');
 const pathA = require('path');
-function dirStats(dir) {
+function dirStats(dir) { // fix238 目录不可读（EACCES）时跳过计数，不让 /system 500
   let size = 0, count = 0;
-  if (!fsA.existsSync(dir)) return { size, count };
-  for (const e of fsA.readdirSync(dir, { withFileTypes: true })) {
+  let entries = [];
+  try { entries = fsA.readdirSync(dir, { withFileTypes: true }); } catch { return { size, count }; }
+  for (const e of entries) {
     const p = pathA.join(dir, e.name);
-    if (e.isDirectory()) { const s = dirStats(p); size += s.size; count += s.count; }
-    else { size += fsA.statSync(p).size; count++; }
+    try {
+      if (e.isDirectory()) { const s = dirStats(p); size += s.size; count += s.count; }
+      else { size += fsA.statSync(p).size; count++; }
+    } catch { /* 不可读文件跳过 */ }
   }
   return { size, count };
 }
@@ -2083,7 +2183,7 @@ router.get('/system', adminAuth, (req, res) => {
   let dbSize = 0;
   for (const suf of ['', '-wal', '-shm']) { const f = dbFile + suf; if (fsA.existsSync(f)) dbSize += fsA.statSync(f).size; }
   const up = dirStats(pathA.join(root, 'uploads'));
-  const bk = dirStats(pathA.join(root, 'backup'));
+  const bk = dirStats(require('../utils/backup').effectiveBackupDir()); // fix238 与备份落盘同一有效目录
   let disk = null;
   try { const s = fsA.statfsSync(root); disk = { free: Number(s.bfree) * Number(s.bsize), total: Number(s.blocks) * Number(s.bsize) }; } catch {}
   res.json({
@@ -2101,24 +2201,26 @@ router.get('/system', adminAuth, (req, res) => {
   });
 });
 router.post('/backup', adminAuth, (req, res) => {
-  const { runBackup } = require('../utils/backup');
-  const dest = runBackup(14);
-  writeLog(req.admin.id, 'backup_now', 'system', 0, { file: pathA.basename(dest) }, req.ip);
-  res.json({ ok: true, file: pathA.basename(dest) });
+  try {
+    const { runBackup } = require('../utils/backup'); // fix238 主目录不可写自动回退 data/backups，不再 EACCES 500
+    const dest = runBackup(14);
+    writeLog(req.admin.id, 'backup_now', 'system', 0, { file: pathA.basename(dest) }, req.ip);
+    res.json({ ok: true, file: pathA.basename(dest) });
+  } catch (e) { res.status(500).json({ ok: false, msg: e.message }); }
 });
 router.get('/backups', adminAuth, (req, res) => {
   res.json(require('../utils/backup').listBackups());
 });
 router.get('/backups/:name/download', adminAuth, ownerOnly, (req, res) => { // 整库备份仅站长下载
   const name = pathA.basename(String(req.params.name));
-  const file = pathA.join(require('../utils/backup').backupDir, name);
-  if (!fsA.existsSync(file)) return res.status(404).json({ msg: '备份不存在' });
+  const file = require('../utils/backup').resolveBackupFile(name); // fix238 有效目录优先，兼容回退目录旧备份
+  if (!file) return res.status(404).json({ msg: '备份不存在' });
   res.download(file);
 });
 router.delete('/backups/:name', adminAuth, ownerOnly, (req, res) => {
   const name = pathA.basename(String(req.params.name));
-  const file = pathA.join(require('../utils/backup').backupDir, name);
-  if (fsA.existsSync(file)) fsA.unlinkSync(file);
+  const file = require('../utils/backup').resolveBackupFile(name); // fix238 同上
+  if (file) { try { fsA.unlinkSync(file); } catch (e) { return res.status(500).json({ ok: false, msg: '删除备份失败：文件所在目录不可写，请检查服务器目录权限后重试（' + (e.code || e.message) + '）' }); } }
   writeLog(req.admin.id, 'backup_delete', 'system', 0, { file: name }, req.ip);
   res.json({ ok: true });
 });
@@ -2680,4 +2782,3 @@ module.exports = router;
 module.exports.clearAdminLoginLock = clearAdminLoginLock; // 5.0.183 供 email-unlock183 清失败计数
 module.exports.adminFailCount = adminFailCount;
 module.exports.emailUnlockPass = emailUnlockPass183;
-/* 小聊源流 · 山高水长，源头有记。⁠​‌​‌‌​​​​‌​​​​‌‌​​‌​‌‌​‌​‌​​‌‌‌‌​‌​‌​​‌​​‌​​‌​​‌​‌​​​‌‌‌​‌​​‌​​‌​‌​​‌‌‌​​​‌​‌‌​‌​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​‌​‌‌​‌​​‌​​‌‌​​​​‌​‌‌​‌​​‌‌​‌‌‌​‌​​​‌‌​​​‌‌​​‌‌​‌​​​​​‌⁠ */

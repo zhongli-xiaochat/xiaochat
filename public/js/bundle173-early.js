@@ -2070,7 +2070,7 @@ try{
     if (sbLoading) return sbLoading;
     sbLoading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/js/storage-backup.js?v=1349';
+      s.src = '/js/storage-backup.js?v=1350';
       s.onload = function () { perf.mark('storageBackupLoaded'); resolve(); };
       s.onerror = function () { sbLoading = null; reject(new Error('storage-backup load failed')); };
       document.head.appendChild(s);
@@ -2160,9 +2160,9 @@ try{
   }
   window.__xcSaveDataNet = saveDataNet;
   var QUEUE = [
-    { src: '/js/bundle-features.js?v=1349', key: 'bundle', chunked: true },
-    { src: '/js/dressup-mall.js?v=1349', key: 'dressup' },
-    { src: '/js/qrcode-gen.js?v=1349', key: 'qrcode' }
+    { src: '/js/bundle-features.js?v=1350', key: 'bundle', chunked: true },
+    { src: '/js/dressup-mall.js?v=1350', key: 'dressup' },
+    { src: '/js/qrcode-gen.js?v=1350', key: 'qrcode' }
   ];
   /* (优化1) 第二梯队：非首屏 defer 脚本（约 898KB）移出启动链，enterApp 后
      空闲按原相对顺序加载；对应 CSS 随脚本异步注入（先 CSS 后 JS，防无样式
@@ -2171,31 +2171,31 @@ try{
      入口未就绪时内联 onclick 点击排队重放（见下方 click 拦截），程序化
      调用走入口桩（stub）触发紧急加载后补调，逐入口不死按钮。 */
   var TIER2 = [
-    { src: '/js/v113-frog.js?v=1349', key: 'frog', css: '/css/v113-frog.css?v=1349',
+    { src: '/js/v113-frog.js?v=1350', key: 'frog', css: '/css/v113-frog.css?v=1350',
       entries: ['openWheel', 'v113Wheel', 'openWarehouse1142', 'v113Warehouse', 'v113SpeedShop', 'v113FrogSet', 'v113EggClaim', 'v113OptimizeLatency'] },
-    { src: '/js/music113.js?v=1349', key: 'music113', css: '/css/music113.css?v=1349',
+    { src: '/js/music113.js?v=1350', key: 'music113', css: '/css/music113.css?v=1350',
       entries: ['openMusic113', 'openMusicF11', 'openMusicPlayer113', 'music113Toggle', 'closeMusic113'] },
-    { src: '/js/v114.js?v=1349', key: 'v114', css: '/css/v114.css?v=1349',
+    { src: '/js/v114.js?v=1350', key: 'v114', css: '/css/v114.css?v=1350',
       entries: ['openNfc114', 'openBt114', 'matchContacts1142'] },
-    { src: '/js/virus115.js?v=1349', key: 'virus115',
+    { src: '/js/virus115.js?v=1350', key: 'virus115',
       entries: ['openVirus115', 'closeVirus115'] },
-    { src: '/js/trade118.js?v=1349', key: 'trade118', css: '/css/trade118.css?v=1349',
+    { src: '/js/trade118.js?v=1350', key: 'trade118', css: '/css/trade118.css?v=1350',
       entries: ['openTrade118', 'closeTrade118'] },
-    { src: '/js/lottery1183.js?v=1349', key: 'lottery1183', css: '/css/lottery1183.css?v=1349',
+    { src: '/js/lottery1183.js?v=1350', key: 'lottery1183', css: '/css/lottery1183.css?v=1350',
       entries: ['openLottery1183', 'openLottery29', 'closeLottery1183'] },
-    { src: '/js/wealth1186.js?v=1349', key: 'wealth1186', css: '/css/wealth1186.css?v=1349',
+    { src: '/js/wealth1186.js?v=1350', key: 'wealth1186', css: '/css/wealth1186.css?v=1350',
       entries: ['openWealth1186', 'closeWealth1186'] },
-    { src: '/js/arena1186.js?v=1349', key: 'arena1186', css: '/css/arena1186.css?v=1349',
+    { src: '/js/arena1186.js?v=1350', key: 'arena1186', css: '/css/arena1186.css?v=1350',
       entries: ['openArena1186', 'closeArena1186'] },
-    { src: '/js/fx1187.js?v=1349', key: 'fx1187', css: '/css/fx1187.css?v=1349',
+    { src: '/js/fx1187.js?v=1350', key: 'fx1187', css: '/css/fx1187.css?v=1350',
       entries: ['openFx1187', 'closeFx1187'] },
-    { src: '/js/econ120.js?v=1349', key: 'econ120', css: '/css/econ120.css?v=1349',
+    { src: '/js/econ120.js?v=1350', key: 'econ120', css: '/css/econ120.css?v=1350',
       entries: ['openEcon120', 'closeEcon120'] },
-    { src: '/js/equity.js?v=1349', key: 'equity', css: '/css/equity.css?v=1349',
+    { src: '/js/equity.js?v=1350', key: 'equity', css: '/css/equity.css?v=1350',
       entries: ['openEquity', 'closeEquity'] },
-    { src: '/js/v121.js?v=1349', key: 'v121', entries: ['openV121','closeV121'] },
-    { src: '/js/oss122.js?v=1349', key: 'oss122', entries: ['openOss122','closeOss122'] },
-    { src: '/js/vpay.js?v=1349', key: 'vpay',
+    { src: '/js/v121.js?v=1350', key: 'v121', entries: ['openV121','closeV121'] },
+    { src: '/js/oss122.js?v=1350', key: 'oss122', entries: ['openOss122','closeOss122'] },
+    { src: '/js/vpay.js?v=1350', key: 'vpay',
       entries: ['openVpay'] }
   ];
   var ENTRY2 = {}; /* 入口名 -> TIER2 下标 */
