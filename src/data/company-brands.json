@@ -1,0 +1,639 @@
+{
+ "_meta": {
+  "version": "1.17.0",
+  "note": "真实公司名+品牌色近似+首字文字徽标数据源；不含商标图片、不含外部CDN/URL，徽标由前端本地渲染色块+首字",
+  "count": 126
+ },
+ "brands": {
+  "US:AAPL": {
+   "brand": "Apple 苹果",
+   "monogram": "苹",
+   "color": "555555"
+  },
+  "US:MSFT": {
+   "brand": "Microsoft 微软",
+   "monogram": "微",
+   "color": "2B7CD3"
+  },
+  "US:NVDA": {
+   "brand": "NVIDIA 英伟达",
+   "monogram": "英",
+   "color": "76B900"
+  },
+  "US:AMZN": {
+   "brand": "Amazon 亚马逊",
+   "monogram": "亚",
+   "color": "FF9900"
+  },
+  "US:GOOGL": {
+   "brand": "Google 谷歌",
+   "monogram": "谷",
+   "color": "4285F4"
+  },
+  "US:META": {
+   "brand": "Meta",
+   "monogram": "M",
+   "color": "0866FF"
+  },
+  "US:TSLA": {
+   "brand": "Tesla 特斯拉",
+   "monogram": "特",
+   "color": "E82127"
+  },
+  "US:AMD": {
+   "brand": "AMD 超威半导体",
+   "monogram": "超",
+   "color": "ED1C24"
+  },
+  "US:NFLX": {
+   "brand": "Netflix 奈飞",
+   "monogram": "奈",
+   "color": "E50914"
+  },
+  "US:JPM": {
+   "brand": "JPMorgan Chase 摩根大通",
+   "monogram": "摩",
+   "color": "117ACA"
+  },
+  "US:V": {
+   "brand": "Visa 维萨",
+   "monogram": "维",
+   "color": "1A1F71"
+  },
+  "US:LLY": {
+   "brand": "Eli Lilly 礼来",
+   "monogram": "礼",
+   "color": "D52B1E"
+  },
+  "US:WMT": {
+   "brand": "Walmart 沃尔玛",
+   "monogram": "沃",
+   "color": "0071CE"
+  },
+  "US:MA": {
+   "brand": "Mastercard 万事达",
+   "monogram": "万",
+   "color": "EB001B"
+  },
+  "US:COST": {
+   "brand": "Costco 开市客",
+   "monogram": "开",
+   "color": "E31837"
+  },
+  "US:UNH": {
+   "brand": "UnitedHealth 联合健康",
+   "monogram": "联",
+   "color": "002677"
+  },
+  "US:XOM": {
+   "brand": "Exxon Mobil 埃克森美孚",
+   "monogram": "埃",
+   "color": "D22630"
+  },
+  "US:BABA": {
+   "brand": "Alibaba 阿里巴巴",
+   "monogram": "阿",
+   "color": "FF6A00"
+  },
+  "US:PDD": {
+   "brand": "PDD 拼多多",
+   "monogram": "拼",
+   "color": "E02E24"
+  },
+  "US:COIN": {
+   "brand": "Coinbase",
+   "monogram": "C",
+   "color": "0052FF"
+  },
+  "US:BRK/B": {
+   "brand": "Berkshire Hathaway 伯克希尔",
+   "monogram": "伯",
+   "color": "003DA5"
+  },
+  "US:AVGO": {
+   "brand": "Broadcom 博通",
+   "monogram": "博",
+   "color": "CC092F"
+  },
+  "US:TSM": {
+   "brand": "TSMC 台积电",
+   "monogram": "台",
+   "color": "C8102E"
+  },
+  "US:HD": {
+   "brand": "Home Depot 家得宝",
+   "monogram": "家",
+   "color": "F96302"
+  },
+  "US:PG": {
+   "brand": "P&G 宝洁",
+   "monogram": "宝",
+   "color": "003DA5"
+  },
+  "US:CRM": {
+   "brand": "Salesforce 赛富时",
+   "monogram": "赛",
+   "color": "00A1E0"
+  },
+  "US:ORCL": {
+   "brand": "Oracle 甲骨文",
+   "monogram": "甲",
+   "color": "C74634"
+  },
+  "US:ADBE": {
+   "brand": "Adobe 奥多比",
+   "monogram": "奥",
+   "color": "FA0F00"
+  },
+  "US:QCOM": {
+   "brand": "Qualcomm 高通",
+   "monogram": "高",
+   "color": "3253DC"
+  },
+  "US:INTC": {
+   "brand": "Intel 英特尔",
+   "monogram": "英",
+   "color": "0068B5"
+  },
+  "US:TXN": {
+   "brand": "Texas Instruments 德州仪器",
+   "monogram": "德",
+   "color": "CC0000"
+  },
+  "US:AMAT": {
+   "brand": "Applied Materials 应用材料",
+   "monogram": "应",
+   "color": "E31837"
+  },
+  "US:MU": {
+   "brand": "Micron 美光科技",
+   "monogram": "美",
+   "color": "0091DA"
+  },
+  "US:PLTR": {
+   "brand": "Palantir 帕兰提尔",
+   "monogram": "帕",
+   "color": "101113"
+  },
+  "US:UBER": {
+   "brand": "Uber 优步",
+   "monogram": "优",
+   "color": "000000"
+  },
+  "US:ABNB": {
+   "brand": "Airbnb 爱彼迎",
+   "monogram": "爱",
+   "color": "FF5A5F"
+  },
+  "US:PYPL": {
+   "brand": "PayPal 贝宝",
+   "monogram": "贝",
+   "color": "003087"
+  },
+  "US:DIS": {
+   "brand": "Disney 迪士尼",
+   "monogram": "迪",
+   "color": "113CCF"
+  },
+  "US:NKE": {
+   "brand": "Nike 耐克",
+   "monogram": "耐",
+   "color": "111111"
+  },
+  "US:SBUX": {
+   "brand": "Starbucks 星巴克",
+   "monogram": "星",
+   "color": "00704A"
+  },
+  "US:MCD": {
+   "brand": "McDonald's 麦当劳",
+   "monogram": "麦",
+   "color": "FFC72C"
+  },
+  "US:KO": {
+   "brand": "Coca-Cola 可口可乐",
+   "monogram": "可",
+   "color": "F40009"
+  },
+  "US:PEP": {
+   "brand": "PepsiCo 百事",
+   "monogram": "百",
+   "color": "004B93"
+  },
+  "US:BAC": {
+   "brand": "Bank of America 美国银行",
+   "monogram": "美",
+   "color": "E31837"
+  },
+  "US:GS": {
+   "brand": "Goldman Sachs 高盛",
+   "monogram": "高",
+   "color": "7399C6"
+  },
+  "US:MS": {
+   "brand": "Morgan Stanley 摩根士丹利",
+   "monogram": "摩",
+   "color": "002D72"
+  },
+  "US:ASML": {
+   "brand": "ASML 阿斯麦",
+   "monogram": "阿",
+   "color": "0F238C"
+  },
+  "US:ARM": {
+   "brand": "Arm 安谋",
+   "monogram": "安",
+   "color": "0091BD"
+  },
+  "US:CRWD": {
+   "brand": "CrowdStrike",
+   "monogram": "C",
+   "color": "E01F26"
+  },
+  "US:PANW": {
+   "brand": "Palo Alto Networks 派拓网络",
+   "monogram": "派",
+   "color": "FA582D"
+  },
+  "US:SNOW": {
+   "brand": "Snowflake 雪花",
+   "monogram": "雪",
+   "color": "29B5E8"
+  },
+  "US:DDOG": {
+   "brand": "Datadog 数据狗",
+   "monogram": "数",
+   "color": "632CA6"
+  },
+  "US:NET": {
+   "brand": "Cloudflare",
+   "monogram": "C",
+   "color": "F38020"
+  },
+  "US:LI": {
+   "brand": "Li Auto 理想汽车",
+   "monogram": "理",
+   "color": "1A1A1A"
+  },
+  "US:XPEV": {
+   "brand": "XPeng 小鹏汽车",
+   "monogram": "小",
+   "color": "FF6A00"
+  },
+  "US:BIDU": {
+   "brand": "Baidu 百度",
+   "monogram": "百",
+   "color": "2932E1"
+  },
+  "US:JD": {
+   "brand": "JD 京东",
+   "monogram": "京",
+   "color": "C9161D"
+  },
+  "US:NTES": {
+   "brand": "NetEase 网易",
+   "monogram": "网",
+   "color": "D43D2A"
+  },
+  "US:TCOM": {
+   "brand": "Trip.com 携程",
+   "monogram": "携",
+   "color": "287DFA"
+  },
+  "US:NIO": {
+   "brand": "NIO 蔚来",
+   "monogram": "蔚",
+   "color": "00BEBE"
+  },
+  "HK:00700": {
+   "brand": "腾讯控股",
+   "monogram": "腾",
+   "color": "1A9E54"
+  },
+  "HK:09988": {
+   "brand": "阿里巴巴",
+   "monogram": "阿",
+   "color": "FF6A00"
+  },
+  "HK:03690": {
+   "brand": "美团",
+   "monogram": "美",
+   "color": "C99300"
+  },
+  "HK:01810": {
+   "brand": "小米集团",
+   "monogram": "小",
+   "color": "FF6900"
+  },
+  "HK:09618": {
+   "brand": "京东集团",
+   "monogram": "京",
+   "color": "C9161D"
+  },
+  "HK:09888": {
+   "brand": "百度集团",
+   "monogram": "百",
+   "color": "2932E1"
+  },
+  "HK:00941": {
+   "brand": "中国移动",
+   "monogram": "移",
+   "color": "0085CA"
+  },
+  "HK:01299": {
+   "brand": "友邦保险",
+   "monogram": "友",
+   "color": "D31145"
+  },
+  "HK:02318": {
+   "brand": "中国平安",
+   "monogram": "平",
+   "color": "E87722"
+  },
+  "HK:01211": {
+   "brand": "比亚迪股份",
+   "monogram": "比",
+   "color": "D71920"
+  },
+  "HK:02015": {
+   "brand": "理想汽车",
+   "monogram": "理",
+   "color": "1A1A1A"
+  },
+  "HK:09866": {
+   "brand": "蔚来",
+   "monogram": "蔚",
+   "color": "00BEBE"
+  },
+  "HK:09868": {
+   "brand": "小鹏汽车",
+   "monogram": "小",
+   "color": "FF6A00"
+  },
+  "HK:02269": {
+   "brand": "药明生物",
+   "monogram": "药",
+   "color": "005EB8"
+  },
+  "HK:06618": {
+   "brand": "京东健康",
+   "monogram": "京",
+   "color": "C9161D"
+  },
+  "HK:01024": {
+   "brand": "快手",
+   "monogram": "快",
+   "color": "FF4906"
+  },
+  "HK:09999": {
+   "brand": "网易",
+   "monogram": "网",
+   "color": "D43D2A"
+  },
+  "HK:09626": {
+   "brand": "哔哩哔哩",
+   "monogram": "哔",
+   "color": "00A1D6"
+  },
+  "HK:00883": {
+   "brand": "中国海洋石油",
+   "monogram": "海",
+   "color": "C8102E"
+  },
+  "HK:00939": {
+   "brand": "建设银行",
+   "monogram": "建",
+   "color": "003B71"
+  },
+  "HK:01398": {
+   "brand": "工商银行",
+   "monogram": "工",
+   "color": "C7000B"
+  },
+  "HK:00005": {
+   "brand": "汇丰控股",
+   "monogram": "汇",
+   "color": "DB0011"
+  },
+  "HK:00388": {
+   "brand": "香港交易所",
+   "monogram": "港",
+   "color": "E31837"
+  },
+  "HK:02899": {
+   "brand": "紫金矿业",
+   "monogram": "紫",
+   "color": "8C1D40"
+  },
+  "HK:02382": {
+   "brand": "舜宇光学",
+   "monogram": "舜",
+   "color": "0057A8"
+  },
+  "HK:00285": {
+   "brand": "比亚迪电子",
+   "monogram": "比",
+   "color": "D71920"
+  },
+  "HK:09961": {
+   "brand": "携程集团",
+   "monogram": "携",
+   "color": "287DFA"
+  },
+  "HK:02020": {
+   "brand": "安踏体育",
+   "monogram": "安",
+   "color": "E60012"
+  },
+  "HK:02331": {
+   "brand": "李宁",
+   "monogram": "李",
+   "color": "E60012"
+  },
+  "HK:06862": {
+   "brand": "海底捞",
+   "monogram": "海",
+   "color": "E60012"
+  },
+  "HK:09633": {
+   "brand": "农夫山泉",
+   "monogram": "农",
+   "color": "C8102E"
+  },
+  "HK:06160": {
+   "brand": "百济神州",
+   "monogram": "百",
+   "color": "005EB8"
+  },
+  "HK:01093": {
+   "brand": "石药集团",
+   "monogram": "石",
+   "color": "0057A8"
+  },
+  "HK:01772": {
+   "brand": "赣锋锂业",
+   "monogram": "赣",
+   "color": "0057A8"
+  },
+  "A:600519": {
+   "brand": "贵州茅台",
+   "monogram": "茅",
+   "color": "A31F34"
+  },
+  "A:000858": {
+   "brand": "五粮液",
+   "monogram": "五",
+   "color": "174B8C"
+  },
+  "A:600036": {
+   "brand": "招商银行",
+   "monogram": "招",
+   "color": "C8102E"
+  },
+  "A:601318": {
+   "brand": "中国平安",
+   "monogram": "平",
+   "color": "E87722"
+  },
+  "A:300750": {
+   "brand": "宁德时代",
+   "monogram": "宁",
+   "color": "0057A8"
+  },
+  "A:002594": {
+   "brand": "比亚迪",
+   "monogram": "比",
+   "color": "D71920"
+  },
+  "A:600900": {
+   "brand": "长江电力",
+   "monogram": "长",
+   "color": "0066A4"
+  },
+  "A:601012": {
+   "brand": "隆基绿能",
+   "monogram": "隆",
+   "color": "009944"
+  },
+  "A:000333": {
+   "brand": "美的集团",
+   "monogram": "美",
+   "color": "0093D6"
+  },
+  "A:600276": {
+   "brand": "恒瑞医药",
+   "monogram": "恒",
+   "color": "00529B"
+  },
+  "A:300760": {
+   "brand": "迈瑞医疗",
+   "monogram": "迈",
+   "color": "0057A8"
+  },
+  "A:603259": {
+   "brand": "药明康德",
+   "monogram": "药",
+   "color": "005EB8"
+  },
+  "A:688981": {
+   "brand": "中芯国际",
+   "monogram": "芯",
+   "color": "00A5A8"
+  },
+  "A:002415": {
+   "brand": "海康威视",
+   "monogram": "海",
+   "color": "E60012"
+  },
+  "A:000725": {
+   "brand": "京东方A",
+   "monogram": "京",
+   "color": "0057A8"
+  },
+  "A:601899": {
+   "brand": "紫金矿业",
+   "monogram": "紫",
+   "color": "8C1D40"
+  },
+  "A:600030": {
+   "brand": "中信证券",
+   "monogram": "信",
+   "color": "B31B34"
+  },
+  "A:002475": {
+   "brand": "立讯精密",
+   "monogram": "立",
+   "color": "0057A8"
+  },
+  "A:300059": {
+   "brand": "东方财富",
+   "monogram": "东",
+   "color": "E60012"
+  },
+  "A:688256": {
+   "brand": "寒武纪",
+   "monogram": "寒",
+   "color": "0057A8"
+  },
+  "A:002230": {
+   "brand": "科大讯飞",
+   "monogram": "科",
+   "color": "0057A8"
+  },
+  "A:600887": {
+   "brand": "伊利股份",
+   "monogram": "伊",
+   "color": "009944"
+  },
+  "A:000001": {
+   "brand": "平安银行",
+   "monogram": "平",
+   "color": "E87722"
+  },
+  "A:601166": {
+   "brand": "兴业银行",
+   "monogram": "兴",
+   "color": "003B71"
+  },
+  "A:600309": {
+   "brand": "万华化学",
+   "monogram": "万",
+   "color": "0057A8"
+  },
+  "A:002714": {
+   "brand": "牧原股份",
+   "monogram": "牧",
+   "color": "009944"
+  },
+  "A:300124": {
+   "brand": "汇川技术",
+   "monogram": "汇",
+   "color": "0057A8"
+  },
+  "A:688111": {
+   "brand": "金山办公",
+   "monogram": "金",
+   "color": "E60012"
+  },
+  "A:603501": {
+   "brand": "韦尔股份",
+   "monogram": "韦",
+   "color": "0057A8"
+  },
+  "A:600585": {
+   "brand": "海螺水泥",
+   "monogram": "海",
+   "color": "0057A8"
+  },
+  "HK:01888": {
+   "brand": "建滔积层板",
+   "monogram": "建",
+   "color": "0057A8"
+  },
+  "HK:02162": {
+   "brand": "康诺亚",
+   "monogram": "康",
+   "color": "005EB8"
+  }
+ }
+}

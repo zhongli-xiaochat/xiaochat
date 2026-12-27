@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>照妖镜 · 图像检测（离线）</title><link rel="stylesheet" href="toolbox.css"></head>
+<body><header><button id="tbBack" type="button">‹ 返回</button><b>照妖镜 · 图像检测</b><span class="tb-off">离线 · 不上传</span></header>
+<main>
+<p class="tb-note">全部本地计算，断网可用，图片不上传、不偷存人脸与图片，只在内存处理；你主动点保存才写入相册/下载。检测为统计概率，仅供娱乐参考，不能当证据。</p>
+<label class="tb-pick">选择图片<input id="tbFile" type="file" accept="image/*,.heic,.heif,.avif,.bmp,.tif,.tiff" hidden></label>
+<div id="tbCompare" hidden>
+ <div class="tb-stage"><img id="tbOrig" alt="原图"><div id="tbAfterWrap"><canvas id="tbAfter"></canvas></div>
+ <span class="tb-tag tb-tag-l">原图</span><span class="tb-tag tb-tag-r">处理后</span></div>
+ <input id="tbSlider" type="range" min="0" max="100" value="50" aria-label="左右对比">
+</div>
+<div id="tbOut" class="tb-out">先选一张图片。大图会自动缩放到合理尺寸再分析，防内存溢出。</div>
+<section><h3>检测（本地）</h3><div class="tb-grid" id="tbDetect"></div></section>
+<section><h3>还原与滤镜</h3>
+<p class="tb-note">还原分两部分：【可数学校正的色彩】白平衡/对比/饱和/gamma 真反解；【合成补纹理】磨皮删掉的毛孔找不回，只能合成颗粒，分开标注，不虚假宣传。</p>
+<div class="tb-grid" id="tbEdit"></div></section>
+<button id="tbSave" type="button" class="tb-save">保存处理后图片到相册</button>
+<p class="tb-note" id="tbNative"></p>
+</main>
+<script src="mirror-core.js"></script><script src="forensic-core.js"></script><script src="restore-core.js"></script><script src="toolbox-ui.js"></script>
+</body></html>

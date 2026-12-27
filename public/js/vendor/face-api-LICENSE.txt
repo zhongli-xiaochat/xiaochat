@@ -1,0 +1,5 @@
+face-api.js v0.22.2 — MIT License
+Copyright (c) 2018 Vincent Mühler
+Source: https://github.com/justadudewhohacks/face-api.js
+Model weights (tiny_face_detector / face_landmark_68 / face_recognition) are from the
+same project's weights repository, MIT licensed. Vendored for offline use in (26).
